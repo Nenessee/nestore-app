@@ -1581,6 +1581,9 @@ tbody tr { transition: background .12s; }
     <div class="tab" id="tabVeille" style="display:none;" onclick="switchTab('veille',this)">SPY</div>
     <div class="tab" id="tabVinted" style="display:none;" onclick="switchTab('vinted',this)">Vinted</div>
     <div class="tab" id="tabNinefive" style="display:none;" onclick="switchTab('ninefive',this)">95分</div>
+<div class="tab" id="tabSoldes" style="display:none;" onclick="switchTab('soldes',this)">📜 Historique soldes</div>
+<div class="tab" id="tabPdvVentes" style="display:none;" onclick="switchTab('pdvventes',this)">PDV Ventes</div>
+<div class="tab" id="tabPdvStock" style="display:none;" onclick="switchTab('pdvstock',this)">PDV Stock</div>
 </div>
 <style>#adminMenuPop .tab{display:block;padding:10px 12px;border-radius:8px;white-space:nowrap;}#adminMenuPop .tab.active{background:var(--surface-alt,#f1efe8);}</style>
 <div class="tabs">
@@ -1588,15 +1591,11 @@ tbody tr { transition: background .12s; }
     <div class="tab active" onclick="switchTab('ventes',this)">Scan &amp; Ventes</div>
     <div class="tab" id="tabObjectif" onclick="switchTab('objectif',this)">Objectif <span id="objectifBadge" style="display:none;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:2px;vertical-align:middle;"></span></div>
     <div class="tab" onclick="switchTab('stock',this)">Stock en ligne</div>
-    <div class="tab" id="tabSoldes" onclick="switchTab('soldes',this)">Soldes</div>
-    <div class="tab" onclick="switchTab('rachats',this)">Rachats</div>
     <div class="tab" onclick="switchTab('depots',this)">Dépôts</div>
     <div class="tab" onclick="switchTab('nettoyage',this)">Nettoyage</div>
     <div class="tab" onclick="switchTab('commandes',this)">Commandes web</div>
     <div class="tab" onclick="switchTab('transferts',this)">Transferts</div>
     <div class="tab" id="tabAdminGroup" style="display:none;" onclick="toggleAdminMenu(event)">🛠 Admin ▾</div>
-    <div class="tab" id="tabPdvVentes" style="display:none;" onclick="switchTab('pdvventes',this)">PDV Ventes</div>
-    <div class="tab" id="tabPdvStock" style="display:none;" onclick="switchTab('pdvstock',this)">PDV Stock</div>
   </div>
 </div>
 
@@ -3629,7 +3628,7 @@ async function nfPdf(txId, photoDataUrl){
 
 <script>
 const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
-const DASH_VERSION = '2026-12-03-v329-menu-epure'; // version unifiée (caisse, sw.js, serveur)
+const DASH_VERSION = '2026-12-03-v330-caisse-menu'; // version unifiée (caisse, sw.js, serveur)
 
 // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
 // (Shopify, Vinted, imports PDV, saisies clients/employés) interpolée dans du HTML.
@@ -8599,7 +8598,7 @@ function initDashboard(boutique, employee) {
   const _roleVis = (() => { try { return (JSON.parse(localStorage.getItem('nv_user') || '{}').role) || null; } catch (_) { return null; } })();
   ['Ventes', 'Stock'].forEach(suf => {
     const t = document.getElementById('tabPdv' + suf);
-    if (t) t.style.display = _roleVis === 'accountant' ? 'block' : 'none';
+    if (t) t.style.display = (_roleVis === 'accountant' || boutique === 'admin') ? 'block' : 'none';
   });
   // Soldes : terminés → écran admin en historique uniquement (plus de vue employé).
   const tabSoldes = document.getElementById('tabSoldes');
@@ -8657,6 +8656,7 @@ function initDashboard(boutique, employee) {
 // (La sécurité réelle est côté serveur — ici on n'affiche simplement rien d'autre.)
 function pdvAccountantLockdown() {
   const keepTabs = new Set(['tabPdvVentes', 'tabPdvStock']);
+  ['tabPdvVentes', 'tabPdvStock'].forEach(id => { const t = document.getElementById(id); if (t) document.querySelector('.tabs-inner').appendChild(t); });
   const keepPanels = new Set(['tab-pdvventes', 'tab-pdvstock']);
   document.querySelectorAll('.tab').forEach(t => { if (!keepTabs.has(t.id)) t.remove(); });
   document.querySelectorAll('.tab-panel').forEach(p => { if (!keepPanels.has(p.id)) p.remove(); });

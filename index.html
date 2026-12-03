@@ -837,70 +837,6 @@
   </div>
   </div><!-- fin tab-vente -->
 
-  <!-- TAB RACHAT -->
-  <div id="apptab-rachat" class="tab-panel">
-  <div class="form-box">
-    <div class="scan-label">Code-barres de l'article</div>
-    <div class="scan-row" style="margin-bottom:10px;">
-      <input type="text" id="purchaseBarcodeInput" class="form-input" style="margin:0;" placeholder="Scanner le code-barres..."/>
-    </div>
-    <div style="display:flex;gap:8px;margin-bottom:12px;">
-      <button type="button" id="modeRachatBtn" onclick="setPurchaseMode('rachat')" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--border);font-weight:600;cursor:pointer;background:var(--text);color:#fff;">Rachat</button>
-      <button type="button" id="modeDepotBtn" onclick="setPurchaseMode('depot')" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--border);font-weight:600;cursor:pointer;background:var(--surface-2);color:var(--text);">Dépôt-vente</button>
-    </div>
-    <label class="form-label">Nom de l'article *</label>
-    <input type="text" id="purchaseName" class="form-input" placeholder="Ex: Sweat Stone Island"/>
-    <label class="form-label">Marque</label>
-    <input type="text" id="purchaseBrand" class="form-input" placeholder="Ex: Stone Island"/>
-    <div class="form-row" id="rachatRow">
-      <div style="flex:1;" id="rachatPriceField">
-        <label class="form-label">Prix d'achat (€) *</label>
-        <input type="number" id="purchasePriceIn" class="form-input" placeholder="0" min="0" step="0.50"/>
-      </div>
-      <div style="flex:1;">
-        <label class="form-label">Prix de vente estimé (€)</label>
-        <input type="number" id="purchasePriceOut" class="form-input" placeholder="0" min="0" step="0.50"/>
-      </div>
-    </div>
-    <!-- Champs dépôt-vente (masqués en mode rachat) -->
-    <div id="depotFields" style="display:none;">
-      <div class="form-row">
-        <div style="flex:1;">
-          <label class="form-label">Nom du déposant *</label>
-          <input type="text" id="depositorName" class="form-input" placeholder="Ex: Marie D."/>
-        </div>
-        <div style="flex:1;">
-          <label class="form-label">Téléphone</label>
-          <input type="tel" id="depositorPhone" class="form-input" placeholder="06…"/>
-        </div>
-      </div>
-      <div class="form-row">
-        <div style="flex:1;">
-          <label class="form-label">Prix du dépôt (€) *</label>
-          <input type="number" id="depositorDue" class="form-input" placeholder="0" min="0" step="0.50" oninput="updateDepotMargin()"/>
-        </div>
-        <div style="flex:1;">
-          <label class="form-label">Prix de vente (€)</label>
-          <input type="number" id="depotSalePrice" class="form-input" placeholder="0" min="0" step="0.50" oninput="updateDepotMargin()"/>
-        </div>
-      </div>
-      <div id="depotMarginInfo" style="font-size:13px;font-weight:600;margin:2px 0;min-height:18px;"></div>
-      <div style="font-size:12px;color:var(--text-muted);margin:2px 0 4px;">Date limite fixée automatiquement à 2 mois.</div>
-    </div>
-    <select id="purchaseEmployee" style="display:none;"></select>
-    <button class="btn-purchase" id="purchaseBtn" onclick="savePurchase()">Enregistrer le rachat</button>
-  </div>
-
-  <div class="history-box">
-    <div class="history-header">
-      <span class="history-title">Rachats de la session</span>
-      <span class="history-count" id="purchaseCount">0 rachat</span>
-    </div>
-    <div id="purchaseList">
-      <div class="history-empty">Aucun rachat enregistré</div>
-    </div>
-  </div>
-  </div><!-- fin tab-rachat -->
 
   <!-- TAB NETTOYAGE -->
   <div id="apptab-nettoyage" class="tab-panel">
@@ -960,39 +896,6 @@
 
   <!-- TAB INVENTAIRE -->
   <div id="apptab-inventaire" class="tab-panel">
-
-    <!-- BRADERIE : pointage à l'arrivée (réutilise les modes de scan ci-dessous) -->
-    <div class="scan-box" id="braderieBar" style="margin-bottom:1rem;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div style="min-width:0;">
-          <div class="title" style="font-size:14px;">🏷️ Mode Braderie <span id="braderieState" style="color:var(--text-muted);font-weight:400;">— désactivé</span></div>
-          <div class="subtitle" id="braderieCounts" style="margin-top:2px;">Activer puis scanner chaque article à l'arrivée : bip = colle l'étiquette braderie.</div>
-        </div>
-        <button id="braderieToggleBtn" onclick="toggleBraderie()" style="padding:10px 16px;background:var(--surface-2);border:0.5px solid var(--border);border-radius:10px;font-weight:700;cursor:pointer;color:var(--text);">Activer</button>
-      </div>
-      <div id="braderiePhaseRow" style="display:none;margin-top:10px;gap:8px;">
-        <button id="braderiePhaseArrivee" onclick="setBraderiePhase('arrivee')" style="flex:1;padding:10px;border-radius:10px;border:1.5px solid var(--warning);background:var(--warning);color:#fff;font-weight:700;cursor:pointer;">📥 Pointage arrivée</button>
-        <button id="braderiePhaseRetour" onclick="setBraderiePhase('retour')" style="flex:1;padding:10px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:700;cursor:pointer;">🚚 Inventaire retour DK</button>
-      </div>
-      <div id="braderieManquants" style="display:none;margin-top:10px;"></div>
-      <div id="braderieChoixBox" style="display:none;margin-top:10px;padding:10px;border:1.5px solid #7c5cd6;border-radius:10px;background:#F7F4FF;">
-        <div style="font-weight:700;font-size:13px;margin-bottom:6px;">⚠️ Plusieurs articles partagent ce code-barres — lequel pointes-tu ?</div>
-        <div id="braderieChoixList" style="display:flex;flex-direction:column;gap:6px;"></div>
-        <button onclick="document.getElementById('braderieChoixBox').style.display='none'" style="margin-top:8px;padding:6px 10px;background:var(--surface-2);border:0.5px solid var(--border);border-radius:8px;cursor:pointer;font-size:12px;">✕ Annuler</button>
-      </div>
-      <div id="braderieManuelBox" style="display:none;margin-top:10px;padding:10px;border:1.5px dashed var(--warning);border-radius:10px;background:#FFF9F0;">
-        <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Article inconnu du site — ajouter à la main</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          <input id="braderieManBarcode" readonly style="width:140px;padding:8px;border:0.5px solid var(--border);border-radius:8px;font-family:monospace;font-size:12px;background:var(--surface-2);"/>
-          <input id="braderieManDesignation" placeholder="Désignation (ex: SWEAT NIKE M)" style="flex:1;min-width:170px;padding:8px;border:0.5px solid var(--border);border-radius:8px;font-size:13px;"/>
-          <input id="braderieManPrix" placeholder="Prix €" inputmode="decimal" style="width:80px;padding:8px;border:0.5px solid var(--border);border-radius:8px;font-size:13px;"/>
-          <select id="braderieManOrigine" style="padding:8px;border:0.5px solid var(--border);border-radius:8px;font-size:13px;"><option value="DK" selected>Origine DK</option><option value="Lille">Origine Lille</option></select>
-          <button onclick="braderieSaveManuel()" style="padding:8px 14px;background:var(--success);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Ajouter</button>
-          <button onclick="document.getElementById('braderieManuelBox').style.display='none'" style="padding:8px 10px;background:var(--surface-2);border:0.5px solid var(--border);border-radius:8px;cursor:pointer;">✕</button>
-        </div>
-      </div>
-      <div id="braderieList" style="margin-top:8px;"></div>
-    </div>
 
     <!-- Mode sélection -->
     <div id="invModeSelect" class="scan-box" style="margin-bottom:1rem;">
@@ -1079,10 +982,6 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
     <span class="tab-label">Scan</span>
   </button>
-  <button class="tab" onclick="switchAppTab('rachat',this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4H6z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-    <span class="tab-label">Rachat &amp; dépôt</span>
-  </button>
   <button class="tab" onclick="switchAppTab('nettoyage',this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5l5-2 3 3L21 6l-1.5 4.5L17 12l-1 5-3 3-5-1.5L5.5 22 3 19l1-2.5L2 13l3-2 1-5 3.5-2.5z"/></svg>
     <span class="tab-label">Clean</span>
@@ -1111,7 +1010,7 @@ async function nvHardReload(){
 </script>
 
 <script>
-  const APP_VERSION = '2026-12-03-v329-menu-epure'; // version unifiée (dashboard, sw.js, serveur)
+  const APP_VERSION = '2026-12-03-v330-caisse-menu'; // version unifiée (dashboard, sw.js, serveur)
   const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
 
   // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
