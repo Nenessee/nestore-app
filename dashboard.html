@@ -3628,7 +3628,7 @@ async function nfPdf(txId, photoDataUrl){
 
 <script>
 const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
-const DASH_VERSION = '2026-12-03-v331-securite-push'; // version unifiée (caisse, sw.js, serveur)
+const DASH_VERSION = '2026-12-03-v332-csv-formules'; // version unifiée (caisse, sw.js, serveur)
 
 // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
 // (Shopify, Vinted, imports PDV, saisies clients/employés) interpolée dans du HTML.
@@ -4290,7 +4290,7 @@ function exportInvMissing() {
   if (!list.length) return;
   const rows = [['Code-barres','Article','Marque','Boutique','Prix','Jours en ligne']]
     .concat(list.map(p => [p.barcode||'', p.title||'', p.vendor||'', p.boutique||'', p.price||'', p.daysOnline||'']));
-  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const csv = rows.map(r => r.map(c => csvCell(c)).join(',')).join('\n');
   const blob = new Blob(['﻿'+csv], { type:'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'inventaire-manquants.csv';
@@ -4978,10 +4978,12 @@ function braderieDashRender(){
       <td style="padding:6px 8px;white-space:nowrap;color:var(--text-muted);font-size:11.5px;">${fmt(i.scanned_at)}</td>
     </tr>`).join(''):'<tr><td colspan="7" style="padding:16px;text-align:center;color:var(--text-muted);">Aucun article pointé.</td></tr>';
 }
+// Cellule CSV sûre (v332) : guillemets + neutralisation des formules (= + - @) pour Excel.
+function csvCell(v){ if (v==null) return ''; if (typeof v==='number') return String(v); let t=String(v); if (/^[=+\-@\t\r]/.test(t)) t="'"+t; return '"'+t.replace(/"/g,'""')+'"'; }
 function braderieDashExport(){
   const head=['Origine','Designation','Code-barres','Prix','Statut','Prix vente','Pointe par','Quand','Hors ligne','Retour pointe','Retour par'];
   const rows=[head].concat(braderieDashItems.map(i=>[i.origine,i.designation||'',i.barcode||'',i.prix!=null?i.prix:'',i.vendu?'vendu':(i.retour_at?'retour':(i.origine==='DK'?'manquant':'present')),i.prix_vente!=null?i.prix_vente:'',i.ajoute_par||'',i.scanned_at||'',i.hors_ligne?'oui':'non',i.retour_at||'',i.retour_par||'']));
-  const csv=rows.map(r=>r.map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(';')).join('\n');
+  const csv=rows.map(r=>r.map(v=>csvCell(v)).join(';')).join('\n');
   const a=document.createElement('a');
   a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
   a.download='braderie.csv'; document.body.appendChild(a); a.click(); a.remove();
@@ -8505,7 +8507,7 @@ async function veilleExportCSV(){
     } while (page<=total && page<=40);
   } catch(e){ showDashToast('Export échoué', 'error'); return; }
   const days=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
-  const esc=v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`;
+  const esc=v=>csvCell(v);
   const header=['Article','Marque','Taille','Prix','Mis en ligne','Disparu le','Heure','Jour','Jours en ligne','Quantite'];
   const lines=[header.join(',')].concat(all.map(r=>[
     esc(r.title),esc(r.brand),esc(r.variant_size),r.price||'',(r.first_seen_at||'').slice(0,10),(r.disappeared_at||'').slice(0,10),r.sold_hour,days[r.sold_dow]||'',r.days_listed,r.qty_sold
