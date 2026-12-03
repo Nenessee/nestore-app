@@ -3628,7 +3628,7 @@ async function nfPdf(txId, photoDataUrl){
 
 <script>
 const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
-const DASH_VERSION = '2026-12-03-v336-diag-colis'; // version unifiée (caisse, sw.js, serveur)
+const DASH_VERSION = '2026-12-03-v337-format-proche'; // version unifiée (caisse, sw.js, serveur)
 
 // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
 // (Shopify, Vinted, imports PDV, saisies clients/employés) interpolée dans du HTML.
@@ -7443,7 +7443,10 @@ function vintedRenderCarton(){
           <div style="font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${vCartonCopyChip(String(p.reship_package_id||''),vEsc(p.reship_package_id||'?'),"l'id du colis")}<span style="font-size:12px;color:var(--text-muted);">${vEsc(p.source||'source inconnue')}</span></div>
           <div style="font-size:12px;color:var(--text-muted);margin-top:3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${p.carrier?vEsc(p.carrier)+' · ':''}${trk}</div>
           ${(() => { const c = p.candidats || []; if (!c.length) return `<div style="font-size:12px;color:var(--warning);margin-top:3px;">⏳ Pas relié automatiquement — ${/^(marketplaceseller|vinted|amazon|na|seller|inconnu|sourceinconnue|)$/i.test(String(p.source||'').replace(/[^a-zA-Z0-9]/g,'')) ? 'vendeur non identifié par Reship : relie-le à la main (photos à l\'appui).' : 'aucun achat de « ' + esc(p.source) + ' » ne porte ce numéro de suivi.'}</div>`;
-            return `<div style="font-size:12px;color:var(--warning);margin-top:3px;">⏳ Pas relié automatiquement — achats de « ${esc(p.source)} » sans lien :</div>` + c.map(x => `<div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">• ${esc(x.titre||'(sans titre)')} · ${esc(x.date_achat||'—')} · <b>${esc(x.suivi)}</b>${x.erreur?` (${esc(String(x.erreur).slice(0,60))})`:''}</div>`).join(''); })()}
+            const pr = (p.proches || []);
+            const prHtml = pr.length ? `<div style="font-size:12px;color:var(--success);font-weight:600;margin-top:4px;">⚡ Même numéro de suivi, format différent :</div>` + pr.map(x => `<div style="display:flex;align-items:center;gap:8px;font-size:11.5px;margin-top:3px;">• ${esc(x.titre||'(sans titre)')} · ${esc(x.vendeur||'—')} · <span style="font-family:monospace;">${esc(x.code_vinted)}</span> <button class="btn" style="font-size:11px;padding:3px 8px;" onclick="vintedLierProche('${esc(escJs(String(p.reship_package_id||'')))}','${esc(escJs(String(x.transaction_id)))}','${esc(escJs(String(id)))}')">⚡ Relier</button></div>`).join('') : '';
+            if (!c.length && !pr.length) return `<div style="font-size:12px;color:var(--warning);margin-top:3px;">⏳ Pas relié automatiquement — ${/^(marketplaceseller|vinted|amazon|na|seller|inconnu|sourceinconnue|)$/i.test(String(p.source||'').replace(/[^a-zA-Z0-9]/g,'')) ? 'vendeur non identifié par Reship : relie-le à la main (photos à l\'appui).' : 'aucun achat de « ' + esc(p.source) + ' » ne porte ce numéro de suivi.'}</div>`;
+            return `<div style="font-size:12px;color:var(--warning);margin-top:3px;">⏳ Pas relié automatiquement — achats de « ${esc(p.source)} » sans lien :</div>` + c.map(x => `<div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">• ${esc(x.titre||'(sans titre)')} · ${esc(x.date_achat||'—')} · <b>${esc(x.suivi)}</b>${x.erreur?` (${esc(String(x.erreur).slice(0,60))})`:''}</div>`).join('') + prHtml; })()}
         </div>
         ${relier}
       </div>`;
@@ -7513,6 +7516,14 @@ async function vintedRelierColis(pid,cartonId){
   };
   let _t=null; inp.oninput=()=>{ clearTimeout(_t); _t=setTimeout(charge,250); };
   charge(); inp.focus();
+}
+async function vintedLierProche(pid,tx,cartonId){
+  try{
+    const r=await fetch(`${BACKEND_URL}/vinted/reship/colis/${encodeURIComponent(pid)}/relier`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({transactionId:tx})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok||!d.ok) throw new Error(d.erreur||d.error||('HTTP '+r.status));
+    showDashToast('Colis relié ✓','success'); vintedOpenCarton(cartonId,false);
+  }catch(e){ showDashToast('Lien : '+e.message,'error'); }
 }
 async function vintedReceptionEncaisse(uid,cartonId){
   // OPTIMISTE : on marque immédiatement (carton + liste de base + KPIs) sans attendre le serveur —
