@@ -3628,7 +3628,7 @@ async function nfPdf(txId, photoDataUrl){
 
 <script>
 const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
-const DASH_VERSION = '2026-12-03-v337-format-proche'; // version unifiée (caisse, sw.js, serveur)
+const DASH_VERSION = '2026-12-03-v338-suivi-seul'; // version unifiée (caisse, sw.js, serveur)
 
 // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
 // (Shopify, Vinted, imports PDV, saisies clients/employés) interpolée dans du HTML.
@@ -7368,12 +7368,7 @@ function vintedRenderCarton(){
   const total=arts.length, enc=arts.filter(a=>a.est_en_caisse).length;
   const allEnc=total>0 && enc>=total;
   const backFn = c.fromHist ? 'vintedReceptionHistorique()' : 'vintedReceptionListe()';
-  // Contrôle de cohérence (v333) : le colis Reship porte le nom du vendeur (source). Si l'article
-  // relié a un autre vendeur, le lien est suspect (numéro de suivi partagé ou mal attribué).
-  const _vnorm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-  const lienSuspect=a=>{ const c=_vnorm(a.reship_source), v=_vnorm(a.vendeur); if(!c||!v||['vinted','sourceinconnue','marketplaceseller','seller','inconnu'].includes(c)) return false; return c!==v && !c.includes(v) && !v.includes(c); };
-  const nbSuspects=arts0.filter(lienSuspect).length;
-  const suspHead=nbSuspects?` · <span style="color:var(--warning);font-weight:600;">⚠ ${nbSuspects} lien${nbSuspects>1?'s':''} à vérifier</span>`:'';
+  const suspHead='';
   const nrHead=nonRelies.length?` · <span style="color:var(--accent);font-weight:600;">${nonRelies.length} colis non relié${nonRelies.length>1?'s':''}</span>`:'';
   const fkHead=fakes.length?` · <span style="color:var(--accent);font-weight:600;">🚫 ${fakes.length} FAKE</span>`:'';
   let h=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;"><button class="btn" onclick="${backFn}">← Retour</button>
@@ -7406,7 +7401,6 @@ function vintedRenderCarton(){
     return `<tr onclick="openVintedFiche('${vEsc(escJs(a.uid))}')" style="cursor:pointer;${en?'opacity:.5;':''}${lot?'box-shadow:inset 3px 0 0 #E0A106;':''}">
       <td style="white-space:nowrap;color:var(--text-muted);font-size:12px;">${vEsc(a.date_achat||'—')}</td>
       <td><div style="font-weight:600;line-height:1.25;display:flex;align-items:center;">${thumb}<span>${vEsc(a.titre||'(sans titre)')}</span></div>
-        ${lienSuspect(a)?`<div style="font-size:11.5px;color:var(--warning);font-weight:600;margin-top:2px;" title="Le colis Reship est au nom d'un autre vendeur : vérifie le lien">⚠ colis de « ${vEsc(a.reship_source)} » ≠ ${vEsc(a.vendeur||'—')}</div>`:''}
         <div style="color:var(--text-muted);font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${vEsc(a.vendeur||'—')} ${vListePill(a)}${lotPill}</div></td>
       <td style="white-space:nowrap;font-size:12.5px;"><span style="color:var(--text-muted);">${vGbp(a)}</span> · ${eur}</td>
       <td style="white-space:nowrap;">${tx}</td>
@@ -7442,11 +7436,9 @@ function vintedRenderCarton(){
         <div style="flex:1;min-width:0;">
           <div style="font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${vCartonCopyChip(String(p.reship_package_id||''),vEsc(p.reship_package_id||'?'),"l'id du colis")}<span style="font-size:12px;color:var(--text-muted);">${vEsc(p.source||'source inconnue')}</span></div>
           <div style="font-size:12px;color:var(--text-muted);margin-top:3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${p.carrier?vEsc(p.carrier)+' · ':''}${trk}</div>
-          ${(() => { const c = p.candidats || []; if (!c.length) return `<div style="font-size:12px;color:var(--warning);margin-top:3px;">⏳ Pas relié automatiquement — ${/^(marketplaceseller|vinted|amazon|na|seller|inconnu|sourceinconnue|)$/i.test(String(p.source||'').replace(/[^a-zA-Z0-9]/g,'')) ? 'vendeur non identifié par Reship : relie-le à la main (photos à l\'appui).' : 'aucun achat de « ' + esc(p.source) + ' » ne porte ce numéro de suivi.'}</div>`;
-            const pr = (p.proches || []);
-            const prHtml = pr.length ? `<div style="font-size:12px;color:var(--success);font-weight:600;margin-top:4px;">⚡ Même numéro de suivi, format différent :</div>` + pr.map(x => `<div style="display:flex;align-items:center;gap:8px;font-size:11.5px;margin-top:3px;">• ${esc(x.titre||'(sans titre)')} · ${esc(x.vendeur||'—')} · <span style="font-family:monospace;">${esc(x.code_vinted)}</span> <button class="btn" style="font-size:11px;padding:3px 8px;" onclick="vintedLierProche('${esc(escJs(String(p.reship_package_id||'')))}','${esc(escJs(String(x.transaction_id)))}','${esc(escJs(String(id)))}')">⚡ Relier</button></div>`).join('') : '';
-            if (!c.length && !pr.length) return `<div style="font-size:12px;color:var(--warning);margin-top:3px;">⏳ Pas relié automatiquement — ${/^(marketplaceseller|vinted|amazon|na|seller|inconnu|sourceinconnue|)$/i.test(String(p.source||'').replace(/[^a-zA-Z0-9]/g,'')) ? 'vendeur non identifié par Reship : relie-le à la main (photos à l\'appui).' : 'aucun achat de « ' + esc(p.source) + ' » ne porte ce numéro de suivi.'}</div>`;
-            return `<div style="font-size:12px;color:var(--warning);margin-top:3px;">⏳ Pas relié automatiquement — achats de « ${esc(p.source)} » sans lien :</div>` + c.map(x => `<div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">• ${esc(x.titre||'(sans titre)')} · ${esc(x.date_achat||'—')} · <b>${esc(x.suivi)}</b>${x.erreur?` (${esc(String(x.erreur).slice(0,60))})`:''}</div>`).join('') + prHtml; })()}
+          ${(() => { const pr = (p.proches || []);
+            if (!pr.length) return `<div style="font-size:12px;color:var(--warning);margin-top:3px;">⏳ Ce numéro de suivi n'apparaît dans aucune capture de l'extension Vinted : vérifie l'achat (compte jacobluis) ou relie-le à la main (photos à l'appui).</div>`;
+            return `<div style="font-size:12px;color:var(--success);font-weight:600;margin-top:4px;">⚡ Même numéro de suivi, format différent :</div>` + pr.map(x => `<div style="display:flex;align-items:center;gap:8px;font-size:11.5px;margin-top:3px;">• ${esc(x.titre||'(sans titre)')} · <span style="font-family:monospace;">${esc(x.code_vinted)}</span> <button class="btn" style="font-size:11px;padding:3px 8px;" onclick="vintedLierProche('${esc(escJs(String(p.reship_package_id||'')))}','${esc(escJs(String(x.transaction_id)))}','${esc(escJs(String(id)))}')">⚡ Relier</button></div>`).join(''); })()}
         </div>
         ${relier}
       </div>`;
