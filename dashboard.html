@@ -3628,7 +3628,7 @@ async function nfPdf(txId, photoDataUrl){
 
 <script>
 const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
-const DASH_VERSION = '2026-12-03-v338-suivi-seul'; // version unifiée (caisse, sw.js, serveur)
+const DASH_VERSION = '2026-12-03-v339-scan-observable'; // version unifiée (caisse, sw.js, serveur)
 
 // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
 // (Shopify, Vinted, imports PDV, saisies clients/employés) interpolée dans du HTML.
@@ -7594,6 +7594,9 @@ async function vintedLoadReship(){
     const evRow=(e)=>{ const t=evFmt(e.cree_at);
       if(e.type==='cookie') return `<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;"><span>🍪</span><span><b>${vEsc(e.label||'?')}</b> — cookie reçu à ${t}</span></div>`;
       if(e.type==='scan'){ const x=e.detail||{}; return `<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;"><span>🔍</span><span>Scan à ${t} → <b>${x.trouves||0}</b> suivi(s) récupéré(s), ${x.en_attente||0} en attente</span></div>`; }
+      if(e.type==='scan_debut') return `<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;"><span>▶️</span><span>Scan démarré à ${t}</span></div>`;
+      if(e.type==='scan_saut') return `<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;color:var(--warning);"><span>⏭</span><span>Scan NON lancé à ${t} (un passage était encore marqué en cours)</span></div>`;
+      if(e.type==='scan_bloque') return `<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;color:var(--accent);"><span>⛔</span><span>Scan bloqué depuis ${(e.detail||{}).depuis_min||'?'} min — verrou libéré à ${t}</span></div>`;
       return ''; };
     const timeline=(ev&&ev.events&&ev.events.length) ? ev.events.map(evRow).join('') : '<div style="color:var(--text-muted);font-size:12.5px;">Aucun événement pour l\'instant.</div>';
     box.innerHTML = `
