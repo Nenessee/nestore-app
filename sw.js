@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'nestore-2026-12-03-v338-suivi-seul'; // même valeur que APP_VERSION / DASH_VERSION / SERVER_VERSION
+const CACHE_VERSION = 'nestore-2026-12-03-v339-scan-observable'; // même valeur que APP_VERSION / DASH_VERSION / SERVER_VERSION
 const STATIC_ASSETS = [
   '/',
   '/index.html',
