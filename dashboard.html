@@ -2335,6 +2335,13 @@ tbody tr { transition: background .12s; }
     <span class="section-title">Équipe</span>
   </div>
 
+  <!-- 📊 Usage des onglets (admin) : les MOINS utilisés en tête — base factuelle du ménage. -->
+  <div id="usageOngletsCard" class="table-card" style="padding:18px;margin-bottom:16px;display:none;">
+    <div style="font-weight:700;margin-bottom:4px;">📊 Usage des onglets <span style="font-weight:400;color:var(--text-muted);font-size:12px;" id="usageOngletsDepuis"></span></div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Chaque ouverture d'onglet est comptée (par personne, par jour). Les moins utilisés d'abord — candidats au ménage.</div>
+    <div id="usageOngletsBody" style="font-size:13px;"></div>
+  </div>
+
   <!-- Comptes & accès (superadmin) -->
   <div id="equipeManageSection">
     <div class="table-card" style="padding:18px;margin-bottom:16px;">
@@ -3630,7 +3637,7 @@ async function nfPdf(txId, photoDataUrl){
 
 <script>
 const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
-const DASH_VERSION = '2026-11-17-v327-release'; // version unifiée (caisse, sw.js, serveur)
+const DASH_VERSION = '2026-12-03-v328-usage-onglets'; // version unifiée (caisse, sw.js, serveur)
 
 // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
 // (Shopify, Vinted, imports PDV, saisies clients/employés) interpolée dans du HTML.
@@ -3794,6 +3801,14 @@ function getDateParams() {
 function switchTab(name, el) {
   el = el || document.querySelector(`.tab[onclick*="switchTab('${name}'"]`);
   try { localStorage.setItem('nv_dash_tab', name); } catch (_) {} // mémorise le dernier onglet ouvert
+  // 📊 Usage des onglets (v328) : chaque ouverture est comptée côté serveur (par jour et par
+  // personne) pour objectiver le ménage de l'app. Anti-rebond 5 s, échec silencieux.
+  try {
+    if (window._tabPing !== name || Date.now() - (window._tabPingAt || 0) > 5000) {
+      window._tabPing = name; window._tabPingAt = Date.now();
+      fetch(`${BACKEND_URL}/usage/onglet`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ onglet: name }) }).catch(()=>{});
+    }
+  } catch(_){}
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   if (el) el.classList.add('active');
@@ -3828,8 +3843,32 @@ function switchTab(name, el) {
   if (name === 'pdvstock') loadPdvStock();
 }
 // Onglet Équipe fusionné : Activité (admin+superadmin) + gestion des comptes (superadmin)
+// 📊 Usage des onglets : lecture + rendu (admin), les moins utilisés en tête.
+const USAGE_ONGLET_NOMS = { ventes: 'Scan & Ventes', objectif: 'Objectif', stock: 'Stock en ligne', soldes: 'Soldes', rachats: 'Rachats', depots: 'Dépôts', nettoyage: 'Nettoyage', commandes: 'Commandes web', transferts: 'Transferts', seo: 'SEO', equipe: 'Équipe', veille: 'SPY', vinted: 'Vinted', ninefive: '95分', pdvventes: 'PDV Ventes', pdvstock: 'PDV Stock' };
+async function usageOngletsCharger(){
+  const card = document.getElementById('usageOngletsCard');
+  if (!card || typeof nvIsAdmin !== 'function' || !nvIsAdmin()) return;
+  try {
+    const d = await api('/usage/onglets');
+    if (!d.ok) return;
+    card.style.display = 'block';
+    document.getElementById('usageOngletsDepuis').textContent = d.depuis ? `— mesuré depuis le ${d.depuis}` : '';
+    const body = document.getElementById('usageOngletsBody');
+    if (!(d.onglets || []).length) { body.innerHTML = '<div style="color:var(--text-muted);">Aucune donnée encore — utilise l\'app normalement, les compteurs se remplissent tout seuls.</div>'; return; }
+    body.innerHTML = `<table style="width:100%;border-collapse:collapse;">
+        <thead><tr style="text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--text-muted);">
+          <th style="padding:4px 8px;">Onglet</th><th style="padding:4px 8px;text-align:right;">30 j</th><th style="padding:4px 8px;text-align:right;">7 j</th><th style="padding:4px 8px;">Dernier accès</th><th style="padding:4px 8px;text-align:right;">Personnes</th></tr></thead>
+        <tbody>${d.onglets.map((o, i) => `<tr style="${i < 3 ? 'color:var(--accent);font-weight:600;' : ''}border-top:1px solid var(--border);">
+          <td style="padding:5px 8px;">${esc(USAGE_ONGLET_NOMS[o.onglet] || o.onglet)}</td>
+          <td style="padding:5px 8px;text-align:right;">${o.n30}</td>
+          <td style="padding:5px 8px;text-align:right;">${o.n7}</td>
+          <td style="padding:5px 8px;color:var(--text-muted);">${esc(o.dernier || '—')}</td>
+          <td style="padding:5px 8px;text-align:right;">${o.utilisateurs}</td></tr>`).join('')}</tbody></table>`;
+  } catch(_){}
+}
 function loadEquipeTab() {
   loadActivite();
+  usageOngletsCharger();
   let role = null; try { role = (JSON.parse(localStorage.getItem('nv_user') || '{}').role) || null; } catch(_) {}
   const isSuper = (role === 'superadmin');
   const mng = document.getElementById('equipeManageSection');
