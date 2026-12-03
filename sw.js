@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'nestore-2026-12-03-v330-caisse-menu'; // même valeur que APP_VERSION / DASH_VERSION / SERVER_VERSION
+const CACHE_VERSION = 'nestore-2026-12-03-v331-securite-push'; // même valeur que APP_VERSION / DASH_VERSION / SERVER_VERSION
 const STATIC_ASSETS = [
   '/',
   '/index.html',
