@@ -2615,7 +2615,7 @@ tbody tr { transition: background .12s; }
   <details style="margin-bottom:12px;">
     <summary style="cursor:pointer;font-size:12px;color:var(--text-soft);">ℹ️ <b>Comment ça marche</b> — la routine : 📥 relevé Revolut → ⚙️ 🕐 heures Alipay → 🧩 screens des commandes (détails ici)</summary>
     <div style="font-size:12px;color:var(--text-soft);margin-top:8px;line-height:1.5;">
-      <b>1. 📥 Importer un relevé Revolut (CSV)</b> : seules les lignes <b>Alipay</b> sont retenues. Classement auto, modifiable ligne par ligne — <b>offre</b> : paiement &lt; 10 € · <b>transport</b> : paiement à l'agent de transport (ChinaShipShop) · <b>achat</b> : 95分 · <b>cartes</b> : tous les autres marchands Alipay. Coût retenu = <b>€ réellement débité</b>. Les <b>remboursements se rattachent automatiquement</b>. Ré-importer n'efface ni n'écrase jamais rien (lignes identifiées par l'ID Revolut).<br>
+      <b>1. 📥 Importer un relevé Revolut (CSV)</b> : seules les lignes <b>Alipay</b> sont retenues. Classement auto, modifiable ligne par ligne — <b>offre</b> : paiement &lt; 10 € · <b>transport</b> : paiement à l'agent de transport (ChinaShipShop) · <b>achat</b> : 95分 · <b>Pokémon</b> : tous les autres marchands Alipay. Coût retenu = <b>€ réellement débité</b>. Les <b>remboursements se rattachent automatiquement</b>. Ré-importer n'efface ni n'écrase jamais rien (lignes identifiées par l'ID Revolut).<br>
       <b>2. ⚙️ → 🕐 Heures Alipay</b> : le relevé Revolut n'a pas l'heure — importe des captures de la liste des transactions de l'appli Alipay (scroll complet accepté, heures lues en heure française) et chaque transaction reçoit son heure exacte.<br>
       <b>3. 🧩 Rattacher des screens</b> : envoie tous tes screens de commandes 95分 d'un coup — chaque screen est lu (article, prix, n° de commande, date/heure de paiement) et rattaché à SA transaction, à la minute près quand les heures sont là. Jamais de rattachement au hasard : les cas douteux sortent en « ambigu », à poser via 📎 sur la ligne.<br>
       Ensuite : vignette + titre visibles dans le tableau, 👁 pour voir/télécharger le justificatif (PDF), 💰 En caisse comme sur Vinted.
@@ -2629,7 +2629,7 @@ tbody tr { transition: background .12s; }
           <option value="achat">Achats</option>
           <option value="offre">Offres</option>
           <option value="transport">Transport</option>
-          <option value="cartes">Cartes</option>
+          <option value="cartes">Pokémon</option>
           <option value="remboursement">Remboursements</option>
           <option value="">Tout</option>
         </select>
@@ -2709,7 +2709,7 @@ function nfKpis(){
     k(somme(offAtt),'Offres pas encore remboursées', offAtt.length ? 'var(--warning)' : 'var(--success)', offAtt.length + ' offre' + (offAtt.length>1?'s':'')) +
     k(somme(offRemb),'Offres remboursées','var(--success)', offRemb.length + ' offre' + (offRemb.length>1?'s':'')) +
     k(eur(transport),'Transport') +
-    k(eur(cartes),'Cartes') +
+    k(eur(cartes),'Pokémon') +
     (rembOrphelins ? k(rembOrphelins,'⚠ Remb. sans correspondance','var(--warning)') : '');
 }
 // Le filtre de statut change de visage selon le type affiché (comme Vinted) :
@@ -2768,7 +2768,7 @@ function nfRender(){
         <option value="achat" ${r.type==='achat'?'selected':''}>Achat</option>
         <option value="offre" ${r.type==='offre'?'selected':''}>Offre</option>
         <option value="transport" ${r.type==='transport'?'selected':''}>Transport</option>
-        <option value="cartes" ${r.type==='cartes'?'selected':''}>Cartes</option>
+        <option value="cartes" ${r.type==='cartes'?'selected':''}>Pokémon</option>
       </select>`;
   const badgeRemb = r => `<span class="badge" style="background:var(--success-dim,rgba(22,128,94,.12));color:var(--success);">✓ remboursé${r.rembourse_le?' le '+esc(r.rembourse_le):''}</span>`;
   const statutCell = r => {
@@ -2939,7 +2939,7 @@ function nfImporter(){
       const d = await r.json().catch(()=>({}));
       if (!r.ok || !d.ok) throw new Error(d.error || ('HTTP '+r.status));
       const pt = d.parType || {};
-      showDashToast(`${d.lignesAlipay} ligne(s) Alipay dans le relevé — ${d.nouveaux} nouvelle(s) (${pt.achat||0} achat(s), ${pt.offre||0} offre(s), ${pt.transport||0} transport, ${pt.cartes||0} cartes, ${pt.remboursement||0} remb.), ${d.dejaConnus} déjà connue(s)${d.rattaches?`, ${d.rattaches} remboursement(s) rattaché(s) automatiquement`:''}.`, 'success');
+      showDashToast(`${d.lignesAlipay} ligne(s) Alipay dans le relevé — ${d.nouveaux} nouvelle(s) (${pt.achat||0} achat(s), ${pt.offre||0} offre(s), ${pt.transport||0} transport, ${pt.cartes||0} Pokémon, ${pt.remboursement||0} remb.), ${d.dejaConnus} déjà connue(s)${d.rattaches?`, ${d.rattaches} remboursement(s) rattaché(s) automatiquement`:''}.`, 'success');
       loadNinefive();
     } catch(e){ showDashToast('Import : '+e.message,'error'); }
   };
