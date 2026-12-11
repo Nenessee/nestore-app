@@ -2599,7 +2599,7 @@ tbody tr { transition: background .12s; }
     <span class="section-title" style="margin:0;">95分 — achats Alipay</span>
     <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <button class="btn btn-green" style="font-size:12px;" onclick="nfImporter()">📥 Importer un relevé</button>
-      <button class="btn" style="font-size:12px;" id="nfScreensBtn" onclick="nfImporterScreens()">🧩 Rattacher des screens</button>
+      <button class="btn" style="font-size:12px;" id="nfScreensBtn" onclick="nfImporterScreens()" title="Rattache les screens à l'onglet sélectionné (Achats, Pokémon, Transport, Fake…)">🧩 Rattacher des screens</button>
       <span style="position:relative;display:inline-block;">
         <button class="btn" style="font-size:12px;" onclick="nfOutilsToggle(event)">⚙️ Outils</button>
         <div id="nfOutilsMenu" style="display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:150;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px;min-width:240px;box-shadow:0 8px 24px rgba(0,0,0,.25);">
@@ -2617,7 +2617,7 @@ tbody tr { transition: background .12s; }
     <div style="font-size:12px;color:var(--text-soft);margin-top:8px;line-height:1.5;">
       <b>1. 📥 Importer un relevé Revolut (CSV)</b> : seules les lignes <b>Alipay</b> sont retenues. Classement auto, modifiable ligne par ligne — <b>offre</b> : paiement &lt; 10 € · <b>transport</b> : paiement à l'agent de transport (ChinaShipShop) · <b>achat</b> : 95分 · <b>Pokémon</b> : tous les autres marchands Alipay · <b>fake</b> : à saisir à la main quand un article reçu était faux. Coût retenu = <b>€ réellement débité</b>. Les <b>remboursements se rattachent automatiquement</b>. Ré-importer n'efface ni n'écrase jamais rien (lignes identifiées par l'ID Revolut).<br>
       <b>2. ⚙️ → 🕐 Heures Alipay</b> : le relevé Revolut n'a pas l'heure — importe des captures de la liste des transactions de l'appli Alipay (scroll complet accepté, heures lues en heure française) et chaque transaction reçoit son heure exacte.<br>
-      <b>3. 🧩 Rattacher des screens</b> : envoie tous tes screens de commandes 95分 d'un coup — chaque screen est lu (article, prix, n° de commande, date/heure de paiement) et rattaché à SA transaction, à la minute près quand les heures sont là. Jamais de rattachement au hasard : les cas douteux sortent en « ambigu », à poser via 📎 sur la ligne.<br>
+      <b>3. 🧩 Rattacher des screens</b> : envoie tous tes screens d'un coup — ils se rattachent aux paiements de l'onglet sélectionné (Achats, Pokémon, Transport, Fake) — chaque screen est lu (article, prix, n° de commande, date/heure de paiement) et rattaché à SA transaction, à la minute près quand les heures sont là. Jamais de rattachement au hasard : les cas douteux sortent en « ambigu », à poser via 📎 sur la ligne.<br>
       Ensuite : vignette + titre visibles dans le tableau, 👁 pour voir/télécharger le justificatif (PDF), 💰 En caisse comme sur Vinted.
     </div>
   </details>
@@ -3154,7 +3154,7 @@ async function nfImporterScreens(){
     try {
       if (lot.length) {
         if (btn) { btn.textContent = '🧩 rattachement du lot…'; }
-        const r = await fetch(`${BACKEND_URL}/ninefive/justificatifs/affecter`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ tokens: lot.map(l => l.token) }) });
+        const r = await fetch(`${BACKEND_URL}/ninefive/justificatifs/affecter`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ tokens: lot.map(l => l.token), type: ((document.getElementById('nfFiltreType')||{}).value) || 'achat' }) });
         const d = await r.json().catch(()=>({}));
         if (!r.ok || !d.ok) throw new Error(d.error || ('HTTP ' + r.status));
         const parToken = new Map((d.resultats || []).map(x => [x.token, x]));
