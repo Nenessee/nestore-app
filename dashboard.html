@@ -2806,7 +2806,7 @@ function nfRender(){
       ? `<img src="${r.vignette}" style="width:46px;height:46px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid var(--border);cursor:pointer;flex-shrink:0;" title="Voir le justificatif" onclick="nfVoirPhoto('${esc(escJs(r.tx_id))}')">`
       : (r.a_justificatif
         ? `<button class="btn" style="font-size:11px;padding:3px 8px;flex-shrink:0;" title="Voir le justificatif" onclick="nfVoirPhoto('${esc(escJs(r.tx_id))}')">👁</button>`
-        : (r.type === 'achat'
+        : (r.sens !== 'remboursement'
           ? `<button class="btn" style="font-size:11px;padding:3px 8px;flex-shrink:0;" title="Ajouter le screenshot de la commande" onclick="nfPhoto('${esc(escJs(r.tx_id))}')">📎</button>`
           : ''));
     return `<div style="display:flex;align-items:center;gap:9px;min-width:170px;max-width:280px;">${vign}<div style="min-width:0;">
