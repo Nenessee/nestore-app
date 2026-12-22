@@ -2183,7 +2183,7 @@ tbody tr { transition: background .12s; }
   <div class="kpi" style="margin-bottom:16px;padding:16px 18px;">
     <div style="font-size:14px;color:var(--success);font-weight:700;margin-bottom:6px;"><svg class=ic aria-hidden=true><use href=#i-circle-check></use></svg> SEO &amp; URLs automatiques</div>
     <div style="font-size:13px;color:var(--text);line-height:1.55;">
-      Chaque produit créé, dupliqué ou modifié sur Shopify reçoit tout seul son titre et sa description Google, et son URL suit son nom. Si la fiche est déjà publiée, l'URL ne change que si Shopify accepte de rediriger l'ancienne ; sinon, l'ancienne est gardée. Tu n'as rien à faire pour ces produits. Pour les anciennes fiches, utilise « Rattraper ce qui manque » juste en dessous.
+      Chaque produit actif sur Shopify reçoit tout seul son titre et sa description Google, et son URL suit son nom. Un brouillon les reçoit quand il passe en actif. Un titre provisoire (« Sans titre… », « Client 1… », « Copie… » ou une note après la taille, comme « (L) prix ») n'en reçoit pas : corrige le titre et ils arrivent tout seuls. Si la fiche est déjà publiée, l'URL ne change que si Shopify accepte de rediriger l'ancienne ; sinon, l'ancienne est gardée. Tu n'as rien à faire pour ces produits. Pour les anciennes fiches, utilise « Rattraper ce qui manque » juste en dessous.
     </div>
     <div style="font-size:12px;color:var(--text-muted);margin-top:10px;line-height:1.5;">
       <strong>Titre Google :</strong> le nom de l'article et sa taille, puis la mention la plus complète qui tient en 65 caractères :
@@ -2199,7 +2199,7 @@ tbody tr { transition: background .12s; }
   <div class="table-card" style="padding:18px;margin-bottom:16px;">
     <div class="table-title" style="margin-bottom:8px;">Rattraper l'existant</div>
     <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.5;">
-      Ce bouton met à jour les fiches actives ou en brouillon dont le SEO <strong>manque, vient d'une copie ou ne correspond plus à la fiche</strong> (ancien format compris), et corrige leur URL si Shopify accepte de rediriger l'ancienne. Il saute celles déjà à jour et celles écrites à la main, donc tu peux le relancer sans refaire tout le catalogue.
+      Ce bouton met à jour les fiches actives dont le SEO <strong>manque, vient d'une copie ou ne correspond plus à la fiche</strong> (ancien format compris), et corrige leur URL si Shopify accepte de rediriger l'ancienne. Il saute celles déjà à jour et celles écrites à la main, donc tu peux le relancer sans refaire tout le catalogue.
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
       <button class="btn btn-green js-seo-run" onclick="seoCatchupPending()" style="min-height:42px;"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> Rattraper ce qui manque (SEO + URLs)</button>
@@ -3788,7 +3788,7 @@ async function nfPdf(txId, photoDataUrl){
 
 <script>
 const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
-const DASH_VERSION = '2026-12-22-v351-onglets-telephone'; // version unifiée (caisse, sw.js, serveur)
+const DASH_VERSION = '2026-12-22-v352-textes-seo'; // version unifiée (caisse, sw.js, serveur)
 
 // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
 // (Shopify, Vinted, imports PDV, saisies clients/employés) interpolée dans du HTML.
