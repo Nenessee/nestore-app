@@ -851,7 +851,7 @@ async function nvHardReload(){
 </script>
 
 <script>
-  const APP_VERSION = '2026-12-22-v341-design-apple'; // version unifiée (dashboard, sw.js, serveur)
+  const APP_VERSION = '2026-12-22-v342-ventes-hors-ligne'; // version unifiée (dashboard, sw.js, serveur)
   const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
 
   // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
@@ -1265,22 +1265,25 @@ async function nvHardReload(){
   let _nvFlushing = false;
   async function nvFlushSales() {
     if (_nvFlushing || !navigator.onLine) return;
-    let q = nvGetQueue();
+    const q = nvGetQueue();
     if (!q.length) return;
     _nvFlushing = true;
-    const remaining = [];
+    let synced = 0;
     try {
       for (const item of q) {
+        // Retour enregistré pendant la synchro : la vente a été purgée de la file, on ne l'envoie plus.
+        if (!nvGetQueue().some(it => it.id === item.id)) continue;
         const c = new AbortController(); const t = setTimeout(() => c.abort(), 20000); // une vente qui pend ne bloque pas la file
         try {
           const res = await fetch(`${BACKEND_URL}/sell`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item.payload), signal: c.signal });
           const result = await res.json().catch(() => ({}));
-          if (!res.ok || !result.success) remaining.push(item); // échec serveur → on garde pour réessayer
-        } catch (e) { remaining.push(item); } // réseau coupé / trop lent → on garde
+          // On retire UNIQUEMENT la vente confirmée, dans la file relue à l'instant : une vente
+          // ajoutée pendant la synchro reste en file (avant, elle était écrasée et perdue).
+          if (res.ok && result.success) { nvSetQueue(nvGetQueue().filter(it => it.id !== item.id)); synced++; }
+        } catch (e) { /* réseau coupé / trop lent → la vente reste en file */ }
         finally { clearTimeout(t); }
       }
-    } finally { nvSetQueue(remaining); _nvFlushing = false; }
-    const synced = q.length - remaining.length;
+    } finally { _nvFlushing = false; }
     if (synced > 0 && typeof showToast === 'function') showToast(`${synced} vente(s) hors-ligne synchronisée(s) ✓`, 'success');
   }
   function nvUpdateOfflineBadge() {
@@ -1298,6 +1301,13 @@ async function nvHardReload(){
     el.textContent = `${n} vente${n > 1 ? 's' : ''} à synchroniser`;
   }
   window.addEventListener('online', nvFlushSales);
+  // Serveur ou Shopify en panne alors que le réseau marche : 'online' ne se déclenche jamais.
+  // On réessaie chaque minute tant qu'il reste des ventes (sauf écran de connexion affiché).
+  setInterval(() => {
+    const login = document.getElementById('nvLoginOverlay');
+    if (login && login.style.display !== 'none') return;
+    nvFlushSales();
+  }, 60000);
   window.addEventListener('load', () => { nvUpdateOfflineBadge(); nvFlushSales(); });
 
   // Employé d'une vente : la personne connectée (plus de sélection manuelle, même en admin).
