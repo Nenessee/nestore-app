@@ -405,6 +405,7 @@
       .scan-row input { flex: 1 1 60%; }
       .scan-row #searchBtn { order: 3; flex: 1 1 100%; }
     }
+    #searchBtn .ic { display: none; }
 
     /* Boutons — une seule action pleine par vue ; le reste en remplissage gris. */
     .btn-search, .btn-sell, .btn-purchase, .btn-transfer, .btn-soft {
@@ -429,6 +430,21 @@
       min-height: 52px;
     }
     .btn-transfer, .btn-soft, .btn-sell.secondary { background: var(--fill); color: var(--text); }
+    .btn-sell small { display: block; margin-top: 1px; font-size: 12px; font-weight: 500; opacity: .8; }
+    /* Téléphone, article affiché : la recherche tient sur une ligne et « Marquer vendu » reste
+       au-dessus de la barre d'onglets tant que la fiche est à l'écran. */
+    @media (max-width: 640px) {
+      #apptab-vente:has(#sellBtn) .scan-box { padding: 10px; }
+      #apptab-vente:has(#sellBtn) .scan-box .scan-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      #apptab-vente:has(#sellBtn) .scan-row { flex-wrap: nowrap; }
+      #apptab-vente:has(#sellBtn) .scan-row input { flex: 1 1 0; }
+      #apptab-vente:has(#sellBtn) #searchBtn { order: 0; flex: 0 0 48px; padding: 0; }
+      #apptab-vente:has(#sellBtn) #searchBtn .lbl { display: none; }
+      #apptab-vente:has(#sellBtn) #searchBtn .ic { display: inline-block; }
+      #productArea #sellBtn { position: sticky; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 5; box-shadow: 0 0 0 6px var(--surface); }
+      /* La pastille « ventes à synchroniser » masquerait le prix : elle revient dès la fiche fermée. */
+      body:has(#productArea #sellBtn) #offlineBadge { visibility: hidden; }
+    }
     .btn-soft { white-space: nowrap; flex-shrink: 0; min-height: 44px; padding: 8px 16px; font-size: 14px; color: var(--text); }
     .btn-search:active, .btn-sell:active, .btn-purchase:active, .btn-transfer:active, .btn-soft:active { transform: scale(0.97); }
     .btn-search:disabled, .btn-sell:disabled, .btn-purchase:disabled, .btn-transfer:disabled { opacity: .4; cursor: not-allowed; }
@@ -598,6 +614,7 @@
   <symbol id="i-footprints" viewBox="0 0 24 24"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0"/><path d="M16 17h4"/><path d="M4 13h4"/></symbol>
   <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
   <symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
   <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23"/></symbol>
   <symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></symbol>
   <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol>
@@ -663,7 +680,7 @@
     <label class="scan-label" for="barcodeInput">Scanner ou saisir un code-barres</label>
     <div class="scan-row">
       <input type="text" id="barcodeInput" class="scan-input" placeholder="Code-barres" autofocus />
-      <button class="btn-search" id="searchBtn" onclick="lookupProduct()">Rechercher</button>
+      <button class="btn-search" id="searchBtn" onclick="lookupProduct()" aria-label="Rechercher"><svg class=ic aria-hidden=true><use href=#i-search></use></svg><span class="lbl">Rechercher</span></button>
       <button class="btn-search btn-cam" id="venteScanBtn" onclick="toggleVenteScan()" title="Scanner avec la caméra" aria-label="Scanner avec la caméra"><svg class=ic aria-hidden=true><use href=#i-camera></use></svg></button>
     </div>
     <div id="venteReader" style="display:none;border-radius:10px;overflow:hidden;margin-top:10px;"></div>
@@ -851,7 +868,7 @@ async function nvHardReload(){
 </script>
 
 <script>
-  const APP_VERSION = '2026-12-22-v342-ventes-hors-ligne'; // version unifiée (dashboard, sw.js, serveur)
+  const APP_VERSION = '2026-12-22-v343-vente-et-filtres'; // version unifiée (dashboard, sw.js, serveur)
   const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
 
   // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
@@ -1116,6 +1133,7 @@ async function nvHardReload(){
     }catch(_){}
   }
 
+  const SELL_BTN_HTML = 'Marquer vendu<small>Stock à 0 sur Shopify</small>';
   // Affiche la fiche d'UN article et l'arme pour la vente / le retour / le transfert.
   function renderProductCard(data, barcode) {
     _braderieOverride = null;
@@ -1173,7 +1191,7 @@ async function nvHardReload(){
       </div>
       ${!isSold
         ? `<button class="btn-sell" id="sellBtn" onclick="markAsSold()">
-            Marquer vendu — stock à 0 sur Shopify
+            ${SELL_BTN_HTML}
           </button>`
         : `<div class="already-sold">Cet article est en stock 0 sur Shopify (vendu)</div>
            <button class="btn-sell secondary" id="returnBtn" onclick="markAsReturned()"><svg class=ic aria-hidden=true><use href=#i-undo-2></use></svg> Retour — remettre en stock</button>`
@@ -1371,7 +1389,7 @@ async function nvHardReload(){
 
       if (!res.ok || !result.success) {
         showToast('Erreur Shopify : ' + (result.error?.message || result.error || 'réponse inattendue'), 'error');
-        if (btn) { btn.disabled = false; btn.textContent = 'Marquer vendu — stock à 0 sur Shopify'; }
+        if (btn) { btn.disabled = false; btn.innerHTML = SELL_BTN_HTML; }
         return;
       }
 
