@@ -2194,15 +2194,18 @@ tbody tr { transition: background .12s; }
       </ul>
       Le nom n'est jamais coupé. Un SEO que tu modifies à la main sur Shopify après la création n'est pas remplacé.
     </div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:10px;line-height:1.5;">
+      <strong>Catégorie Shopify et description de la fiche :</strong> un produit actif qui n'en a pas les reçoit aussi tout seul. La description reprend seulement ce qui est saisi : nom, taille du titre, état, défauts, et boîte pour les sneakers. Sans état, elle attend. Une catégorie ou une description que tu choisis toi-même n'est jamais remplacée.
+    </div>
   </div>
 
   <div class="table-card" style="padding:18px;margin-bottom:16px;">
     <div class="table-title" style="margin-bottom:8px;">Rattraper l'existant</div>
     <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.5;">
-      Ce bouton met à jour les fiches actives dont le SEO <strong>manque, vient d'une copie ou ne correspond plus à la fiche</strong> (ancien format compris), et corrige leur URL si Shopify accepte de rediriger l'ancienne. Il saute celles déjà à jour et celles écrites à la main, donc tu peux le relancer sans refaire tout le catalogue.
+      Ce bouton met à jour les fiches actives dont le SEO <strong>manque, vient d'une copie ou ne correspond plus à la fiche</strong> (ancien format compris), et corrige leur URL si Shopify accepte de rediriger l'ancienne. Il remplit aussi la <strong>catégorie Shopify et la description</strong> des fiches actives qui n'en ont pas. Il saute celles déjà à jour et celles écrites à la main, donc tu peux le relancer sans refaire tout le catalogue.
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-      <button class="btn btn-green js-seo-run" onclick="seoCatchupPending()" style="min-height:42px;"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> Rattraper ce qui manque (SEO + URLs)</button>
+      <button class="btn btn-green js-seo-run" onclick="seoCatchupPending()" style="min-height:42px;"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> Rattraper ce qui manque (SEO, URLs, fiches)</button>
     </div>
     <div id="seoPendingResult" style="margin-top:12px;font-size:13px;"></div>
     <div style="font-size:11px;color:var(--text-soft);margin-top:14px;border-top:1px solid var(--border);padding-top:10px;">
@@ -3788,7 +3791,7 @@ async function nfPdf(txId, photoDataUrl){
 
 <script>
 const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
-const DASH_VERSION = '2026-12-22-v352-textes-seo'; // version unifiée (caisse, sw.js, serveur)
+const DASH_VERSION = '2026-12-22-v353-fiches-auto'; // version unifiée (caisse, sw.js, serveur)
 
 // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
 // (Shopify, Vinted, imports PDV, saisies clients/employés) interpolée dans du HTML.
@@ -10110,7 +10113,7 @@ window.markVintedRemoved = async function(barcode, btn) {
     const el = document.getElementById('seoProgress'); if (!el) return;
     if (!j) { el.style.display = 'none'; el.innerHTML = ''; return; }
     el.style.display = 'block';
-    const nom = j.type === 'urls' ? 'Correction des URLs' : 'Rattrapage du SEO';
+    const nom = j.type === 'urls' ? 'Correction des URLs' : 'Rattrapage des fiches';
     const total = j.total || 0, done = Math.min(j.done || 0, total), pct = total ? Math.floor(done * 100 / total) : 0;
     const heure = d => d ? new Date(d).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
     let titre, detail, couleur = 'var(--info)', barre = '';
@@ -10167,7 +10170,7 @@ window.markVintedRemoved = async function(barcode, btn) {
   window.seoCatchupPending = async function() {
     const token = getAdminToken();
     if (!token) { showDashToast('Clé admin manquante', 'error'); return; }
-    if (!(await nvConfirm('Mettre à jour (SEO + URL) les fiches dont le SEO manque ou ne correspond plus ? Celles déjà à jour et celles écrites à la main sont sautées.\n\nUne URL ne change que si Shopify accepte de rediriger l\'ancienne ; sinon, l\'ancienne est gardée.', { ok: 'Mettre à jour' }))) return;
+    if (!(await nvConfirm('Mettre à jour les fiches dont le SEO, la catégorie Shopify ou la description manque ou ne correspond plus ? Ce qui est déjà à jour ou écrit à la main n\'est pas touché.\n\nUne URL ne change que si Shopify accepte de rediriger l\'ancienne ; sinon, l\'ancienne est gardée.', { ok: 'Mettre à jour' }))) return;
     const out = document.getElementById('seoPendingResult');
     out.innerHTML = '<div style="padding:10px;background:var(--info-dim);border-radius:8px;color:var(--info);font-size:13px;"><span class="spinner-pro"></span> Recherche des fiches à mettre à jour…</div>';
     watchSeoLaunch();
@@ -10178,7 +10181,7 @@ window.markVintedRemoved = async function(barcode, btn) {
       if (!res.ok) throw new Error(d.error||'Erreur serveur');
       if (d.job) { showDashToast('Rattrapage lancé ✓', 'success'); await endSeoLaunch(out); return; }
       const n = d.queued!=null?d.queued:(d.count!=null?d.count:'—');
-      out.innerHTML = `<div style="padding:10px;background:var(--success-dim);border-radius:8px;color:var(--success);font-size:13px;"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> ${n===0?'Rien à rattraper : tous les SEO sont à jour ✓':'Lancé : '+n+' fiche(s) à mettre à jour (SEO + URL). Suis l\'avancement dans l\'historique ci-dessous.'}</div>`;
+      out.innerHTML = `<div style="padding:10px;background:var(--success-dim);border-radius:8px;color:var(--success);font-size:13px;"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> ${n===0?'Rien à rattraper : toutes les fiches sont à jour ✓':'Lancé : '+n+' fiche(s) à mettre à jour. Suis l\'avancement dans l\'historique ci-dessous.'}</div>`;
       showDashToast(n===0?'Déjà à jour ✓':'Rattrapage lancé ✓', 'success');
       await endSeoLaunch(out);
       setTimeout(loadSeoLog, 4000);
