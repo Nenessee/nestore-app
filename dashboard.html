@@ -34,6 +34,7 @@
     }
   });
 </script>
+<script src="nestore-scan.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 /* Langage visuel inspiré des Human Interface Guidelines d'Apple : fond groupé, cartes sans
@@ -1231,7 +1232,7 @@ tbody tr { transition: none !important; }
   /* En mode cartes, `content-visibility:auto` (hérité de la règle générique) recalcule les hauteurs
      estimées à chaque coche/maj de ligne → le scroll saute en haut. On le désactive : les listes
      sont paginées, peindre les cartes visibles est largement assez rapide. */
-  .table-card.tc-cards tbody tr {
+  .table-card.tc-cards tbody tr, .table-card.tc-custom tbody tr {
     content-visibility: visible;
     contain-intrinsic-size: auto;
   }
@@ -1386,6 +1387,11 @@ tbody tr { transition: background .12s; }
 #dashApp td select:not(.filter-select):not(.search-input), #dashApp td input[type="text"]:not(.search-input) {
   min-height: 34px; padding: 4px 10px !important; border: 1px solid transparent !important; border-radius: 9px !important;
   background-color: var(--fill) !important; color: var(--text); font-size: 13px !important;
+}
+/* Téléphone et tablette : sous 16 px, l'iPhone zoome la page dès qu'on touche un champ ou une liste,
+   et elle reste décalée. :is(#a#b, body) sert à passer devant les règles #dashApp ci-dessus. */
+@media (max-width: 900px) {
+  :is(#dashApp#dashApp, body) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { font-size: 16px !important; }
 }
 </style>
 <style>
@@ -1785,6 +1791,8 @@ tbody tr { transition: background .12s; }
 [data-theme="dark"] #stockTable tr.row-unlocated td { background:transparent; }
 [data-theme="dark"] #stockTable select { background:var(--surface-2); border-color:var(--border-strong); }
 #stockTable td { vertical-align:middle; }
+.bc-cam { margin-top:8px; width:300px; text-align:center; }
+.bc-cam-view { border-radius:10px; overflow:hidden; }
 .stock-art { display:flex; align-items:center; gap:8px; min-width:0; }
 .stock-art .meta { min-width:0; }
 .stock-art .t { font-size:14px; font-weight:500; line-height:1.25; overflow:hidden; text-overflow:ellipsis; }
@@ -1819,7 +1827,7 @@ tbody tr { transition: background .12s; }
   /* Barre de filtres du stock : grille 2 colonnes propre (au lieu du scroll horizontal cassé) */
   #tab-stock .filters-row { flex-wrap:wrap; overflow-x:visible; margin-left:0; margin-right:0; padding:0; gap:8px; }
   #tab-stock .filters-row .search-input { flex:1 1 100%; min-width:0; }
-  #tab-stock .filters-row .filter-select { flex:1 1 47%; min-width:0; }
+  #tab-stock .filters-row .filter-select { flex:1 1 47%; min-width:0; padding-left:12px; padding-right:26px; letter-spacing:-.02em; text-overflow:ellipsis; }
   #tab-stock .filters-row > button { flex:1 1 47%; min-width:0; justify-content:center; text-align:center; }
   /* Filtres repliés derrière un bouton : la recherche et les chiffres restent en haut. */
   #tab-stock .filters-row .search-input { flex:1 1 calc(100% - 160px); }
@@ -1847,6 +1855,7 @@ tbody tr { transition: background .12s; }
   #stockTable td {
     display:flex; justify-content:space-between; align-items:center; gap:14px;
     padding:9px 0; border:none; border-top:1px solid var(--border); text-align:right; min-height:0;
+    background:transparent !important; box-shadow:none !important; /* sinon : bloc blanc et trait des colonnes figées de l'ordinateur */
   }
   #stockTable td::before {
     content: attr(data-label); font-weight:600; font-size:13px; color:var(--text-muted); text-align:left; flex-shrink:0;
@@ -1868,7 +1877,13 @@ tbody tr { transition: background .12s; }
     content:"Sélectionner"; font-weight:600; font-size:13px; color:var(--text-muted);
   }
   #stockTable td.cell-select input { width:22px; height:22px; }
-  #stockTable td select { max-width:62%; }
+  #stockTable td select { max-width:62% !important; }
+  /* Saisie d'un code-barres : le champ, puis la caméra, sur toute la largeur de la fiche */
+  #stockTable td:has(.bc-edit) { flex-wrap:wrap; }
+  #stockTable .bc-edit { flex:1 1 100%; }
+  #stockTable .bc-edit input { flex:1 1 0; min-width:0; }
+  #stockTable .bc-edit button { min-width:44px; min-height:44px; }
+  #stockTable .bc-cam { flex:1 1 100%; width:100%; margin-top:0; }
   #stockTable td[data-label="État"] .etat-btn { max-width:100%; }
 }
 </style>
@@ -3722,7 +3737,7 @@ async function nfPdf(txId, photoDataUrl){
 
 <script>
 const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
-const DASH_VERSION = '2026-12-22-v347-guide-url'; // version unifiée (caisse, sw.js, serveur)
+const DASH_VERSION = '2026-12-22-v348-scan-stock-mobile'; // version unifiée (caisse, sw.js, serveur)
 
 // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
 // (Shopify, Vinted, imports PDV, saisies clients/employés) interpolée dans du HTML.
@@ -3907,6 +3922,7 @@ function toggleAdminMenu(ev) {
 }
 function switchTab(name, el) {
   el = el || document.querySelector(`.tab[onclick*="switchTab('${name}'"]`);
+  nvScan.stop(); // pas de caméra ouverte dans un onglet quitté
   try { localStorage.setItem('nv_dash_tab', name); } catch (_) {} // mémorise le dernier onglet ouvert
   // 📊 Usage des onglets (v328) : chaque ouverture est comptée côté serveur (par jour et par
   // personne) pour objectiver le ménage de l'app. Anti-rebond 5 s, échec silencieux.
@@ -4161,7 +4177,8 @@ async function loadStock(force) {
     api('/braderie/liste').then(b=>{
       const m={}; for(const it of (b&&b.items)||[]) if(it.barcode) m[it.barcode]=it.origine;
       window._braderieMap=m;
-      if(Object.keys(m).length && typeof renderStockPage==='function') renderStockPage();
+      // Pas pendant la saisie ou le scan d'un code-barres : le re-rendu effacerait le champ.
+      if(Object.keys(m).length && !document.querySelector('#stockTable .bc-edit')) renderStockPage();
     }).catch(()=>{ window._braderieMap={}; });
   } catch (e) {
     if (_seq !== _stockLoadSeq) return;        // un chargement plus récent a démarré
@@ -4612,6 +4629,7 @@ function stockRowHtml(p) {
 }
 
 function renderStockPage() {
+  if (document.querySelector('#stockTable .bc-cam video')) nvScan.stop(); // la fiche va être redessinée
   const tbody = document.getElementById('stockTable');
   const pager = document.getElementById('stockPager');
   const total = stockFiltered.length;
@@ -4793,7 +4811,7 @@ function refreshStockQuickHighlight() {
   let active = null;
   for (const key in STOCK_QUICK_DEFS) {
     const d = STOCK_QUICK_DEFS[key];
-    const exp = { stockSearch:'', stockBoutiqueFilter:'', stockCategoryFilter:'', stockDaysFilter:d.days||'', stockBarcodeFilter:d.barcode||'', stockLocationFilter:d.loc||'', stockVintedFilter:d.vinted||'', stockScoreFilter:'', stockDupFilter:d.dup||'', stockBoiteFilter:d.boite||'' };
+    const exp = { stockSearch:'', stockBoutiqueFilter:'', stockCategoryFilter:'', stockDaysFilter:d.days||'', stockBarcodeFilter:d.barcode||'', stockLocationFilter:d.loc||'', stockVintedFilter:d.vinted||'', stockScoreFilter:'', stockDupFilter:d.dup||'', stockBoiteFilter:d.boite||'', stockDepotFilter:d.depot||'' };
     if (STOCK_FILTER_IDS.every(id => cur[id] === exp[id])) { active = key; break; }
   }
   document.querySelectorAll('#stockSummary .qf-card').forEach(c => c.classList.toggle('qf-active', c.dataset.qf === active));
@@ -5438,8 +5456,9 @@ function exportMissingStock() {
 
 function openBarcodeInput(variantId, el, current) {
   const cell = el.closest('td');
+  nvScan.stop();
   cell.innerHTML = `
-    <div style="display:flex;gap:4px;align-items:center;">
+    <div class="bc-edit" style="display:flex;gap:4px;align-items:center;">
       <input id="bc_${variantId}" type="text" placeholder="Scanner ou saisir..." autofocus value="${esc(current||'')}"
         style="width:130px;padding:4px 8px;border:1px solid var(--success);border-radius:8px;font-size:12px;font-family:monospace;"
         onkeydown="if(event.key==='Enter') saveBarcode(${variantId}, this)"/>
@@ -5450,59 +5469,33 @@ function openBarcodeInput(variantId, el, current) {
       <button onclick="renderStockPage()"
         style="padding:4px 8px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;font-size:12px;cursor:pointer;">✕</button>
     </div>
-    <div id="camContainer_${variantId}" style="display:none;margin-top:8px;"></div>`;
+    <div id="camContainer_${variantId}" class="bc-cam" style="display:none;"></div>`;
   setTimeout(() => document.getElementById(`bc_${variantId}`)?.focus(), 50);
 }
 
-async function openCameraForBarcode(variantId) {
-  const input = document.getElementById(`bc_${variantId}`);
-
-  // Charger html5-qrcode si pas encore chargé
-  if (!window.Html5Qrcode) {
-    await new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
-      s.onload = resolve; s.onerror = reject;
-      document.head.appendChild(s);
-    });
-  }
-
-  // Créer un div pour le scanner
+function openCameraForBarcode(variantId) {
   const container = document.getElementById(`camContainer_${variantId}`);
+  container.innerHTML = `<div class="bc-cam-view"></div>
+    <div class="bc-cam-status" style="font-size:13px;color:var(--text-muted);margin:8px 0;text-align:center;"></div>
+    <button type="button" class="btn" onclick="nvScan.stop()">Fermer la caméra</button>`;
   container.style.display = 'block';
-  container.innerHTML = `<div id="qr_${variantId}" style="width:100%;max-width:300px;"></div>
-    <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Pointez sur le code-barres</div>
-    <button onclick="stopCamera(${variantId})" style="margin-top:6px;padding:4px 10px;border:1px solid var(--border);border-radius:8px;font-size:12px;cursor:pointer;">✕ Fermer</button>`;
-
-  const scanner = new Html5Qrcode(`qr_${variantId}`);
-  window[`_scanner_${variantId}`] = scanner;
-
-  try {
-    await scanner.start(
-      { facingMode: 'environment' },
-      { fps: 10, qrbox: { width: 250, height: 150 } },
-      (decodedText) => {
-        // Code détecté !
-        scanner.stop().then(() => {
-          container.style.display = 'none';
-          input.value = decodedText;
-          if (navigator.vibrate) navigator.vibrate(100);
-          saveBarcode(variantId, input);
-        });
-      },
-      () => {} // Erreur de scan ignorée
-    );
-  } catch(e) {
-    container.style.display = 'none';
-    showToast('Caméra inaccessible — vérifie les permissions navigateur', 'error');
-  }
-}
-
-function stopCamera(variantId) {
-  const scanner = window[`_scanner_${variantId}`];
-  if (scanner) scanner.stop().catch(() => {});
-  const container = document.getElementById(`camContainer_${variantId}`);
-  if (container) container.style.display = 'none';
+  nvScan.start({
+    el: container.querySelector('.bc-cam-view'),
+    onStatus: (text) => { container.querySelector('.bc-cam-status').textContent = text; },
+    onCode: (code) => {
+      nvScan.stop();
+      const input = document.getElementById(`bc_${variantId}`);
+      if (!input) return;
+      input.value = code;
+      if (navigator.vibrate) navigator.vibrate(100);
+      saveBarcode(variantId, input);
+    },
+    onStop: (error) => {
+      container.style.display = 'none';
+      if (error) showToast(error, 'error');
+    },
+    onResume: () => { if (container.isConnected) openCameraForBarcode(variantId); }
+  });
 }
 
 async function saveBarcode(variantId, input) {
