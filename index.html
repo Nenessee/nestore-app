@@ -2943,10 +2943,10 @@ async function nvHardReload(){
     if(!name||!pin){ if(err)err.textContent='Choisis ton prénom et entre ton code.'; return; }
     if(btn){btn.disabled=true;btn.textContent='Connexion…';}
     try{
-      const res=await fetch(`${BACKEND_URL}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,pin})});
+      const res=await fetch(`${BACKEND_URL}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,pin,device:localStorage.getItem('nv_device')||''})});
       const d=await res.json().catch(()=>({}));
       if(!res.ok){ if(err)err.textContent=d.error||'Échec de connexion'; if(btn){btn.disabled=false;btn.textContent='Se connecter';} return; }
-      try{ localStorage.setItem('nv_auth', d.token); localStorage.setItem('nv_user', JSON.stringify({name:d.name,role:d.role,boutique:d.boutique})); }catch(_){}
+      try{ localStorage.setItem('nv_auth', d.token); if(d.device) localStorage.setItem('nv_device', d.device); /* appareil reconnu : gardé à la déconnexion */ localStorage.setItem('nv_user', JSON.stringify({name:d.name,role:d.role,boutique:d.boutique})); }catch(_){}
       const ov=document.getElementById('nvLoginOverlay'); if(ov) ov.style.display='none';
       if(btn){btn.disabled=false;btn.textContent='Se connecter';}
       nvEnterApp({name:d.name, role:d.role, boutique:d.boutique});

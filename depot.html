@@ -162,11 +162,11 @@ async function seConnecter(){
   if (!nom || !pin) { err.textContent = 'Nom et code requis.'; return; }
   err.textContent = '';
   try {
-    const r = await fetch(BACKEND_URL + '/auth/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name: nom, pin }) });
+    const r = await fetch(BACKEND_URL + '/auth/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name: nom, pin, device: localStorage.getItem('nv_device') || '' }) });
     const d = await r.json().catch(()=>({}));
     if (!r.ok) { err.textContent = d.error || 'Échec de connexion'; return; }
     if (!d.depot_tag) { err.textContent = 'Ce compte n\'a pas d\'espace dépôt — contacte Nestore.'; return; }
-    jeton = d.token; try { localStorage.setItem('nv_depot_token', jeton); } catch(_){}
+    jeton = d.token; try { localStorage.setItem('nv_depot_token', jeton); if (d.device) localStorage.setItem('nv_device', d.device); /* appareil reconnu : gardé à la déconnexion */ } catch(_){}
     document.getElementById('pillNom').textContent = d.name;
     montrerEspace();
   } catch(_) { err.textContent = 'Erreur réseau — réessaie.'; }
