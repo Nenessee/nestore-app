@@ -1,10 +1,12 @@
-const CACHE_VERSION = 'nestore-2026-12-22-v345-coherence-textes'; // même valeur que APP_VERSION / DASH_VERSION / SERVER_VERSION
+const CACHE_VERSION = 'nestore-2026-12-22-v346-scan-stock-mobile'; // même valeur que APP_VERSION / DASH_VERSION / SERVER_VERSION
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/dashboard.html',
   '/depot.html',
   '/nestore-ui.css',
+  '/nestore-scan.js',
+  '/assets/html5-qrcode.min.js',
   '/manifest.json',
   '/icon-180.png',
   '/icon-192.png',

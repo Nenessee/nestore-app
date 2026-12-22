@@ -22,7 +22,7 @@
       window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
     }
   </script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+  <script src="nestore-scan.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script>
@@ -868,7 +868,7 @@ async function nvHardReload(){
 </script>
 
 <script>
-  const APP_VERSION = '2026-12-22-v345-coherence-textes'; // version unifiée (dashboard, sw.js, serveur)
+  const APP_VERSION = '2026-12-22-v346-scan-stock-mobile'; // version unifiée (dashboard, sw.js, serveur)
   const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
 
   // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
@@ -1009,6 +1009,7 @@ async function nvHardReload(){
 
 
 
+  let _lookupSeq = 0;
   async function lookupProduct() {
     const barcode = document.getElementById('barcodeInput').value.trim();
     if (!barcode) return;
@@ -1016,6 +1017,7 @@ async function nvHardReload(){
     const area = document.getElementById('productArea');
     area.innerHTML = `<div class="loading"><span class="spinner"></span>Recherche en cours...</div>`;
     currentData = null;
+    const seq = ++_lookupSeq;
 
     try {
       let res, data, _offline = false;
@@ -1024,6 +1026,7 @@ async function nvHardReload(){
         data = await res.json();
         if (res.status === 503 && data && data.offline) _offline = true;
       } catch (_) { _offline = true; }
+      if (seq !== _lookupSeq) return; // un autre article a été scanné entre-temps
 
       // Hors-ligne → on tente la fiche produit mise en cache lors d'un scan précédent
       if (_offline) {
@@ -1326,7 +1329,7 @@ async function nvHardReload(){
     if (login && login.style.display !== 'none') return;
     nvFlushSales();
   }, 60000);
-  window.addEventListener('load', () => { nvUpdateOfflineBadge(); nvFlushSales(); });
+  window.addEventListener('load', () => { nvUpdateOfflineBadge(); nvFlushSales(); nvScan.preload(); });
 
   // Employé d'une vente : la personne connectée (plus de sélection manuelle, même en admin).
   // Repli : nom du compte nv_user, puis 'Admin'.
@@ -1601,7 +1604,8 @@ async function nvHardReload(){
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.className = `toast show ${type}`;
-    setTimeout(() => t.className = 'toast', 2800);
+    clearTimeout(t._to); // sinon le délai du message précédent efface celui-ci trop tôt
+    t._to = setTimeout(() => t.className = 'toast', 2800);
   }
 
   function switchAppTab(name, el) {
@@ -1609,15 +1613,16 @@ async function nvHardReload(){
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     el.classList.add('active');
     document.getElementById(`apptab-${name}`).classList.add('active');
-    if (name === 'commandes') { try { stopVenteScan(); } catch(_){} loadCommandes(); }
-    else if (name === 'inventaire') { try { stopVenteScan(); } catch(_){} initInventaireTab(); }
-    else { stopInventaireScan(); document.getElementById('barcodeInput').focus(); }
+    nvScan.stop(); // aucune caméra ne reste ouverte en quittant un onglet
+    if (name === 'commandes') loadCommandes();
+    else if (name === 'inventaire') initInventaireTab();
+    else { document.getElementById('barcodeInput').focus(); }
   }
 
   // --- INVENTAIRE ---
-  let invScanner = null;
   let invScanning = false;
   let invScanned = new Set();
+  const invPending = new Set(); // codes en cours d'enregistrement (réseau lent)
 
   function initInventaireTab() {
     loadInventaireHistory();
@@ -1644,24 +1649,10 @@ async function nvHardReload(){
   }
 
   function setInvMode(mode) {
-    // Arrêter la caméra proprement avant de changer
-    if (invScanning) {
-      stopInventaireScan();
-    }
-    if (invScanner) {
-      invScanner.stop().catch(() => {}).finally(() => {
-        invScanner.clear();
-        invScanner = null;
-      });
-    }
-    invScanning = false;
+    nvScan.stop();
     document.getElementById('invModeSelect').style.display = mode ? 'none' : 'block';
     document.getElementById('invModeScanette').style.display = mode === 'scanner' ? 'block' : 'none';
     document.getElementById('invModeCamera').style.display = mode === 'camera' ? 'block' : 'none';
-    const reader = document.getElementById('invReader');
-    if (reader) reader.style.display = 'none';
-    const btn = document.getElementById('invScanBtn');
-    if (btn) { btn.textContent = 'Démarrer la caméra'; btn.style.background = ''; btn.style.color = ''; }
     if (mode === 'scanner') setTimeout(() => document.getElementById('invScanInput').focus(), 100);
   }
 
@@ -1705,100 +1696,59 @@ async function nvHardReload(){
     }
     status.textContent = `Traitement : ${barcode}`;
     status.style.color = 'var(--text-muted)';
-    await cochreArticle(barcode); // émet lui-même le feedback (OK / alerte)
+    const ok = await cochreArticle(barcode); // émet lui-même le feedback (OK / alerte)
+    status.textContent = ok ? `✓ ${barcode}` : `Non enregistré : ${barcode}. Rescanne-le.`;
+    status.style.color = ok ? 'var(--success)' : 'var(--accent)';
     document.getElementById('invScanInput').focus();
   }
 
-  async function toggleInventaireScan() {
-    if (invScanning) { stopInventaireScan(); } else { startInventaireScan(); }
+  function toggleInventaireScan() {
+    if (invScanning) nvScan.stop(); else startInventaireScan();
   }
-
-  let _lastScannedBarcode = null;
-  let _lastScannedTime = 0;
-  const SCAN_DEBOUNCE_MS = 3000; // 3 secondes entre deux scans du même code
 
   function startInventaireScan() {
     getAudioCtx();
     const reader = document.getElementById('invReader');
     const status = document.getElementById('invStatus');
     const btn = document.getElementById('invScanBtn');
-    reader.style.display = 'block';
-    status.style.display = 'block';
-    status.textContent = 'Démarrage...';
-    btn.textContent = 'Arrêter';
-    btn.style.background = 'var(--accent)';
-    btn.style.color = 'var(--on-tint)';
-    invScanning = true;
-
-    // Activer tous les formats 1D + QR
-    const formats = [
-      Html5QrcodeSupportedFormats.EAN_13,
-      Html5QrcodeSupportedFormats.EAN_8,
-      Html5QrcodeSupportedFormats.CODE_128,
-      Html5QrcodeSupportedFormats.CODE_39,
-      Html5QrcodeSupportedFormats.UPC_A,
-      Html5QrcodeSupportedFormats.UPC_E,
-      Html5QrcodeSupportedFormats.QR_CODE,
-      Html5QrcodeSupportedFormats.ITF,
-    ];
-
-    invScanner = new Html5Qrcode('invReader', { formatsToSupport: formats, verbose: false });
-    invScanner.start(
-      { facingMode: 'environment' },
-      {
-        fps: 15,
-        qrbox: (w, h) => ({
-          width: Math.round(w * 0.92),
-          height: Math.round(h * 0.35)
-        }),
-        aspectRatio: 16/9,
-        experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+    const say = (text, color) => { status.textContent = text; status.style.color = color || 'var(--text-muted)'; };
+    nvScan.start({
+      el: reader,
+      onStatus: (text) => {
+        invScanning = true;
+        status.style.display = 'block';
+        btn.textContent = 'Arrêter';
+        btn.style.background = 'var(--accent)';
+        btn.style.color = 'var(--on-tint)';
+        say(text);
       },
-      async (barcode) => {
-        // Debounce — ignorer si même code scanné il y a moins de 3s
-        const now = Date.now();
-        if (barcode === _lastScannedBarcode && now - _lastScannedTime < SCAN_DEBOUNCE_MS) return;
-        _lastScannedBarcode = barcode;
-        _lastScannedTime = now;
-
+      onCode: async (barcode) => {
         if (invScanned.has(barcode)) {
           scanFeedback(false);
-          status.textContent = `Déjà scanné : ${barcode}`;
-          status.style.color = 'var(--warning)';
+          say(`Déjà scanné : ${barcode}`, 'var(--warning)');
           return;
         }
-        status.textContent = `✓ Scan en cours...`;
-        status.style.color = 'var(--success)';
-        await cochreArticle(barcode); // émet lui-même le feedback (OK / alerte)
+        say(`Enregistrement : ${barcode}`);
+        const ok = await cochreArticle(barcode); // émet lui-même le feedback (OK / alerte)
+        if (invScanning) say(ok ? `✓ ${barcode} — article suivant` : `Non enregistré : ${barcode}. Rescanne-le.`, ok ? 'var(--success)' : 'var(--accent)');
       },
-      () => {}
-    ).then(() => {
-      status.textContent = 'Pointe sur un code-barres...';
-    }).catch(() => {
-      showToast('Impossible d\'accéder à la caméra', 'error');
-      stopInventaireScan();
+      onStop: (error) => {
+        invScanning = false;
+        reader.style.display = 'none';
+        status.style.display = 'none';
+        btn.textContent = 'Démarrer la caméra';
+        btn.style.background = ''; btn.style.color = '';
+        if (error) showToast(error, 'error');
+      },
+      onResume: startInventaireScan
     });
   }
 
-  function stopInventaireScan() {
-    invScanning = false;
-    const btn = document.getElementById('invScanBtn');
-    const reader = document.getElementById('invReader');
-    if (btn) { btn.textContent = 'Démarrer la caméra'; btn.style.background = ''; btn.style.color = ''; }
-    if (invScanner) {
-      invScanner.stop().catch(() => {}).finally(() => {
-        if (invScanner) { try { invScanner.clear(); } catch(e) {} invScanner = null; }
-        if (reader) reader.style.display = 'none';
-      });
-    } else if (reader) { reader.style.display = 'none'; }
-  }
-
   // --- CAMÉRA SCAN ONGLET CAISSE ---
-  let venteScanner = null;
   let venteScanning = false;
 
   function toggleVenteScan() {
-    if (venteScanning) { stopVenteScan(); } else { startVenteScan(); }
+    if (venteScanning) nvScan.stop(); else startVenteScan();
   }
 
   function startVenteScan() {
@@ -1806,73 +1756,32 @@ async function nvHardReload(){
     const reader = document.getElementById('venteReader');
     const status = document.getElementById('venteScanStatus');
     const btn = document.getElementById('venteScanBtn');
-    reader.style.display = 'block';
-    status.style.display = 'block';
-    status.textContent = 'Démarrage de la caméra...';
-    status.style.color = 'var(--text-muted)';
-    btn.innerHTML = '<svg class=ic aria-hidden=true><use href=#i-x></use></svg>';
-    btn.style.background = 'var(--accent)';
-    btn.style.color = 'var(--on-tint)';
-    venteScanning = true;
-
-    const formats = [
-      Html5QrcodeSupportedFormats.EAN_13,
-      Html5QrcodeSupportedFormats.EAN_8,
-      Html5QrcodeSupportedFormats.CODE_128,
-      Html5QrcodeSupportedFormats.CODE_39,
-      Html5QrcodeSupportedFormats.UPC_A,
-      Html5QrcodeSupportedFormats.UPC_E,
-      Html5QrcodeSupportedFormats.QR_CODE,
-      Html5QrcodeSupportedFormats.ITF,
-    ];
-
-    venteScanner = new Html5Qrcode('venteReader', { formatsToSupport: formats, verbose: false });
-    venteScanner.start(
-      { facingMode: 'environment' },
-      {
-        fps: 15,
-        qrbox: (w, h) => ({
-          width: Math.round(w * 0.92),
-          height: Math.round(h * 0.35)
-        }),
-        aspectRatio: 16/9,
-        experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+    nvScan.start({
+      el: reader,
+      onStatus: (text) => {
+        venteScanning = true;
+        status.style.display = 'block';
+        status.textContent = text;
+        btn.innerHTML = '<svg class=ic aria-hidden=true><use href=#i-x></use></svg>';
+        btn.style.background = 'var(--accent)';
+        btn.style.color = 'var(--on-tint)';
       },
-      async (barcode) => {
-        if (!venteScanning) return;
+      onCode: (barcode) => {
         scanFeedback(true);
-        status.textContent = `✓ ${barcode}`;
-        status.style.color = 'var(--success)';
-        const inp = document.getElementById('barcodeInput');
-        if (inp) inp.value = barcode;
-        stopVenteScan();
+        document.getElementById('barcodeInput').value = barcode;
+        nvScan.stop();
         lookupProduct();
       },
-      () => {}
-    ).then(() => {
-      status.textContent = 'Pointe la caméra sur un code-barres...';
-    }).catch(() => {
-      showToast('Impossible d\'accéder à la caméra', 'error');
-      stopVenteScan();
+      onStop: (error) => {
+        venteScanning = false;
+        reader.style.display = 'none';
+        status.style.display = 'none';
+        btn.innerHTML = '<svg class=ic aria-hidden=true><use href=#i-camera></use></svg>';
+        btn.style.background = ''; btn.style.color = '';
+        if (error) showToast(error, 'error');
+      },
+      onResume: startVenteScan
     });
-  }
-
-  function stopVenteScan() {
-    venteScanning = false;
-    const btn = document.getElementById('venteScanBtn');
-    const reader = document.getElementById('venteReader');
-    const status = document.getElementById('venteScanStatus');
-    if (btn) { btn.innerHTML = '<svg class=ic aria-hidden=true><use href=#i-camera></use></svg>'; btn.style.background = ''; btn.style.color = ''; }
-    if (venteScanner) {
-      venteScanner.stop().catch(() => {}).finally(() => {
-        if (venteScanner) { try { venteScanner.clear(); } catch(e) {} venteScanner = null; }
-        if (reader) reader.style.display = 'none';
-        if (status) status.style.display = 'none';
-      });
-    } else {
-      if (reader) reader.style.display = 'none';
-      if (status) status.style.display = 'none';
-    }
   }
 
   function addToInvList({ barcode, name, image, employee, time, warning, wrongBoutique, artBoutique, scanB, multi }) {
@@ -1909,9 +1818,12 @@ async function nvHardReload(){
     document.getElementById('invCount').textContent = `${count} coché${count > 1 ? 's' : ''}${wrong?` · ${wrong} ⚠️`:''}`;
   }
 
+  // Renvoie true si le pointage est bien enregistré.
   async function cochreArticle(barcode) {
+    if (invPending.has(barcode)) return true; // déjà en cours : pas de deuxième enregistrement
+    invPending.add(barcode);
     try {
-      const res = await fetch(`${BACKEND_URL}/product/${barcode}`);
+      const res = await fetch(`${BACKEND_URL}/product/${encodeURIComponent(barcode)}`);
       const data = await res.json();
       // Code-barres partagé par plusieurs articles → on prend le 1er pour l'affichage ;
       // le pointage se fait par code-barres (couvre les deux).
@@ -1925,7 +1837,7 @@ async function nvHardReload(){
       const wrongBoutique = !!(found && scanB && artBoutique && artBoutique !== scanB);
       const multi = (data && data.multiple) ? data.count : 0;
 
-      await fetch(`${BACKEND_URL}/stock/location`, {
+      const saved = await fetch(`${BACKEND_URL}/stock/location`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1937,6 +1849,7 @@ async function nvHardReload(){
           productId: (match && (match.productId || match.id)) || null // désambiguïse les codes-barres partagés
         })
       });
+      if (!saved.ok) throw new Error('HTTP ' + saved.status);
 
       invScanned.add(barcode);
       const time = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
@@ -1947,9 +1860,13 @@ async function nvHardReload(){
       else showToast(`Introuvable sur Shopify — coché quand même`, 'error');
       // Feedback sonore/vibration unique et fidèle : OK seulement si trouvé ET bonne boutique.
       scanFeedback(found && !wrongBoutique);
+      return true;
     } catch(e) {
-      showToast(`Erreur réseau : ${barcode}`, 'error');
+      showToast(`Non enregistré, à rescanner : ${barcode}`, 'error');
       scanFeedback(false);
+      return false;
+    } finally {
+      invPending.delete(barcode);
     }
   }
 
@@ -2809,8 +2726,7 @@ async function nvHardReload(){
       .forEach(k => localStorage.removeItem(k));
     currentBoutique = null;
     currentEmployee = null;
-    try { stopInventaireScan(); } catch(_) {}
-    try { stopVenteScan(); } catch(_) {}
+    nvScan.stop();
     // Révoque la session serveur puis recharge → le gate ré-affiche l'écran de connexion par compte.
     (async () => {
       try { if (_tok) await fetch(`${BACKEND_URL}/auth/logout`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ token:_tok }) }).catch(()=>{}); } catch(_) {}
