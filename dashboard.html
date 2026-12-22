@@ -2124,7 +2124,7 @@ tbody tr { transition: background .12s; }
       Chaque produit créé, renommé ou dupliqué sur Shopify reçoit tout seul son meta title, sa meta description et son URL alignée sur le titre. Rien à cliquer.
     </div>
     <div style="font-size:12px;color:var(--text-muted);margin-top:10px;line-height:1.5;">
-      <strong>Format :</strong> <span style="font-family:monospace;">[Titre] | Seconde main authentifié — Nestore Vintage</span>
+      <strong>Format :</strong> <span style="font-family:monospace;">[Titre] – Seconde main | Nestore</span>. Le nom de l'article n'est jamais coupé, et un SEO écrit à la main sur Shopify n'est pas remplacé.
     </div>
   </div>
 
@@ -2141,7 +2141,7 @@ tbody tr { transition: background .12s; }
   <div class="table-card" style="padding:18px;">
     <div class="table-title" style="margin-bottom:8px;">Rattraper l'existant</div>
     <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.5;">
-      L'automatisation gère les nouveautés. Ce bouton ne traite que les produits <strong>pas encore faits</strong> (SEO + URL) — il saute ceux déjà traités, donc tu peux le relancer sans refaire tout le catalogue.
+      L'automatisation gère les nouveautés. Ce bouton traite les produits <strong>sans SEO ou restés à l'ancien format</strong> (SEO + URL). Il saute ceux déjà à jour et ceux écrits à la main, donc tu peux le relancer sans refaire tout le catalogue.
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
       <button class="btn btn-green" onclick="seoCatchupPending()" style="min-height:42px;"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> Rattraper ce qui manque (SEO + URLs)</button>
@@ -3716,7 +3716,7 @@ async function nfPdf(txId, photoDataUrl){
 
 <script>
 const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
-const DASH_VERSION = '2026-12-22-v343-vente-et-filtres'; // version unifiée (caisse, sw.js, serveur)
+const DASH_VERSION = '2026-12-22-v344-textes-seo'; // version unifiée (caisse, sw.js, serveur)
 
 // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
 // (Shopify, Vinted, imports PDV, saisies clients/employés) interpolée dans du HTML.
@@ -9978,7 +9978,7 @@ window.markVintedRemoved = async function(barcode, btn) {
   window.seoCatchupPending = async function() {
     const token = getAdminToken();
     if (!token) { showDashToast('Clé admin manquante', 'error'); return; }
-    if (!confirm('Traiter (SEO + URL) les produits pas encore faits ? Les produits déjà traités sont sautés.')) return;
+    if (!confirm('Traiter (SEO + URL) les produits sans SEO ou restés à l\'ancien format ? Ceux déjà à jour et ceux écrits à la main sont sautés.')) return;
     const out = document.getElementById('seoPendingResult');
     out.innerHTML = '<div style="padding:10px;background:var(--info-dim);border-radius:8px;color:var(--info);font-size:13px;"><span class="spinner-pro"></span> Recherche des produits non traités + correction SEO/URL…</div>';
     try {
@@ -10159,7 +10159,7 @@ window.markVintedRemoved = async function(barcode, btn) {
     const token = getAdminToken();
     if (!token) { showDashToast('Clé admin manquante', 'error'); return; }
     const scope = onlyNew ? 'des produits créés depuis ta dernière correction' : 'de TOUT le catalogue';
-    if (!confirm(`Corriger les URLs ${scope} dont le handle ne correspond pas au titre ?\nLes anciennes URLs ne seront plus accessibles (pas de redirection).`)) return;
+    if (!confirm(`Corriger les URLs ${scope} dont le handle ne correspond pas au titre ?\nLes anciennes URLs redirigeront vers les nouvelles.`)) return;
     const out = document.getElementById('seoHandlesResult');
     out.innerHTML = '<div style="padding:10px;background:var(--info-dim);border-radius:8px;color:var(--info);font-size:13px;"><span class="spinner-pro"></span> '+(onlyNew?'Analyse des nouveaux produits…':'Analyse du catalogue…')+'</div>';
     try {
