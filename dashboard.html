@@ -3256,11 +3256,42 @@ async function nfExtrasCharger(txId, ov){
   try {
     const d = await api(`/ninefive/${encodeURIComponent(txId)}/justifs-extra`);
     const items = d.items || [];
-    strip.innerHTML = items.map(it => `<img data-id="${it.id}" src="${it.vignette || ''}" title="Voir ce justificatif" style="width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:pointer;flex-shrink:0;">`).join('');
+    strip.innerHTML = items.map(it => `<div data-extra="${it.id}" style="position:relative;flex-shrink:0;padding:8px 8px 0 0;">
+      <img data-id="${it.id}" src="${it.vignette || ''}" title="Voir ce justificatif" style="display:block;width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:pointer;">
+      <button data-sup="${it.id}" title="Supprimer ce justificatif supplémentaire" aria-label="Supprimer ce justificatif supplémentaire" style="position:absolute;top:0;right:0;width:26px;height:26px;padding:0;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--accent);font-size:15px;line-height:1;cursor:pointer;">×</button>
+    </div>`).join('');
     strip.querySelectorAll('img').forEach(im => im.onclick = async () => {
-      try { const p = await api(`/ninefive/justif-extra/${im.dataset.id}`); ov.querySelector('#nfOvImg').src = p.photo; } catch(_){}
+      const id = im.dataset.id;
+      ov._extraDemande = id;
+      try {
+        const p = await api(`/ninefive/justif-extra/${id}`);
+        if (ov._extraDemande !== id) return; // autre vignette cliquée, ou supprimée entre-temps
+        ov.querySelector('#nfOvImg').src = p.photo;
+        ov._extraAffiche = id;
+      } catch(_){}
     });
+    strip.querySelectorAll('[data-sup]').forEach(b => b.onclick = () => nfExtraSupprimer(b.dataset.sup, ov));
   } catch(_){}
+}
+// Supprime UN justificatif supplémentaire (table extra) : ni la ligne, ni le justificatif principal.
+async function nfExtraSupprimer(id, ov){
+  if (!confirm('Supprimer ce justificatif supplémentaire ?\n\nLe justificatif principal et les montants ne changent pas.')) return;
+  const bloc = ov.querySelector(`[data-extra="${id}"]`), btn = bloc && bloc.querySelector('[data-sup]');
+  if (btn) btn.disabled = true;
+  try {
+    const r = await fetch(`${BACKEND_URL}/ninefive/justif-extra/${encodeURIComponent(id)}`, { method:'DELETE' });
+    const d = await r.json().catch(()=>({}));
+    // Déjà supprimé depuis un autre appareil : même résultat pour l'utilisateur.
+    const dejaSupprime = r.status === 404 && d.error === 'justificatif introuvable';
+    if (!dejaSupprime && (!r.ok || !d.ok)) throw new Error(d.error || ('HTTP '+r.status));
+    if (bloc) bloc.remove();
+    if (ov._extraDemande === id) ov._extraDemande = null;
+    if (ov._extraAffiche === id) { ov._extraAffiche = null; ov.querySelector('#nfOvImg').src = ov._photoPrincipale; }
+    showDashToast('Justificatif supplémentaire supprimé','success');
+  } catch(e){
+    if (btn) btn.disabled = false;
+    showDashToast('Suppression : '+e.message,'error');
+  }
 }
 function nfPhotoExtra(txId, ov){
   const inp = document.getElementById('nfPhotoInput');
@@ -3308,6 +3339,7 @@ async function nfVoirPhoto(txId){
       img.src = d.photo;
     }
     const ov = document.createElement('div');
+    ov._photoPrincipale = d.photo;
     ov.style.cssText = 'position:fixed;inset:0;z-index:2000;background:rgba(10,10,10,.75);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:20px;';
     ov.innerHTML = `<img id="nfOvImg" src="${d.photo}" style="max-width:92vw;max-height:70vh;border-radius:12px;background:#fff;">
       <div id="nfOvExtras" style="display:flex;gap:6px;max-width:92vw;overflow-x:auto;"></div>
@@ -3343,7 +3375,9 @@ async function nfVoirPhoto(txId){
       finally { bLire.disabled = false; bLire.textContent = '🔍 Relire'; }
     };
     bSup.onclick = async () => {
-      if (!confirm('Supprimer ce justificatif ?')) return;
+      // Un justificatif supplémentaire est affiché en grand : c'est lui qu'on supprime, pas le principal.
+      if (ov._extraAffiche) return nfExtraSupprimer(ov._extraAffiche, ov);
+      if (!confirm('Supprimer le justificatif principal ?')) return;
       try {
         const r = await fetch(`${BACKEND_URL}/ninefive/${encodeURIComponent(txId)}/photo`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ photo: null }) });
         const dd = await r.json().catch(()=>({}));
