@@ -2133,10 +2133,13 @@ tbody tr { transition: background .12s; }
     <span id="seoAuthBadge" style="font-size:11px;color:var(--text-muted);"></span>
   </div>
 
+  <!-- Avancement du rattrapage / de la correction d'URL, lu sur le serveur (/seo/progress) -->
+  <div id="seoProgress" class="table-card" role="status" style="display:none;padding:18px;margin-bottom:16px;"></div>
+
   <div class="kpi" style="margin-bottom:16px;padding:16px 18px;">
     <div style="font-size:14px;color:var(--success);font-weight:700;margin-bottom:6px;"><svg class=ic aria-hidden=true><use href=#i-circle-check></use></svg> SEO &amp; URLs automatiques</div>
     <div style="font-size:13px;color:var(--text);line-height:1.55;">
-      Chaque produit créé, dupliqué ou modifié sur Shopify reçoit tout seul son titre et sa description Google, et son URL suit son nom. Si la fiche est déjà publiée, l'URL ne change que si Shopify accepte de rediriger l'ancienne ; sinon, l'ancienne est gardée. Tu n'as rien à faire pour ces produits. Pour les anciennes fiches, utilise « Rattraper ce qui manque » plus bas.
+      Chaque produit créé, dupliqué ou modifié sur Shopify reçoit tout seul son titre et sa description Google, et son URL suit son nom. Si la fiche est déjà publiée, l'URL ne change que si Shopify accepte de rediriger l'ancienne ; sinon, l'ancienne est gardée. Tu n'as rien à faire pour ces produits. Pour les anciennes fiches, utilise « Rattraper ce qui manque » juste en dessous.
     </div>
     <div style="font-size:12px;color:var(--text-muted);margin-top:10px;line-height:1.5;">
       <strong>Titre Google :</strong> le nom de l'article et sa taille, puis la mention la plus complète qui tient en 65 caractères :
@@ -2149,23 +2152,13 @@ tbody tr { transition: background .12s; }
     </div>
   </div>
 
-  <div class="kpi-grid" id="seoStats" style="margin-bottom:16px;"></div>
-
   <div class="table-card" style="padding:18px;margin-bottom:16px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-      <div class="table-title">Historique des corrections</div>
-      <button class="btn" onclick="loadSeoLog()" style="font-size:12px;"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> Rafraîchir</button>
-    </div>
-    <div id="seoLogResult" style="overflow-x:auto;"><div class="loading">Chargement…</div></div>
-  </div>
-
-  <div class="table-card" style="padding:18px;">
     <div class="table-title" style="margin-bottom:8px;">Rattraper l'existant</div>
     <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.5;">
       Ce bouton met à jour les fiches actives ou en brouillon dont le SEO <strong>manque, vient d'une copie ou ne correspond plus à la fiche</strong> (ancien format compris), et corrige leur URL si Shopify accepte de rediriger l'ancienne. Il saute celles déjà à jour et celles écrites à la main, donc tu peux le relancer sans refaire tout le catalogue.
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-      <button class="btn btn-green" onclick="seoCatchupPending()" style="min-height:42px;"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> Rattraper ce qui manque (SEO + URLs)</button>
+      <button class="btn btn-green js-seo-run" onclick="seoCatchupPending()" style="min-height:42px;"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> Rattraper ce qui manque (SEO + URLs)</button>
     </div>
     <div id="seoPendingResult" style="margin-top:12px;font-size:13px;"></div>
     <div style="font-size:11px;color:var(--text-soft);margin-top:14px;border-top:1px solid var(--border);padding-top:10px;">
@@ -2173,6 +2166,19 @@ tbody tr { transition: background .12s; }
       <a href="#" onclick="event.preventDefault();fixSeoHandles(false);" style="color:var(--accent);">Re-scanner toutes les URLs du catalogue</a> (plus long).
     </div>
     <div id="seoHandlesResult" style="margin-top:8px;font-size:13px;"></div>
+  </div>
+
+  <div class="kpi-grid" id="seoStats" style="margin-bottom:16px;"></div>
+
+  <div class="table-card" style="padding:18px;margin-bottom:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <div class="table-title">Historique des corrections</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span id="seoLogAt" style="font-size:12px;color:var(--text-muted);"></span>
+        <button class="btn" id="seoLogBtn" onclick="loadSeoLog()" style="font-size:12px;"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> Recharger l'historique</button>
+      </div>
+    </div>
+    <div id="seoLogResult" style="overflow-x:auto;"><div class="loading">Chargement…</div></div>
   </div>
 </div>
 </div>
@@ -3598,7 +3604,7 @@ async function nfPdf(txId, photoDataUrl){
     <!-- Filet de secours manuel, discret et replié par défaut : l'extension Chrome poste le cookie en auto. -->
     <details style="margin-top:18px;border-top:1px solid var(--border);padding-top:12px;">
       <summary style="cursor:pointer;font-size:11px;color:var(--text-muted);font-weight:700;">Filet de secours — recoller un cookie à la main</summary>
-      <div style="font-size:11.5px;color:var(--text-muted);margin:8px 0 10px;">À n'utiliser que pour un compte sans extension. En temps normal l'extension Chrome envoie le cookie automatiquement toutes les 30 min (voir l'historique ci-dessus).</div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin:8px 0 10px;">À n'utiliser que pour un compte sans extension. En temps normal l'extension Chrome envoie le cookie automatiquement toutes les 30 min (voir l'historique ci-dessous).</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;">
         <input id="vintedSessLabel" class="search-input" placeholder="Pseudo du compte Vinted (ex: vancrluis)" style="width:220px;"/>
         <textarea id="vintedSessCookie" class="search-input" placeholder="Header Cookie complet (collé depuis le navigateur)" style="flex:1;min-width:220px;height:64px;resize:vertical;"></textarea>
@@ -3737,7 +3743,7 @@ async function nfPdf(txId, photoDataUrl){
 
 <script>
 const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
-const DASH_VERSION = '2026-12-22-v348-scan-stock-mobile'; // version unifiée (caisse, sw.js, serveur)
+const DASH_VERSION = '2026-12-22-v349-avancement-seo'; // version unifiée (caisse, sw.js, serveur)
 
 // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
 // (Shopify, Vinted, imports PDV, saisies clients/employés) interpolée dans du HTML.
@@ -9943,6 +9949,7 @@ window.markVintedRemoved = async function(barcode, btn) {
       badge.textContent = '✓ Accès admin (session)';
     }
     loadSeoLog();
+    loadSeoProgress();
   };
 
   window.loadSeoLog = async function() {
@@ -9950,13 +9957,17 @@ window.markVintedRemoved = async function(barcode, btn) {
     const box = document.getElementById('seoLogResult');
     const stats = document.getElementById('seoStats');
     if (!token) { if(box) box.innerHTML = '<div style="padding:16px;color:var(--accent);">Clé admin requise</div>'; return; }
-    if (box) box.innerHTML = '<div class="loading">Chargement…</div>';
+    const btn = document.getElementById('seoLogBtn'), at = document.getElementById('seoLogAt');
+    if (btn) btn.disabled = true;
+    if (at) at.textContent = 'Chargement…';
+    if (box && !box.querySelector('table')) box.innerHTML = '<div class="loading">Chargement…</div>';
     try {
       const d = await fetch(`${BACKEND_URL}/seo/log?limit=80`, { headers: { 'X-NV-Admin-Token': token } }).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
       if (stats) stats.innerHTML =
         `<div class="kpi"><div class="kpi-label">Corrections (24h)</div><div class="kpi-value" style="color:var(--success);">${d.last24||0}</div></div>`+
         `<div class="kpi"><div class="kpi-label">SEO générés (total)</div><div class="kpi-value">${d.seo_total||0}</div></div>`+
         `<div class="kpi"><div class="kpi-label">URLs corrigées (total)</div><div class="kpi-value">${d.url_total||0}</div></div>`;
+      if (at) at.textContent = 'À jour à ' + new Date().toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
       if (!box) return;
       if (!(d.rows||[]).length) { box.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-muted);">Aucune correction encore enregistrée. Ajoute ou renomme un produit sur Shopify pour voir l\'automatisation agir ici.</div>'; return; }
       let h = '<table><thead><tr><th>Quand</th><th>Type</th><th>Produit / détail</th><th>Source</th></tr></thead><tbody>';
@@ -9971,8 +9982,71 @@ window.markVintedRemoved = async function(barcode, btn) {
       }
       h += '</tbody></table>';
       box.innerHTML = h;
-    } catch(e) { if(box) box.innerHTML = `<div style="padding:16px;color:var(--accent);">Erreur : ${e.message}</div>`; }
+    } catch(e) { if(at) at.textContent = ''; if(box) box.innerHTML = `<div style="padding:16px;color:var(--accent);">Erreur : ${e.message}</div>`; }
+    finally { if (btn) btn.disabled = false; }
   };
+
+  // ── Avancement : le traitement tourne sur le serveur, la page ne fait que le lire.
+  // On peut donc quitter l'onglet ou l'app et retrouver la barre en revenant.
+  let _seoProgTimer = null, _seoProgSeen = null;
+  const seoIsBusy = j => !!j && (j.status === 'scan' || j.status === 'running');
+  function renderSeoProgress(j, note) {
+    const el = document.getElementById('seoProgress'); if (!el) return;
+    if (!j) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    el.style.display = 'block';
+    const nom = j.type === 'urls' ? 'Correction des URLs' : 'Rattrapage du SEO';
+    const total = j.total || 0, done = Math.min(j.done || 0, total), pct = total ? Math.floor(done * 100 / total) : 0;
+    const heure = d => d ? new Date(d).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+    let titre, detail, couleur = 'var(--info)', barre = '';
+    if (j.status === 'scan') { titre = `${nom} : recherche des fiches…`; detail = 'Le serveur parcourt le catalogue. Le nombre de fiches à traiter s\'affichera ensuite.'; }
+    else if (j.status === 'running') {
+      titre = `${nom} en cours`;
+      const ecoule = Date.now() - new Date(j.startedAt).getTime();
+      const reste = done >= 5 && ecoule > 0 ? Math.ceil(ecoule / done * (total - done) / 60000) : null;
+      detail = `${done} fiche${done > 1 ? 's' : ''} sur ${total}` + (reste ? `, encore environ ${reste} min` : '') + '. Tu peux quitter cet onglet, le traitement continue.';
+    }
+    else if (j.status === 'error') { titre = `${nom} arrêté`; couleur = 'var(--accent)'; detail = `${done} fiche${done > 1 ? 's' : ''} sur ${total} avant l'arrêt. Cause : ${veilleEsc(j.error || 'inconnue')}. Tu peux le relancer, les fiches déjà à jour seront sautées.`; }
+    else { titre = `${nom} terminé`; couleur = 'var(--success)'; detail = total ? `${total} fiche${total > 1 ? 's' : ''} passée${total > 1 ? 's' : ''} en revue, fini le ${heure(j.finishedAt)}.` : 'Rien à corriger : tout est déjà à jour.'; }
+    if (total && j.status !== 'scan') barre = `<div role="progressbar" aria-label="${nom}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" style="height:8px;border-radius:999px;background:var(--fill);overflow:hidden;margin:12px 0 10px;"><div style="height:100%;width:${pct}%;border-radius:999px;background:${couleur};transition:width .4s;"></div></div>`;
+    const plus = [];
+    if (j.failed) plus.push(`<span style="color:var(--accent);font-weight:600;">${j.failed} en échec</span>`);
+    if (j.skipped) plus.push(`${j.skipped} introuvable${j.skipped > 1 ? 's' : ''} sur Shopify`);
+    if (j.urlKept) plus.push(`${j.urlKept} ancienne${j.urlKept > 1 ? 's' : ''} URL gardée${j.urlKept > 1 ? 's' : ''}, redirection refusée par Shopify`);
+    el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><div class="table-title" style="color:${couleur};">${seoIsBusy(j) ? '<span class="spinner-pro"></span> ' : ''}${titre}</div>${total && j.status !== 'scan' ? `<strong style="font-size:15px;">${pct} %</strong>` : ''}</div>${barre}<div style="font-size:13px;color:var(--text-muted);line-height:1.5;${barre ? '' : 'margin-top:6px;'}">${detail}${plus.length ? '<br>' + plus.join(' · ') : ''}${note ? `<br><span style="color:var(--accent);">${note}</span>` : ''}</div>`;
+  }
+  window.loadSeoProgress = async function() {
+    clearTimeout(_seoProgTimer);
+    if (!getAdminToken() || !document.getElementById('tab-seo')?.classList.contains('active')) return null;
+    try {
+      const r = await fetch(`${BACKEND_URL}/seo/progress`, { headers: { 'X-NV-Admin-Token': getAdminToken() } });
+      if (r.status === 404) return null; // serveur pas encore à jour : pas de barre
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = (await r.json()).job || null;
+      const fini = seoIsBusy(_seoProgSeen) && !seoIsBusy(j);
+      _seoProgSeen = j;
+      renderSeoProgress(j);
+      document.querySelectorAll('.js-seo-run').forEach(b => { b.disabled = seoIsBusy(j); });
+      if (fini) loadSeoLog();
+      if (seoIsBusy(j)) { clearTimeout(_seoProgTimer); _seoProgTimer = setTimeout(loadSeoProgress, 3000); }
+      return j;
+    } catch(e) {
+      if (seoIsBusy(_seoProgSeen)) { renderSeoProgress(_seoProgSeen, 'Avancement illisible pour le moment, nouvel essai dans 10 secondes.'); _seoProgTimer = setTimeout(loadSeoProgress, 10000); }
+      return null;
+    }
+  };
+  // Après un lancement : le serveur répond une fois le catalogue parcouru, la barre se lit pendant ce temps.
+  function watchSeoLaunch() {
+    _seoProgSeen = { status: 'scan' };
+    document.querySelectorAll('.js-seo-run').forEach(b => { b.disabled = true; }); // évite un double lancement
+    setTimeout(async () => { if (await loadSeoProgress()) document.getElementById('seoProgress').scrollIntoView({ behavior:'smooth', block:'center' }); }, 800);
+  }
+  // Le serveur a répondu. Renvoie true si la barre d'avancement a pris le relais des messages texte.
+  async function endSeoLaunch(out) {
+    document.querySelectorAll('.js-seo-run').forEach(b => { b.disabled = false; });
+    const j = await loadSeoProgress();
+    if (j) out.innerHTML = '';
+    return !!j;
+  }
 
   window.seoCatchupPending = async function() {
     const token = getAdminToken();
@@ -9980,15 +10054,19 @@ window.markVintedRemoved = async function(barcode, btn) {
     if (!confirm('Mettre à jour (SEO + URL) les fiches dont le SEO manque ou ne correspond plus ? Celles déjà à jour et celles écrites à la main sont sautées.\n\nUne URL ne change que si Shopify accepte de rediriger l\'ancienne ; sinon, l\'ancienne est gardée.')) return;
     const out = document.getElementById('seoPendingResult');
     out.innerHTML = '<div style="padding:10px;background:var(--info-dim);border-radius:8px;color:var(--info);font-size:13px;"><span class="spinner-pro"></span> Recherche des fiches à mettre à jour…</div>';
+    watchSeoLaunch();
     try {
       const res = await fetch(`${BACKEND_URL}/seo/regenerate-pending`, { method:'POST', headers:{ 'X-NV-Admin-Token': token, 'Content-Type':'application/json' } });
-      const d = await res.json();
+      const d = await res.json().catch(() => ({}));
+      if (res.status === 409) { await endSeoLaunch(out); showDashToast('Un traitement est déjà en cours', 'error'); return; }
       if (!res.ok) throw new Error(d.error||'Erreur serveur');
+      if (d.job) { showDashToast('Rattrapage lancé ✓', 'success'); await endSeoLaunch(out); return; }
       const n = d.queued!=null?d.queued:(d.count!=null?d.count:'—');
-      out.innerHTML = `<div style="padding:10px;background:var(--success-dim);border-radius:8px;color:var(--success);font-size:13px;"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> ${n===0?'Rien à rattraper : tous les SEO sont à jour ✓':'Lancé : '+n+' fiche(s) à mettre à jour (SEO + URL). Suis l\'avancement dans l\'historique ci-dessus.'}</div>`;
+      out.innerHTML = `<div style="padding:10px;background:var(--success-dim);border-radius:8px;color:var(--success);font-size:13px;"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> ${n===0?'Rien à rattraper : tous les SEO sont à jour ✓':'Lancé : '+n+' fiche(s) à mettre à jour (SEO + URL). Suis l\'avancement dans l\'historique ci-dessous.'}</div>`;
       showDashToast(n===0?'Déjà à jour ✓':'Rattrapage lancé ✓', 'success');
+      await endSeoLaunch(out);
       setTimeout(loadSeoLog, 4000);
-    } catch(e) { out.innerHTML = `<div style="padding:10px;background:var(--accent-dim);border-radius:8px;color:var(--accent);font-size:13px;">Erreur : ${e.message}</div>`; }
+    } catch(e) { await endSeoLaunch(out); out.innerHTML = `<div style="padding:10px;background:var(--accent-dim);border-radius:8px;color:var(--accent);font-size:13px;">Erreur : ${e.message}</div>`; }
   };
 
   // Rattrapage complet : SEO manquant + URLs du catalogue, en parallèle
@@ -10005,7 +10083,7 @@ window.markVintedRemoved = async function(barcode, btn) {
       const seoTxt = seo.ok ? `SEO : ${seo.d.queued!=null?seo.d.queued:(seo.d.count!=null?seo.d.count:'lancé')} produit(s)` : `SEO : erreur (${seo.d.error||''})`;
       const urlTxt = url.ok ? `URLs : ${url.d.queued!=null?url.d.queued:'lancé'} sur ${url.d.scanned!=null?url.d.scanned:'?'} scannés` : `URLs : erreur (${url.d.error||''})`;
       const okAll = seo.ok && url.ok;
-      out.innerHTML = `<div style="padding:10px;background:${okAll?'var(--success-dim)':'var(--warning-dim)'};border-left:3px solid ${okAll?'var(--success)':'var(--warning)'};border-radius:8px;color:${okAll?'var(--success)':'var(--warning)'};font-size:13px;"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> Rattrapage lancé — ${seoTxt} · ${urlTxt}. Suis l'avancement dans l'historique ci-dessus.</div>`;
+      out.innerHTML = `<div style="padding:10px;background:${okAll?'var(--success-dim)':'var(--warning-dim)'};border-left:3px solid ${okAll?'var(--success)':'var(--warning)'};border-radius:8px;color:${okAll?'var(--success)':'var(--warning)'};font-size:13px;"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> Rattrapage lancé — ${seoTxt} · ${urlTxt}. Suis l'avancement dans l'historique ci-dessous.</div>`;
       showDashToast(okAll?'Rattrapage complet lancé ✓':'Rattrapage lancé (voir détails)', okAll?'success':'warn');
       setTimeout(loadSeoLog, 4000); setTimeout(loadSeoLog, 12000);
     } catch(e) { out.innerHTML = `<div style="padding:10px;background:var(--accent-dim);border-radius:8px;color:var(--accent);font-size:13px;">Erreur : ${e.message}</div>`; }
@@ -10161,22 +10239,27 @@ window.markVintedRemoved = async function(barcode, btn) {
     if (!confirm(`Corriger les URLs ${scope} dont le handle ne correspond pas au titre ?\n\nUne URL ne change que si Shopify accepte de rediriger l'ancienne ; sinon, l'ancienne est gardée.`)) return;
     const out = document.getElementById('seoHandlesResult');
     out.innerHTML = '<div style="padding:10px;background:var(--info-dim);border-radius:8px;color:var(--info);font-size:13px;"><span class="spinner-pro"></span> '+(onlyNew?'Analyse des nouveaux produits…':'Analyse du catalogue…')+'</div>';
+    watchSeoLaunch();
     try {
       const res = await fetch(`${BACKEND_URL}/seo/fix-handles${onlyNew?'?onlyNew=1':''}`, {
         method: 'POST',
         headers: { 'X-NV-Admin-Token': token, 'Content-Type': 'application/json' }
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 409) { await endSeoLaunch(out); showDashToast('Un traitement est déjà en cours', 'error'); return; }
       if (!res.ok) {
         throw new Error(data.error || 'Erreur serveur');
       }
+      if (data.job) { showDashToast('Correction des URLs lancée ✓', 'success'); await endSeoLaunch(out); return; }
       out.innerHTML = `
         <div style="padding:10px;background:var(--info-dim);border-radius:8px;color:var(--info);font-size:13px;">
           Correction lancée (${data.onlyNew?'nouveaux seulement':'tout le catalogue'}) : ${data.queued} URL(s) à corriger sur ${data.scanned} produits scannés.
-          Suis l'avancement dans l'historique ci-dessus.
+          Suis l'avancement dans l'historique ci-dessous.
         </div>`;
       showDashToast(`Correction des URLs lancée (${data.queued}) ✓`, 'success');
+      await endSeoLaunch(out);
     } catch(e) {
+      await endSeoLaunch(out);
       out.innerHTML = `<div style="padding:10px;background:var(--accent-dim);border-radius:8px;color:var(--accent);font-size:13px;">Erreur : ${e.message}</div>`;
     }
   };
