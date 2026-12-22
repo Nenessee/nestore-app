@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nestore — Accès</title>
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="var(--text)">
+  <meta name="theme-color" content="#f2f2f7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -31,6 +31,8 @@
         var saved = localStorage.getItem('nv_theme');
         var sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', saved || sys);
+        var tc = document.querySelector('meta[name="theme-color"]');
+        if (tc && (saved || sys) === 'dark') tc.setAttribute('content', '#000000');
       } catch(e) { document.documentElement.setAttribute('data-theme', 'light'); }
     })();
     function toggleTheme() {
@@ -39,7 +41,7 @@
       document.documentElement.setAttribute('data-theme', next);
       try { localStorage.setItem('nv_theme', next); } catch(e) {}
       var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', next === 'dark' ? '#0a0a09' : '#f5f4ef');
+      if (meta) meta.setAttribute('content', next === 'dark' ? '#000000' : '#f2f2f7');
     }
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e){
       if (!localStorage.getItem('nv_theme')) {
@@ -48,104 +50,125 @@
     });
   </script>
   <style>
-    /* Jetons alignés sur nestore-ui.css (la grammaire du site nestorevintage.fr) :
-       fond blanc chaud, cartes à filet #e6e5e3, encre #0a0a0a, un seul vert d'accent.
-       Les NOMS de variables historiques sont conservés (toute l'app les référence). */
+    /* Langage visuel inspiré des Human Interface Guidelines d'Apple : fond groupé, cartes
+       sans filet, hiérarchie par la taille et la graisse (jamais par des capitales), verre
+       réservé à la barre d'onglets flottante. La signature Nestore reste : Schibsted
+       Grotesk pour les titres et les prix, action principale noire, un seul vert.
+       Les NOMS de variables historiques sont conservés (toute l'app les référence).
+       Mêmes valeurs que dashboard.html et nestore-ui.css : modifier les trois ensemble. */
     :root {
-      --bg: #faf9f7;
-      --bg-gradient: #faf9f7;
+      color-scheme: light;
+      --bg: #f2f2f7;
+      --bg-gradient: #f2f2f7;
       --surface: #ffffff;
-      --surface-2: #fcfcfb;
+      --surface-2: #f4f4f8;
+      --surface-alt: #f7f7fa;
       --surface-raised: #ffffff;
-      --border: #e6e5e3;
-      --border-soft: #f0efec;
-      --border-strong: #e6e5e3;
-      --text: #0a0a0a;
-      --text-muted: #7a7a7a;
-      --text-soft: #a0a0a0;
-      --brand: #0a0a0a;
+      --fill: rgba(118, 118, 128, 0.12);
+      --fill-strong: rgba(118, 118, 128, 0.2);
+      --border: #e5e5ea;
+      --border-soft: #ececf0;
+      --border-strong: #d8d8de;
+      --text: #1d1d1f;
+      --text-muted: #5f5f66;
+      --text-soft: #66666d;
+      --brand: #1d1d1f;
       --brand-ink: #ffffff;
-      --accent: #c0392b;
-      --accent-dim: rgba(192, 57, 43, 0.08);
-      --success: #16805e;
-      --success-dim: #e9f5f0;
-      --warning: #a76d08;
-      --warning-dim: rgba(167, 109, 8, 0.1);
-      --info: #2a78d6;
-      --info-dim: rgba(42, 120, 214, 0.1);
-      --purchase: #16805e;
-      --badge-dk-bg: var(--surface);
+      --on-tint: #ffffff;
+      --accent: #c4261a;
+      --accent-dim: #fdeeec;
+      --success: #0f7552;
+      --success-dim: #e6f4ee;
+      --warning: #8a5600;
+      --warning-dim: #fdf3e0;
+      --info: #0a5fbf;
+      --info-dim: #e8f1fc;
+      --purchase: #0f7552;
+      --badge-dk-bg: var(--fill);
       --badge-dk-fg: var(--text-muted);
-      --badge-lille-bg: var(--surface);
+      --badge-lille-bg: var(--fill);
       --badge-lille-fg: var(--text-muted);
-      --badge-stock0-bg: rgba(192, 57, 43, 0.1);
-      --badge-stock0-fg: #c0392b;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-      --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.04);
-      --shadow-lg: 0 10px 34px rgba(0, 0, 0, 0.12);
-      --bar-blur: saturate(180%) blur(24px);
-      --bar-bg: rgba(250, 249, 247, 0.97);
+      --badge-stock0-bg: var(--accent-dim);
+      --badge-stock0-fg: var(--accent);
+      --shadow-sm: none;
+      --shadow-md: none;
+      --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.16);
+      --bar-blur: saturate(180%) blur(20px);
+      --bar-bg: rgba(242, 242, 247, 0.82);
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-edge: rgba(0, 0, 0, 0.07);
+      --radius: 18px;
+      --radius-ctl: 12px;
+      --font: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --font-title: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
     }
     [data-theme="dark"] {
-      --bg: #121211;
-      --bg-gradient: #121211;
-      --surface: #1a1a19;
-      --surface-2: #201f1e;
-      --surface-raised: #201f1e;
-      --border: #2e2e2b;
-      --border-soft: #262624;
-      --border-strong: #2e2e2b;
-      --text: #ffffff;
-      --text-muted: #908f86;
-      --text-soft: #75746c;
-      --brand: #ffffff;
-      --brand-ink: #0a0a0a;
-      --accent: #e66767;
-      --accent-dim: rgba(230, 103, 103, 0.14);
-      --success: #3fcf9e;
-      --success-dim: #16302a;
-      --warning: #d9a21f;
-      --warning-dim: rgba(217, 162, 31, 0.14);
-      --info: #3987e5;
-      --info-dim: rgba(57, 135, 229, 0.14);
-      --purchase: #3fcf9e;
-      --badge-dk-bg: var(--surface);
-      --badge-dk-fg: var(--text-muted);
-      --badge-lille-bg: var(--surface);
-      --badge-lille-fg: var(--text-muted);
-      --badge-stock0-bg: rgba(230, 103, 103, 0.16);
-      --badge-stock0-fg: #e66767;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-      --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.3);
-      --shadow-lg: 0 10px 34px rgba(0, 0, 0, 0.45);
-      --bar-bg: rgba(18, 18, 17, 0.97);
+      color-scheme: dark;
+      --bg: #000000;
+      --bg-gradient: #000000;
+      --surface: #1c1c1e;
+      --surface-2: #2c2c2e;
+      --surface-alt: #242426;
+      --surface-raised: #2c2c2e;
+      --fill: rgba(118, 118, 128, 0.28);
+      --fill-strong: rgba(118, 118, 128, 0.4);
+      --border: #38383a;
+      --border-soft: #2c2c2e;
+      --border-strong: #48484a;
+      --text: #f5f5f7;
+      --text-muted: #b4b4ba;
+      --text-soft: #a5a5ac;
+      --brand: #f5f5f7;
+      --brand-ink: #000000;
+      --on-tint: #000000;
+      --accent: #ff7a72;
+      --accent-dim: #3a1d1c;
+      --success: #30d18a;
+      --success-dim: #12301f;
+      --warning: #ffb340;
+      --warning-dim: #35260c;
+      --info: #6cb2ff;
+      --info-dim: #14293f;
+      --purchase: #30d18a;
+      --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.6);
+      --bar-bg: rgba(0, 0, 0, 0.78);
+      --glass-bg: rgba(44, 44, 46, 0.78);
+      --glass-edge: rgba(255, 255, 255, 0.12);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     *, *::before, *::after { -webkit-tap-highlight-color: transparent; }
     html, body {
       background: var(--bg);
       color: var(--text);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+      font-family: var(--font);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       text-rendering: optimizeLegibility;
     }
     /* Titres et montants en Schibsted Grotesk — la police de titre du site. */
-    h1, .title, .pname, .pprice {
-      font-family: 'Schibsted Grotesk', 'Inter', -apple-system, sans-serif;
-    }
+    h1, .title, .pname, .pprice { font-family: var(--font-title); }
     body {
       min-height: 100vh;
       min-height: 100dvh;
       background: var(--bg-gradient);
       overflow-x: hidden;
       transition: background .3s ease;
+      -webkit-overflow-scrolling: touch;
     }
+    body, html { scroll-behavior: smooth; }
     button, input, select, textarea { font-family: inherit; color: inherit; }
     button { cursor: pointer; touch-action: manipulation; }
-    input, textarea, select { font-size: 16px; }
     a { color: inherit; text-decoration: none; }
-    ::selection { background: var(--accent); color: #fff; }
+    ::selection { background: var(--info); color: var(--on-tint); }
+    :focus-visible { outline: 3px solid var(--info); outline-offset: 2px; }
+
+    /* Icônes au trait, à la taille et à la graisse du texte voisin. */
+    .ic {
+      width: 1.2em; height: 1.2em;
+      fill: none; stroke: currentColor;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+      vertical-align: -.22em; flex-shrink: 0;
+    }
 
     /* ====== LOGIN ====== */
     #loginScreen {
@@ -155,112 +178,77 @@
       padding-top: max(1.5rem, env(safe-area-inset-top));
       padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
     }
-    .login-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 2.5rem 2rem;
-      width: 100%;
-      max-width: 380px;
-      box-shadow: var(--shadow-sm);
-      position: relative;
-    }
-    .login-box::before {
-      content: '';
-      position: absolute; inset: 0;
-      border-radius: 14px;
-      background: linear-gradient(180deg, var(--border-strong), transparent 40%);
-      opacity: .6;
-      pointer-events: none;
-      mask: linear-gradient(#000,#000) content-box, linear-gradient(#000,#000);
-      mask-composite: exclude;
-      -webkit-mask-composite: xor;
-      padding: 1px;
-    }
+    .login-box { width: 100%; max-width: 380px; padding: 2.5rem 1.5rem; }
     .logo {
-      width: 56px; height: 56px;
+      width: 72px; height: 72px;
       background: #000 url('logo.jpg') center/cover no-repeat;
       color: transparent;
-      border-radius: 16px;
+      border-radius: 18px;
       display: flex; align-items: center; justify-content: center;
       font-size: 0;
-      margin: 0 auto 1.5rem;
-      box-shadow: var(--shadow-md);
+      margin: 0 auto 1.25rem;
       overflow: hidden;
+      flex-shrink: 0;
     }
     h1 {
       text-align: center;
-      font-size: 26px; font-weight: 800;
+      font-size: 28px; font-weight: 700;
       letter-spacing: -0.02em;
       margin-bottom: 4px;
       color: var(--text);
     }
-    .login-box p {
-      text-align: center;
-      font-size: 14px;
-      color: var(--text-muted);
-      margin-bottom: 1.75rem;
-    }
-    input, textarea, select.form-input {
+    .login-box p { text-align: center; font-size: 15px; color: var(--text-muted); }
+
+    /* Champs : fond de remplissage, pas de filet ; l'anneau bleu ne vient qu'au focus. */
+    input, textarea, select, .form-input, select.admin-visible {
       width: 100%;
-      padding: 12px 14px;
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      font-size: 16px;
-      background: var(--surface);
-      color: var(--text);
-      margin-bottom: 10px;
-      transition: border-color .15s, background .15s, box-shadow .15s;
-    }
-    input::placeholder, textarea::placeholder { color: var(--text-soft); }
-    input:focus, textarea:focus, select:focus {
-      outline: 2px solid var(--text);
-      outline-offset: -2px;
-      border-color: var(--text);
-      background: var(--surface);
-      box-shadow: none;
-    }
-    .login-box button {
-      width: 100%;
-      padding: 15px;
-      background: var(--brand);
-      color: var(--brand-ink);
-      border: 1px solid var(--brand); border-radius: 999px;
-      font-size: 14px; font-weight: 700;
-      letter-spacing: .01em;
       min-height: 48px;
-      transition: transform .1s, opacity .15s;
+      padding: 12px 14px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-ctl);
+      font-size: 16px;
+      background-color: var(--fill);
+      color: var(--text);
+      margin-bottom: 12px;
+      transition: border-color .15s, box-shadow .15s;
     }
-    .login-box button:active { transform: scale(0.98); opacity: .9; }
-    .btn-employee {
-      background: var(--surface-2) !important;
-      color: var(--text) !important;
-      border: 1px solid var(--border-strong) !important;
-      transition: background .15s !important;
+    input[type="checkbox"], input[type="radio"] { width: auto; min-height: 0; margin: 0; }
+    input::placeholder, textarea::placeholder { color: var(--text-muted); opacity: 1; }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--info);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 28%, transparent);
     }
-    .btn-employee:active { background: var(--surface) !important; }
-    .error {
-      color: var(--accent);
-      font-size: 13px;
-      text-align: center;
-      margin-top: 10px;
-      display: none;
+    /* 16 px : en dessous, iOS zoome à la mise au point. */
+    input[type="text"], input[type="password"], input[type="number"], input[type="tel"], textarea, select {
+      font-size: 16px !important;
     }
+    select {
+      appearance: none; -webkit-appearance: none;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235f5f66' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='m7 15 5 5 5-5M7 9l5-5 5 5'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+    }
+    [data-theme="dark"] select {
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23b4b4ba' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='m7 15 5 5 5-5M7 9l5-5 5 5'/></svg>");
+    }
+    select option { background: var(--surface); color: var(--text); }
+    /* Selects admin visibles (override le display:none HTML) : posés sur le fond de page. */
+    select.admin-visible { display: block !important; background-color: var(--surface); font-weight: 600; }
+    textarea.form-input, #cleanRemarks { min-height: 96px; resize: vertical; }
+    .form-row { display: flex; gap: 8px; }
+    .form-row .form-input { flex: 1; }
+    .error { color: var(--accent); font-size: 13px; text-align: center; margin-top: 10px; display: none; }
 
     /* ====== APP LAYOUT ====== */
     #mainApp {
       display: none;
       min-height: 100vh; min-height: 100dvh;
-      padding-top: calc(56px + env(safe-area-inset-top));
-      padding-bottom: calc(76px + env(safe-area-inset-bottom));
+      padding-top: calc(60px + env(safe-area-inset-top));
+      padding-bottom: calc(100px + env(safe-area-inset-bottom));
     }
-    .app {
-      max-width: 520px;
-      margin: 0 auto;
-      /* 12 px de respiration sous la barre fixe — le sélecteur de boutique (admin)
-         arrivait collé au bord supérieur sur mobile. */
-      padding: 12px 16px 16px;
-    }
+    .app { max-width: 520px; margin: 0 auto; padding: 12px 16px 16px; }
 
     /* ====== TOP BAR ====== */
     .header {
@@ -269,114 +257,110 @@
       z-index: 50;
       padding-top: env(safe-area-inset-top);
       background: var(--bar-bg);
-      border-bottom: 1px solid var(--border);
+      -webkit-backdrop-filter: var(--bar-blur);
+      backdrop-filter: var(--bar-blur);
     }
     .header-inner {
       max-width: 520px;
       margin: 0 auto;
-      height: 56px;
+      height: 60px;
       padding: 0 16px;
-      display: flex; align-items: center; gap: 10px;
+      display: flex; align-items: center; gap: 8px;
     }
-    .header .logo {
-      width: 36px; height: 36px;
-      border-radius: 10px; margin: 0;
-      font-size: 0;
-      box-shadow: none;
-    }
+    .header .logo { width: 36px; height: 36px; border-radius: 9px; margin: 0; }
     .title {
-      font-size: 15px; font-weight: 700;
+      font-size: 17px; font-weight: 700;
       letter-spacing: -0.01em;
-      line-height: 1.1;
+      line-height: 1.15;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .subtitle {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--text-muted);
-      margin-top: 2px;
-      font-weight: 500;
+      margin-top: 1px;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    .icon-btn {
-      width: 36px; height: 36px;
-      display: flex; align-items: center; justify-content: center;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
+    .icon-btn, #dashLink {
+      height: 40px; min-width: 40px;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--fill);
+      border: none;
+      border-radius: 999px;
       color: var(--text);
-      transition: background .15s;
+      transition: background .15s, transform .1s;
       flex-shrink: 0;
+      position: relative;
     }
-    .icon-btn:active { background: var(--surface); }
-    .icon-btn svg { width: 18px; height: 18px; stroke-width: 2; }
+    /* Zone tactile portée à 44 px sans grossir le rond. */
+    .icon-btn::after, #dashLink::after { content: ''; position: absolute; inset: -2px; }
+    .icon-btn:active, #dashLink:active { background: var(--fill-strong); transform: scale(.95); }
+    .icon-btn svg, #dashLink svg { width: 19px; height: 19px; stroke-width: 2; }
     #sessionBadge {
       display: none;
-      align-items: center; gap: 6px;
-      padding: 3px 10px 3px 3px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 99px;
-      font-weight: 600;
+      align-items: center; gap: 7px;
+      padding: 4px 12px 4px 4px;
+      background: var(--fill);
+      border-radius: 999px;
       flex-shrink: 0;
-      max-width: 140px;
+      max-width: 150px;
     }
     #sessionAvatar {
-      width: 26px; height: 26px;
+      width: 32px; height: 32px;
       border-radius: 50%;
       background: var(--brand);
       color: var(--brand-ink);
       display: flex; align-items: center; justify-content: center;
-      font-size: 10px; font-weight: 800;
+      font-size: 12px; font-weight: 700;
       flex-shrink: 0;
     }
     #sessionName {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--text);
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
       max-width: 80px;
     }
-    #dashLink {
-      height: 36px; padding: 0 12px;
-      display: none;
-      align-items: center; justify-content: center; gap: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--text);
-      flex-shrink: 0;
-      font-size: 13px; font-weight: 600; white-space: nowrap;
-    }
+    #dashLink { display: none; padding: 0 14px; font-size: 14px; font-weight: 600; white-space: nowrap; }
     /* JS force display:inline-block → on override pour garder le centrage flex */
     #dashLink[style*="inline-block"] { display: inline-flex !important; }
-    #dashLink svg { width: 17px; height: 17px; }
-    /* Très petits écrans — on cache le nom mais garde l'avatar */
-    @media (max-width: 380px) {
-      #sessionName { display: none; }
-      #sessionBadge { padding: 3px; }
-      .header-inner { gap: 6px !important; }
+    /* Téléphone : le nom et le mot « Dashboard » cèdent la place, les commandes restent. */
+    @media (max-width: 500px) {
+      #sessionName, #dashLink span { display: none; }
+      #sessionBadge { padding: 0; background: none; }
+      #sessionAvatar { width: 36px; height: 36px; }
+      #dashLink { padding: 0; }
+      .header-inner { padding: 0 12px; }
     }
-
-    /* Theme toggle subtle icon */
+    @media (max-width: 380px) {
+      .header .logo { display: none; }
+      .header-inner { gap: 6px; }
+      .subtitle { display: none; }
+    }
+    @media (min-width: 768px) { .header-inner { max-width: 640px; } }
     [data-theme="light"] .theme-toggle .sun,
     [data-theme="dark"]  .theme-toggle .moon { display: none; }
 
-    /* ====== BOTTOM TAB BAR ====== */
+    /* ====== BARRE D'ONGLETS FLOTTANTE (seule surface en verre) ====== */
     .tabs {
       position: fixed;
-      bottom: 0; left: 0; right: 0;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      left: 0; right: 0;
       z-index: 50;
-      padding-bottom: env(safe-area-inset-bottom);
-      background: var(--bar-bg);
-      border-top: 1px solid var(--border);
-      display: flex;
-      max-width: 520px;
+      width: min(480px, calc(100% - 32px));
       margin: 0 auto;
+      padding: 5px;
+      display: flex; gap: 2px;
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: var(--bar-blur);
+      backdrop-filter: var(--bar-blur);
+      border-radius: 999px;
+      box-shadow: 0 0 0 1px var(--glass-edge), 0 8px 30px rgba(0, 0, 0, 0.14);
     }
     .tab {
       flex: 1;
-      min-height: 60px;
+      min-height: 54px;
       border: none;
+      border-radius: 999px;
       background: none;
       color: var(--text-muted);
       display: flex;
@@ -384,188 +368,119 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.01em;
-      padding: 8px 4px;
-      transition: color .15s;
-      position: relative;
+      padding: 6px 4px;
+      transition: color .15s, background .2s;
     }
-    .tab svg {
-      width: 22px; height: 22px;
-      stroke-width: 2;
-      transition: transform .2s ease, stroke-width .2s;
-    }
-    .tab.active { color: var(--text); }
-    .tab.active svg { stroke-width: 2.4; transform: translateY(-1px); }
-    .tab.active::before {
-      content: '';
-      position: absolute;
-      top: 6px;
-      width: 32px; height: 3px;
-      border-radius: 99px;
-      background: var(--text);
-    }
+    .tab svg { width: 23px; height: 23px; stroke-width: 1.9; }
+    .tab.active { color: var(--text); background: var(--fill); }
+    .tab.active svg { stroke-width: 2.3; }
     .tab-label { line-height: 1; white-space: nowrap; }
-    /* Auto-icon for dynamically-added commandes tab (fallback plain text) */
-    #tab-btn-commandes:not(:has(svg)) { font-size: 11px; }
 
     .tab-panel { display: none; }
     .tab-panel.active { display: block; animation: fadeIn .25s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-    /* ====== CARDS / SCAN BOX / FORMS ====== */
+    /* ====== CARTES ====== */
     .scan-box, .form-box, .history-box, .product-card {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow-sm);
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      margin-bottom: 16px;
     }
-    .scan-box, .form-box, .product-card { padding: 16px 18px; }
+    .scan-box, .form-box, .product-card { padding: 18px; }
     .history-box { overflow: hidden; }
-
     .scan-label, .form-label {
-      font-size: 9.5px;
-      color: var(--text-soft);
-      text-transform: uppercase;
-      letter-spacing: 1.6px;
-      font-weight: 800;
-      margin-bottom: 9px;
       display: block;
-    }
-    .scan-row {
-      display: flex; gap: 8px; align-items: center;
-    }
-    .scan-row input {
-      flex: 1; min-width: 0;
-      margin-bottom: 0;
-      padding: 13px 14px;
-    }
-    .scan-input { margin-bottom: 0 !important; }
-    .form-input {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      background: var(--surface);
+      font-size: 14px; font-weight: 600;
       color: var(--text);
-      font-size: 16px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
-    .form-input:focus {
-      outline: 2px solid var(--text);
-      outline-offset: -2px;
-      border-color: var(--text);
-      background: var(--surface);
-      box-shadow: none;
-    }
-    .form-row { display: flex; gap: 8px; }
-    .form-row .form-input { flex: 1; }
-    textarea.form-input, #cleanRemarks {
-      min-height: 88px; resize: vertical;
-      font-family: inherit;
+    .scan-row { display: flex; gap: 8px; align-items: center; }
+    .scan-row input { flex: 1; min-width: 0; margin-bottom: 0; }
+    .scan-input { margin-bottom: 0 !important; }
+    @media (max-width: 500px) {
+      .scan-row { flex-wrap: wrap; }
+      .scan-row input { flex: 1 1 60%; }
+      .scan-row #searchBtn { order: 3; flex: 1 1 100%; }
     }
 
-    /* Buttons — pilules : noir plein pour l'action principale, contour pour le reste.
-       Jamais deux pleins côte à côte (grammaire du site). */
+    /* Boutons — une seule action pleine par vue ; le reste en remplissage gris. */
+    .btn-search, .btn-sell, .btn-purchase, .btn-transfer, .btn-soft {
+      border: none; border-radius: 999px;
+      background: var(--brand); color: var(--brand-ink);
+      font-weight: 600;
+      transition: transform .1s, opacity .15s, background .15s;
+    }
     .btn-search {
       flex-shrink: 0;
-      padding: 13px 18px;
-      background: var(--brand);
-      color: var(--brand-ink);
-      border: 1px solid var(--brand); border-radius: 999px;
-      font-size: 13px; font-weight: 700;
-      letter-spacing: .01em;
-      min-height: 46px;
-      min-width: 46px;
+      padding: 0 20px;
+      font-size: 15px;
+      min-height: 48px; min-width: 48px;
       white-space: nowrap;
-      transition: transform .1s, opacity .15s;
     }
-    .btn-search:active { transform: scale(0.96); }
-    .btn-search:disabled { opacity: .4; }
-    .btn-sell, .btn-purchase {
+    .btn-search.btn-cam { padding: 0; width: 48px; font-size: 17px; background: var(--fill); color: var(--text); }
+    .btn-sell, .btn-purchase, .btn-transfer {
       width: 100%;
-      margin-top: 14px;
-      padding: 15px;
-      border: 1px solid var(--brand); border-radius: 999px;
-      font-size: 14px; font-weight: 700;
-      letter-spacing: .01em;
-      min-height: 50px;
-      transition: transform .1s, opacity .15s;
+      margin-top: 12px;
+      padding: 14px 18px;
+      font-size: 16px;
+      min-height: 52px;
     }
-    .btn-sell {
-      background: var(--brand);
-      color: var(--brand-ink);
-    }
-    .btn-purchase {
-      background: var(--brand);
-      color: var(--brand-ink);
-    }
-    .btn-sell:active, .btn-purchase:active { transform: scale(0.98); }
-    .btn-sell:disabled, .btn-purchase:disabled { opacity: .4; cursor: not-allowed; }
-    .already-sold {
-      text-align: center; margin-top: 14px;
-      font-size: 13px; color: var(--accent); font-weight: 700;
-    }
-    /* Action secondaire (transfert…) : contour, jamais un 2e bouton plein. */
-    .btn-transfer {
-      background: var(--surface) !important;
-      color: var(--text) !important;
-      border: 1px solid var(--border-strong) !important;
-    }
-    .btn-transfer:active { transform: scale(0.98); }
+    .btn-transfer, .btn-soft, .btn-sell.secondary { background: var(--fill); color: var(--text); }
+    .btn-soft { white-space: nowrap; flex-shrink: 0; min-height: 44px; padding: 8px 16px; font-size: 14px; color: var(--text); }
+    .btn-search:active, .btn-sell:active, .btn-purchase:active, .btn-transfer:active, .btn-soft:active { transform: scale(0.97); }
+    .btn-search:disabled, .btn-sell:disabled, .btn-purchase:disabled, .btn-transfer:disabled { opacity: .4; cursor: not-allowed; }
+    .already-sold { text-align: center; margin-top: 14px; font-size: 14px; color: var(--accent); font-weight: 600; }
 
-    /* Product card */
-    .product-card { padding: 16px 18px; }
-    .product-card.error { border-color: var(--accent); background: var(--accent-dim); }
-    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .pname {
-      font-size: 17px; font-weight: 700;
-      letter-spacing: -0.015em;
-      color: var(--text);
-      line-height: 1.25;
+    /* Choix du mode d'inventaire : deux grandes cibles égales. */
+    .mode-choice { display: flex; gap: 10px; }
+    .mode-choice button {
+      flex: 1; min-height: 112px; padding: 14px 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      background: var(--fill); border: none; border-radius: 14px;
+      font-size: 16px; font-weight: 600; color: var(--text);
     }
+    .mode-choice .ic { width: 28px; height: 28px; stroke-width: 1.7; margin-bottom: 4px; }
+    .mode-choice small { font-size: 13px; font-weight: 400; color: var(--text-muted); }
+    .mode-choice button:active { background: var(--fill-strong); transform: scale(.98); }
+
+    /* Fiche produit */
+    .product-card.error { background: var(--accent-dim); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .pname { font-size: 19px; font-weight: 700; letter-spacing: -0.015em; color: var(--text); line-height: 1.25; }
     .pcode {
-      font-size: 12px;
+      font-size: 13px;
       color: var(--text-muted);
-      font-family: 'SF Mono', ui-monospace, monospace;
+      font-family: ui-monospace, 'SF Mono', Menlo, monospace;
       margin-top: 4px;
     }
     .pprice {
-      font-size: 28px; font-weight: 800;
+      font-size: 34px; font-weight: 700;
       letter-spacing: -0.03em;
       color: var(--text);
       margin: 12px 0 6px;
       /* Proportionnel : le tabulaire écartait trop les chiffres d'un prix isolé en Schibsted. */
       font-variant-numeric: normal;
     }
-    .pdetails {
-      font-size: 13px; color: var(--text-muted);
-      display: flex; gap: 14px; flex-wrap: wrap;
-    }
+    .pdetails { font-size: 14px; color: var(--text-muted); display: flex; gap: 14px; flex-wrap: wrap; }
 
-    /* Badges — pastilles façon site : capitales, interlettrage, contour pour les
-       boutiques (le texte dit Lille/DK, la couleur ne porte pas l'info), teinte
-       rouge réservée au « Stock 0 ». */
+    /* Pastilles : le texte porte l'information, la teinte est réservée au « Stock 0 ». */
     .badge {
-      font-size: 9.5px;
-      padding: 3px 9px;
+      font-size: 12px; font-weight: 600;
+      padding: 4px 10px;
       border-radius: 99px;
-      font-weight: 800;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
       white-space: nowrap;
       flex-shrink: 0;
-      border: 1px solid transparent;
     }
-    .badge-dk { background: var(--badge-dk-bg); color: var(--badge-dk-fg); border-color: var(--border); }
-    .badge-lille { background: var(--badge-lille-bg); color: var(--badge-lille-fg); border-color: var(--border); }
+    .badge-dk { background: var(--badge-dk-bg); color: var(--badge-dk-fg); }
+    .badge-lille { background: var(--badge-lille-bg); color: var(--badge-lille-fg); }
     .badge-stock0 { background: var(--badge-stock0-bg); color: var(--badge-stock0-fg); }
 
-    /* Error / loading */
+    /* Erreurs / chargement */
     .error-msg { font-size: 14px; color: var(--accent); margin-top: 8px; }
-    .loading { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 14px; }
+    .loading { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 15px; }
     .spinner {
       display: inline-block; width: 18px; height: 18px;
       border: 2px solid var(--border-strong);
@@ -577,189 +492,120 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* History */
-    .history-box { overflow: hidden; }
-    .history-header {
-      padding: 12px 18px;
-      border-bottom: 1px solid var(--border-soft);
-      display: flex; justify-content: space-between; align-items: center;
+    /* Listes */
+    .history-header { padding: 16px 18px 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .history-title { font-family: var(--font-title); font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+    .history-count { font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .history-empty { padding: 1.75rem 1rem 2.25rem; text-align: center; font-size: 15px; color: var(--text-muted); }
+    .history-item { padding: 12px 18px; display: flex; align-items: center; gap: 12px; position: relative; }
+    /* Séparateur en retrait, aligné sur le contenu. */
+    .history-item + .history-item::before {
+      content: ''; position: absolute; top: 0; left: 18px; right: 0; height: 1px; background: var(--border-soft);
     }
-    .history-title {
-      font-size: 9.5px; font-weight: 800;
-      color: var(--text-soft);
-      text-transform: uppercase;
-      letter-spacing: 1.6px;
-    }
-    .history-count {
-      font-size: 11.5px; color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-    .history-empty {
-      padding: 2.25rem 1rem;
-      text-align: center;
-      font-size: 13px;
-      color: var(--text-soft);
-    }
-    .history-item {
-      padding: 11px 18px;
-      border-bottom: 1px solid var(--border-soft);
-      display: flex; align-items: center; gap: 12px;
-      transition: background .15s;
-    }
-    .history-item:hover { background: var(--surface-2); }
-    .history-item:last-child { border-bottom: none; }
-    .h-name {
-      font-size: 14px; font-weight: 600;
-      color: var(--text);
-      flex: 1;
-      letter-spacing: -0.01em;
-    }
-    .h-code {
-      font-size: 11px; color: var(--text-muted);
-      font-family: 'SF Mono', ui-monospace, monospace;
-      margin-top: 2px;
-    }
-    .h-meta {
-      font-size: 11px;
-      color: var(--text-muted);
-      text-align: right;
-      line-height: 1.6;
-    }
+    @media (hover: hover) { .history-item:hover { background: var(--surface-alt); } }
+    .h-name { font-size: 15px; font-weight: 600; color: var(--text); flex: 1; letter-spacing: -0.01em; }
+    .h-code { font-size: 12px; color: var(--text-muted); font-family: ui-monospace, 'SF Mono', Menlo, monospace; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; }
+    .h-meta { font-size: 12px; color: var(--text-muted); text-align: right; line-height: 1.6; }
 
     /* Toast */
     .toast {
       position: fixed;
-      bottom: calc(96px + env(safe-area-inset-bottom));
+      bottom: calc(92px + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%) translateY(20px);
       background: var(--brand);
       color: var(--brand-ink);
-      padding: 12px 20px;
-      border-radius: 14px;
-      font-size: 13px; font-weight: 600;
-      letter-spacing: -0.01em;
+      padding: 13px 20px;
+      border-radius: 22px;
+      font-size: 15px; font-weight: 600;
+      line-height: 1.35;
+      text-align: center;
       opacity: 0;
       transition: opacity .2s, transform .2s;
       pointer-events: none;
-      white-space: nowrap;
+      width: max-content;
+      max-width: min(460px, calc(100vw - 32px));
       z-index: 100;
       box-shadow: var(--shadow-lg);
-      max-width: 90vw;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    .toast.success { background: var(--success); color: #fff; }
-    .toast.error { background: var(--accent); color: #fff; }
-    .toast.warn { background: var(--warning); color: #fff; }
+    .toast.success { background: var(--success); color: var(--on-tint); }
+    .toast.error { background: var(--accent); color: var(--on-tint); }
+    .toast.warn { background: var(--warning); color: var(--on-tint); }
 
-    /* Update banner */
-    #updateBanner {
-      background: var(--success) !important;
-      padding-top: calc(12px + env(safe-area-inset-top)) !important;
-    }
+    #updateBanner { padding-top: calc(12px + env(safe-area-inset-top)) !important; }
 
-    /* Inputs (scan, form) — iOS safe */
-    input[type="text"], input[type="password"], input[type="number"], input[type="tel"], textarea, select {
-      font-size: 16px !important;
-    }
-    /* Utility: select (hidden ones remain hidden; visible selects via .form-input inherit) */
-    select.form-input {
-      appearance: none;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path fill='%237a7974' d='M6 8L2 4h8z'/></svg>");
-      background-repeat: no-repeat;
-      background-position: right 14px center;
-      padding-right: 36px;
-    }
-    [data-theme="dark"] select.form-input {
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path fill='%238f8e88' d='M6 8L2 4h8z'/></svg>");
-    }
+    /* Commandes web */
+    .info-banner { padding: 4px 2px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .info-banner strong { display: block; font-family: var(--font-title); font-weight: 700; font-size: 22px; letter-spacing: -.02em; }
+    .info-banner .sub { font-size: 14px; color: var(--text-muted); }
+    #commandesArea .history-item { background: var(--surface); border-radius: var(--radius); margin-bottom: 12px; padding: 16px !important; }
+    #commandesArea .history-item::before { display: none; }
 
-    /* Commandes tab info banner */
-    .info-banner {
-      background: var(--info-dim);
-      border: 1px solid var(--info);
-      color: var(--info);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 10px;
-    }
-    .info-banner strong { color: var(--info); font-weight: 700; font-size: 13px; display: block; margin-bottom: 2px; }
-    .info-banner .sub { font-size: 12px; opacity: .85; }
-    .info-banner button {
-      padding: 8px 14px; background: var(--surface); border: 1px solid var(--info);
-      border-radius: 999px; font-size: 12px; color: var(--info); font-weight: 600;
-      min-height: 36px; flex-shrink: 0;
-    }
-
-    /* Photo preview thumbs */
-    #photoPreview img {
-      border-radius: 10px !important;
-      border: 1px solid var(--border-strong) !important;
-    }
+    /* Photos */
+    #photoPreview img { border-radius: 12px !important; border: none !important; }
     .photo-btn {
       width: 100%;
-      padding: 14px;
-      border: 1.5px dashed var(--border-strong);
-      border-radius: 10px;
-      background: var(--surface-2);
-      color: var(--text-muted);
-      font-size: 14px;
+      padding: 12px;
+      border: none;
+      border-radius: var(--radius-ctl);
+      background: var(--fill);
+      color: var(--text);
+      font-size: 15px;
       font-weight: 600;
       min-height: 48px;
     }
-    .photo-btn:active { background: var(--surface); transform: scale(0.99); }
-    /* Selects admin visibles (override le display:none HTML) */
-    select.admin-visible {
-      display: block !important;
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      background: var(--surface);
-      color: var(--text);
-      font-size: 16px;
-      margin-bottom: 10px;
-      appearance: none;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path fill='%237a7974' d='M6 8L2 4h8z'/></svg>");
-      background-repeat: no-repeat;
-      background-position: right 14px center;
-      padding-right: 36px;
+    .photo-btn:active { background: var(--fill-strong); transform: scale(0.99); }
+
+    /* ====== Réglages d'accessibilité du système ====== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+      .spinner { animation: spin 1.6s linear infinite !important; }
     }
-    [data-theme="dark"] select.admin-visible {
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path fill='%238f8e88' d='M6 8L2 4h8z'/></svg>");
+    @media (prefers-reduced-transparency: reduce) {
+      .header, .tabs { -webkit-backdrop-filter: none; backdrop-filter: none; }
+      .header { background: var(--bg); }
+      .tabs { background: var(--surface); }
+    }
+    @media (prefers-contrast: more) {
+      :root { --text-muted: #3a3a3f; --text-soft: #3a3a3f; }
+      [data-theme="dark"] { --text-muted: #dcdce0; --text-soft: #dcdce0; }
+      .scan-box, .form-box, .history-box, .product-card, input, select, textarea { border-color: var(--text-muted); }
+      .tabs { box-shadow: 0 0 0 1px var(--text-muted); }
     }
 
-    /* Scroll smoothing */
-    body { -webkit-overflow-scrolling: touch; }
-    body, html { scroll-behavior: smooth; }
-
-    /* Desktop breakpoint: keep phone-like layout centered */
-    @media (min-width: 768px) {
-      .app { padding: 8px 0 0; }
+    /* Commandes et liens annexes */
+    .btn-soft.strong { flex: 1 1 100%; background: var(--success); color: var(--on-tint); font-weight: 600; }
+    .btn-soft.danger { background: var(--accent-dim); color: var(--accent); }
+    .btn-link-out {
+      width: 44px; height: 44px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 50%; background: var(--fill); color: var(--text); font-size: 15px;
     }
-
-    /* ===== Dark mode : neutralise les couleurs codées en dur dans les styles inline =====
-       (la caisse n'avait aucune couche de protection → textes/blocs invisibles en sombre) */
-    [data-theme="dark"] #mainApp [style*="background:var(--surface-2)"],
-    [data-theme="dark"] #mainApp [style*="background: var(--surface-2)"],
-    [data-theme="dark"] #mainApp [style*="background:#f5faf0"],
-    [data-theme="dark"] #mainApp [style*="background:#f5fbf0"],
-    [data-theme="dark"] #mainApp [style*="background:#fff;"],
-    [data-theme="dark"] #mainApp [style*="background:#ffffff"],
-    [data-theme="dark"] #mainApp [style*="background: #fff"] {
-      background: var(--surface-2) !important;
-      color: var(--text) !important;
-      border-color: var(--border-strong) !important;
-    }
-    [data-theme="dark"] #mainApp [style*="background:var(--surface-2)"] { background: var(--surface-2) !important; }
-    [data-theme="dark"] #mainApp [style*="color:var(--text)"],
-    [data-theme="dark"] #mainApp [style*="color:var(--text)"] {
-      color: var(--text) !important;
-    }
+    .status-select { width: auto; min-height: 44px; padding: 6px 34px 6px 12px; margin: 0; font-weight: 600; }
   </style>
 </head>
 <body>
+<!-- Icônes Lucide (licence ISC, lucide.dev) : <svg class=ic><use href=#i-nom></use></svg> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow-left-right" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol>
+  <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M3 5v14"/><path d="M8 5v14"/><path d="M12 5v14"/><path d="M17 5v14"/><path d="M21 5v14"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-circle-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+  <symbol id="i-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="i-footprints" viewBox="0 0 24 24"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0"/><path d="M16 17h4"/><path d="M4 13h4"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23"/></symbol>
+  <symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+  <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+</svg>
 <div id="loginScreen">
   <div class="login-box">
     <div class="logo">NV</div>
@@ -814,11 +660,11 @@
   </select>
 
   <div class="scan-box">
-    <div class="scan-label">Scanner ou saisir un code-barres</div>
+    <label class="scan-label" for="barcodeInput">Scanner ou saisir un code-barres</label>
     <div class="scan-row">
-      <input type="text" id="barcodeInput" class="scan-input" placeholder="Pointer le scanner ici..." autofocus />
+      <input type="text" id="barcodeInput" class="scan-input" placeholder="Code-barres" autofocus />
       <button class="btn-search" id="searchBtn" onclick="lookupProduct()">Rechercher</button>
-      <button class="btn-search" id="venteScanBtn" onclick="toggleVenteScan()" title="Scanner avec la caméra" aria-label="Scanner avec la caméra" style="background:var(--surface);border-color:var(--border-strong);color:var(--text);padding:0 14px;">📷</button>
+      <button class="btn-search btn-cam" id="venteScanBtn" onclick="toggleVenteScan()" title="Scanner avec la caméra" aria-label="Scanner avec la caméra"><svg class=ic aria-hidden=true><use href=#i-camera></use></svg></button>
     </div>
     <div id="venteReader" style="display:none;border-radius:10px;overflow:hidden;margin-top:10px;"></div>
     <div id="venteScanStatus" style="display:none;margin-top:8px;font-size:13px;color:var(--text-muted);text-align:center;"></div>
@@ -841,7 +687,7 @@
   <!-- TAB NETTOYAGE -->
   <div id="apptab-nettoyage" class="tab-panel">
   <div class="form-box">
-    <div class="scan-label" style="margin-bottom:10px;color:var(--text);font-size:13px;font-weight:600;">Nouveau dépôt</div>
+    <div class="scan-label" style="font-family:var(--font-title);font-size:22px;font-weight:700;letter-spacing:-.02em;margin-bottom:16px;">Nouveau dépôt</div>
 
     <label class="form-label">Paire *</label>
     <input type="text" id="cleanPair" class="form-input" placeholder="Ex: Nike Air Jordan 4 Bred"/>
@@ -870,7 +716,7 @@
     <label class="form-label">Photos de l'état de la paire</label>
     <div style="margin-bottom:10px;">
       <input type="file" id="cleanPhotos" accept="image/*" multiple capture="environment" style="display:none;" onchange="previewPhotos()"/>
-      <button onclick="document.getElementById('cleanPhotos').click()" class="photo-btn">📷 Prendre des photos</button>
+      <button onclick="document.getElementById('cleanPhotos').click()" class="photo-btn"><svg class=ic aria-hidden=true><use href=#i-camera></use></svg> Prendre des photos</button>
       <div id="photoPreview" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
     </div>
 
@@ -900,13 +746,9 @@
     <!-- Mode sélection -->
     <div id="invModeSelect" class="scan-box" style="margin-bottom:1rem;">
       <div class="scan-label" style="margin-bottom:12px;">Choisir le mode de scan</div>
-      <div style="display:flex;gap:8px;">
-        <button onclick="setInvMode('scanner')" style="flex:1;padding:14px;background:var(--surface-2);border:0.5px solid var(--border);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;color:var(--text);">
-          ⌨️ Scanette<br><span style="font-size:11px;font-weight:400;color:var(--text-muted);">PC / USB / Bluetooth</span>
-        </button>
-        <button onclick="setInvMode('camera')" style="flex:1;padding:14px;background:var(--surface-2);border:0.5px solid var(--border);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;color:var(--text);">
-          📷 Caméra<br><span style="font-size:11px;font-weight:400;color:var(--text-muted);">Mobile / Tablette</span>
-        </button>
+      <div class="mode-choice">
+        <button onclick="setInvMode('scanner')"><svg class=ic aria-hidden=true><use href=#i-barcode></use></svg>Scanette<small>PC, USB, Bluetooth</small></button>
+        <button onclick="setInvMode('camera')"><svg class=ic aria-hidden=true><use href=#i-camera></use></svg>Caméra<small>Mobile, tablette</small></button>
       </div>
     </div>
 
@@ -915,14 +757,13 @@
       <div class="scan-box" style="margin-bottom:1rem;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
           <div>
-            <div class="title" style="font-size:14px;">Mode scanette</div>
+            <div class="title">Mode scanette</div>
             <div class="subtitle" style="margin-top:2px;">Le champ reste actif — scanne à l'infini</div>
           </div>
-          <button onclick="setInvMode(null)" style="padding:5px 10px;background:var(--surface-2);border:0.5px solid var(--border);border-radius:8px;font-size:12px;cursor:pointer;color:var(--text-muted);">← Changer</button>
+          <button class="btn-soft" onclick="setInvMode(null)">Changer</button>
         </div>
         <div class="scan-row">
-          <input type="text" id="invScanInput" placeholder="Pointer la scanette ici..." autofocus
-            style="flex:1;font-size:15px;padding:10px 12px;border:2px solid var(--success);border-radius:10px;background:#f5faf0;color:var(--text);outline:none;"
+          <input type="text" id="invScanInput" placeholder="Code-barres" autofocus
             onkeydown="if(event.key==='Enter'){handleInvScan(this.value.trim());this.value='';this.focus();}"/>
         </div>
         <div id="invScanStatus" style="margin-top:8px;font-size:13px;color:var(--text-muted);text-align:center;">En attente de scan...</div>
@@ -934,13 +775,13 @@
       <div class="scan-box" style="margin-bottom:1rem;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
           <div>
-            <div class="title" style="font-size:14px;">Mode caméra</div>
+            <div class="title">Mode caméra</div>
             <div class="subtitle" style="margin-top:2px;">Pointe la caméra sur chaque code-barres</div>
           </div>
-          <button onclick="setInvMode(null)" style="padding:5px 10px;background:var(--surface-2);border:0.5px solid var(--border);border-radius:8px;font-size:12px;cursor:pointer;color:var(--text-muted);">← Changer</button>
+          <button class="btn-soft" onclick="setInvMode(null)">Changer</button>
         </div>
         <div style="display:flex;justify-content:center;margin-bottom:10px;">
-          <button id="invScanBtn" onclick="toggleInventaireScan()" style="padding:9px 20px;background:var(--text);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;">▶ Démarrer la caméra</button>
+          <button class="btn-search" id="invScanBtn" onclick="toggleInventaireScan()">Démarrer la caméra</button>
         </div>
         <div id="invReader" style="display:none;border-radius:10px;overflow:hidden;"></div>
         <div id="invStatus" style="margin-top:10px;font-size:13px;color:var(--text-muted);text-align:center;display:none;">En attente de scan...</div>
@@ -953,7 +794,7 @@
         <span class="history-title">Articles cochés cette session</span>
         <div style="display:flex;align-items:center;gap:8px;">
           <span class="history-count" id="invCount">0 article</span>
-          <button onclick="resetInventaire()" style="padding:3px 10px;background:var(--surface-2);border:0.5px solid var(--border);border-radius:6px;font-size:11px;cursor:pointer;color:var(--text-muted);">Réinitialiser</button>
+          <button class="btn-soft" onclick="resetInventaire()">Réinitialiser</button>
         </div>
       </div>
       <div id="invList"><div class="history-empty">Aucun article scanné</div></div>
@@ -967,7 +808,7 @@
       <strong>Commandes en attente</strong>
       <div class="sub">À mettre de côté pour le site</div>
     </div>
-    <button onclick="loadCommandes()">↻ Actualiser</button>
+    <button class="btn-soft" onclick="loadCommandes()"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> Actualiser</button>
   </div>
   <div id="commandesArea">
     <div class="history-empty" style="padding:2rem;text-align:center;color:var(--text-muted);">Chargement...</div>
@@ -983,7 +824,7 @@
     <span class="tab-label">Scan</span>
   </button>
   <button class="tab" onclick="switchAppTab('nettoyage',this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5l5-2 3 3L21 6l-1.5 4.5L17 12l-1 5-3 3-5-1.5L5.5 22 3 19l1-2.5L2 13l3-2 1-5 3.5-2.5z"/></svg>
+    <svg class=ic aria-hidden=true><use href=#i-sparkles></use></svg>
     <span class="tab-label">Clean</span>
   </button>
   <button class="tab" onclick="switchAppTab('inventaire',this)">
@@ -991,14 +832,14 @@
     <span class="tab-label">Stock</span>
   </button>
   <button class="tab" id="tab-btn-commandes" onclick="switchAppTab('commandes',this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2l.7 4M18 2l-.7 4M3 6h18l-2 12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L3 6zM9 10v4M15 10v4"/></svg>
+    <svg class=ic aria-hidden=true><use href=#i-shopping-bag></use></svg>
     <span class="tab-label">Web</span>
   </button>
 </nav>
 
 <div class="toast" id="toast"></div>
-<div id="updateBanner" style="display:none;position:fixed;top:0;left:0;right:0;background:var(--success);color:#fff;text-align:center;padding:12px;font-size:13px;font-weight:600;z-index:9999;cursor:pointer;" onclick="nvHardReload()">
-  🔄 Nouvelle version disponible — Appuyer pour actualiser
+<div id="updateBanner" style="display:none;position:fixed;top:0;left:0;right:0;background:var(--success);color:var(--on-tint);text-align:center;padding:14px 12px;font-size:15px;font-weight:600;z-index:9999;cursor:pointer;" onclick="nvHardReload()">
+  <svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> Nouvelle version disponible — Appuyer pour actualiser
 </div>
 <script>
 // Rechargement "dur" : vide les caches du service worker + recharge, pour passer outre une PWA figée.
@@ -1010,7 +851,7 @@ async function nvHardReload(){
 </script>
 
 <script>
-  const APP_VERSION = '2026-12-22-v340-95fen-justificatifs'; // version unifiée (dashboard, sw.js, serveur)
+  const APP_VERSION = '2026-12-22-v341-design-apple'; // version unifiée (dashboard, sw.js, serveur)
   const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
 
   // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
@@ -1198,9 +1039,9 @@ async function nvHardReload(){
             const purchase = await purchaseRes.json();
             area.innerHTML = `<div class="product-card" style="border-color:var(--success);">
               <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;">
-                <div style="width:80px;height:80px;border-radius:10px;background:var(--success-dim);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;">🛍</div>
+                <div style="width:80px;height:80px;border-radius:10px;background:var(--success-dim);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;"><svg class=ic aria-hidden=true><use href=#i-shopping-bag></use></svg></div>
                 <div style="flex:1;">
-                  <div style="font-size:11px;color:var(--success);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Article racheté — hors Shopify</div>
+                  <div style="font-size:11px;color:var(--success);font-weight:600;margin-bottom:4px;">Article racheté — hors Shopify</div>
                   <div class="pname">${esc(purchase.product_name)}</div>
                   <div class="pcode">${esc(barcode)}${purchase.brand ? ' · ' + esc(purchase.brand) : ''}</div>
                   <div class="pprice">${parseFloat(purchase.estimated_price||0).toFixed(2)} €</div>
@@ -1263,7 +1104,7 @@ async function nvHardReload(){
   let _braderieOverride = null; // 'DK' | 'Lille' quand l'article scanné est au registre braderie
   function braderieBannerHtml(origine){
     const dk = origine === 'DK';
-    return `<div style="background:${dk?'var(--warning)':'var(--info)'};color:#fff;border-radius:12px;padding:14px;margin-bottom:12px;font-weight:800;font-size:15px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">🏷️ BRADERIE — Article ${dk?'DUNKERQUE':'LILLE'}<span style="margin-left:auto;font-size:13px;font-weight:700;background:rgba(255,255,255,.22);padding:4px 10px;border-radius:8px;white-space:nowrap;">→ Caisse ${dk?'DK':'Lille'} · TPE ${dk?'DK':'Lille'}</span></div>`;
+    return `<div style="background:${dk?'var(--warning)':'var(--info)'};color:var(--on-tint);border-radius:12px;padding:14px;margin-bottom:12px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><svg class=ic aria-hidden=true><use href=#i-tag></use></svg> BRADERIE — Article ${dk?'DUNKERQUE':'LILLE'}<span style="margin-left:auto;font-size:13px;font-weight:700;background:rgba(255,255,255,.22);padding:4px 10px;border-radius:8px;white-space:nowrap;">→ Caisse ${dk?'DK':'Lille'} · TPE ${dk?'DK':'Lille'}</span></div>`;
   }
   async function braderieDecorate(barcode){
     try{
@@ -1303,10 +1144,10 @@ async function nvHardReload(){
     area.innerHTML = `<div class="product-card">
       ${data.onVinted ? `
       <div style="background:var(--accent-dim);border:1px solid var(--accent-dim);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;">
-        <span style="font-size:22px;">⚠️</span>
+        <span style="font-size:22px;"><svg class=ic aria-hidden=true><use href=#i-triangle-alert></use></svg></span>
         <div style="flex:1;">
-          <div style="font-weight:700;font-size:13px;color:var(--accent);">Aussi en ligne sur Vinted</div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Pense à retirer l'annonce après la vente pour éviter une double vente.</div>
+          <div style="font-weight:700;font-size:15px;color:var(--accent);">Aussi en ligne sur Vinted</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-top:2px;">Pense à retirer l'annonce après la vente pour éviter une double vente.</div>
         </div>
       </div>` : ''}
       <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;">
@@ -1319,7 +1160,7 @@ async function nvHardReload(){
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
               <span class="badge ${badgeClass}">${esc(data.boutique)}</span>
-              ${data.onVinted ? '<span class="badge" style="background:#09B1BA;color:#fff;">VINTED</span>' : ''}
+              ${data.onVinted ? '<span class="badge" style="background:#09B1BA;color:#000;">Vinted</span>' : ''}
               ${isSold ? `<span class="badge badge-stock0">Stock 0</span>` : ''}
             </div>
           </div>
@@ -1335,12 +1176,11 @@ async function nvHardReload(){
             Marquer vendu — stock à 0 sur Shopify
           </button>`
         : `<div class="already-sold">Cet article est en stock 0 sur Shopify (vendu)</div>
-           <button class="btn-sell" id="returnBtn" onclick="markAsReturned()" style="background:var(--info);margin-top:8px;">↩️ Retour — remettre en stock</button>`
+           <button class="btn-sell secondary" id="returnBtn" onclick="markAsReturned()"><svg class=ic aria-hidden=true><use href=#i-undo-2></use></svg> Retour — remettre en stock</button>`
       }
       ${currentEmployee && !isSold ? (() => {
         const target = data.boutique === 'DK' ? 'Lille' : 'DK';
-        return `<button class="btn-transfer" id="transferBtn" onclick="transferProduct('${target}')" style="width:100%;margin-top:8px;padding:12px;background:var(--info);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;">
-          🔄 Transférer vers ${target}
+        return `<button class="btn-transfer" id="transferBtn" onclick="transferProduct('${target}')"><svg class=ic aria-hidden=true><use href=#i-arrow-left-right></use></svg> Transférer vers ${target}
         </button>`;
       })() : ''}
     </div>`;
@@ -1357,7 +1197,7 @@ async function nvHardReload(){
       const isSold = m.totalStock === 0;
       return `<div class="product-card" style="margin-bottom:10px;">
         <div style="display:flex;gap:12px;align-items:flex-start;">
-          ${m.image ? `<img src="${esc(m.image)}" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex-shrink:0;">` : '<div style="width:64px;height:64px;border-radius:10px;background:var(--success-dim);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">👕</div>'}
+          ${m.image ? `<img src="${esc(m.image)}" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex-shrink:0;">` : '<div style="width:64px;height:64px;border-radius:10px;background:var(--success-dim);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;"><svg class=ic aria-hidden=true><use href=#i-shirt></use></svg></div>'}
           <div style="flex:1;min-width:0;">
             <div class="pname">${esc(m.name)}</div>
             <div class="pcode">${m.brand ? esc(m.brand) + ' · ' : ''}${parseFloat(m.price).toFixed(2)} €${m.sku ? ' · ' + esc(m.sku) : ''}</div>
@@ -1372,7 +1212,7 @@ async function nvHardReload(){
     }).join('');
     area.innerHTML = `
       <div style="background:var(--warning-dim);border:1px solid var(--warning-dim);border-radius:12px;padding:12px 14px;margin-bottom:12px;">
-        <div style="font-weight:700;font-size:14px;color:var(--warning);">⚠️ ${data.matches.length} articles ont ce code-barres</div>
+        <div style="font-weight:700;font-size:14px;color:var(--warning);"><svg class=ic aria-hidden=true><use href=#i-triangle-alert></use></svg> ${data.matches.length} articles ont ce code-barres</div>
         <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">Code-barres ${esc(barcode)} — choisis lequel tu veux vendre / gérer.</div>
       </div>
       ${cards}`;
@@ -1450,12 +1290,12 @@ async function nvHardReload(){
     if (!el) {
       el = document.createElement('div');
       el.id = 'offlineBadge';
-      el.style.cssText = 'position:fixed;bottom:16px;left:16px;z-index:9998;background:var(--warning);color:#fff;padding:8px 13px;border-radius:20px;font-size:12px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;';
+      el.style.cssText = 'position:fixed;bottom:calc(88px + env(safe-area-inset-bottom));left:16px;z-index:9998;background:var(--warning);color:var(--on-tint);padding:8px 13px;border-radius:20px;font-size:12px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;';
       el.title = 'Appuyer pour synchroniser maintenant';
       el.onclick = nvFlushSales;
       document.body.appendChild(el);
     }
-    el.textContent = `⏳ ${n} vente${n > 1 ? 's' : ''} à synchroniser`;
+    el.textContent = `${n} vente${n > 1 ? 's' : ''} à synchroniser`;
   }
   window.addEventListener('online', nvFlushSales);
   window.addEventListener('load', () => { nvUpdateOfflineBadge(); nvFlushSales(); });
@@ -1547,7 +1387,7 @@ async function nvHardReload(){
     if (!currentData.selectedLocationId) { showToast('Emplacement Shopify introuvable', 'error'); return; }
     if (!confirm(`Retour de « ${currentData.name} » ?\n\nL'article sera remis en stock (1) et la vente correspondante sera annulée.`)) return;
     const btn = document.getElementById('returnBtn');
-    const reset = () => { if (btn) { btn.disabled = false; btn.textContent = '↩️ Retour — remettre en stock'; } };
+    const reset = () => { if (btn) { btn.disabled = false; btn.textContent = 'Retour — remettre en stock'; } };
     if (btn) { btn.disabled = true; btn.textContent = 'Traitement…'; }
     try {
       const _rctrl = new AbortController();
@@ -1593,7 +1433,7 @@ async function nvHardReload(){
       const result = await res.json();
       if (!res.ok || !result.success) {
         showToast('Erreur transfert : ' + (result.error || 'réponse inattendue'), 'error');
-        if (btn) { btn.disabled = false; btn.textContent = `🔄 Transférer vers ${toBoutique}`; }
+        if (btn) { btn.disabled = false; btn.textContent = `Transférer vers ${toBoutique}`; }
         return;
       }
       // Mise à jour visuelle : badge boutique + inverser le bouton
@@ -1613,19 +1453,19 @@ async function nvHardReload(){
       if (btn) {
         const newTarget = toBoutique === 'DK' ? 'Lille' : 'DK';
         btn.disabled = false;
-        btn.textContent = `🔄 Transférer vers ${newTarget}`;
+        btn.textContent = `Transférer vers ${newTarget}`;
         btn.setAttribute('onclick', `transferProduct('${newTarget}')`);
       }
       // Flash vert
       document.body.style.transition = 'background .1s';
-      document.body.style.background = '#d4edbc';
-      setTimeout(() => { document.body.style.background = 'var(--surface-2)'; }, 200);
+      document.body.style.background = 'var(--success-dim)';
+      setTimeout(() => { document.body.style.background = ''; }, 200);
       showToast(result.stockMoved === false
-        ? '⚠️ Transféré, mais stock NON déplacé sur Shopify — signale-le à l\'admin'
+        ? 'Transféré, mais stock NON déplacé sur Shopify — signale-le à l\'admin'
         : `Transféré vers ${toBoutique} ✓ (stock déplacé)`, result.stockMoved === false ? 'warn' : 'success');
     } catch (err) {
       showToast('Erreur réseau : ' + err.message, 'error');
-      if (btn) { btn.disabled = false; btn.textContent = `🔄 Transférer vers ${toBoutique}`; }
+      if (btn) { btn.disabled = false; btn.textContent = `Transférer vers ${toBoutique}`; }
     }
   }
 
@@ -1639,8 +1479,8 @@ async function nvHardReload(){
     modal.innerHTML = `
       <div style="background:var(--surface);border-radius:20px;padding:22px;max-width:420px;width:100%;box-shadow:var(--shadow-lg);border:1px solid var(--border-strong);">
         <div style="text-align:center;margin-bottom:14px;">
-          <div style="font-size:48px;">⚠️</div>
-          <div style="font-size:18px;font-weight:800;letter-spacing:-0.02em;margin-top:6px;color:var(--text);">Article encore sur Vinted</div>
+          <div style="font-size:48px;"><svg class=ic aria-hidden=true><use href=#i-triangle-alert></use></svg></div>
+          <div style="font-size:18px;font-weight:700;letter-spacing:-0.02em;margin-top:6px;color:var(--text);">Article encore sur Vinted</div>
         </div>
         <div style="background:var(--accent-dim);padding:14px;border-radius:12px;border-left:3px solid var(--accent);margin-bottom:16px;">
           <div style="font-weight:700;font-size:14px;color:var(--text);">${esc((productName || '').substring(0, 80))}</div>
@@ -1650,7 +1490,7 @@ async function nvHardReload(){
           <strong>Retire l'annonce Vinted maintenant</strong> pour éviter qu'un client achète un article déjà vendu et devoir annuler sa commande.
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <button onclick="confirmVintedRemoved('${esc(escJs(barcode||''))}',this)" style="padding:15px;background:var(--success);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;min-height:50px;">
+          <button onclick="confirmVintedRemoved('${esc(escJs(barcode||''))}',this)" style="padding:15px;background:var(--success);color:var(--on-tint);border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;min-height:50px;">
             ✓ J'ai retiré de Vinted
           </button>
           <button onclick="document.getElementById('vintedReminderModal').remove()" style="padding:13px;background:transparent;color:var(--text-muted);border:none;font-size:13px;cursor:pointer;min-height:44px;">
@@ -1703,11 +1543,11 @@ async function nvHardReload(){
     const img = data.image || data.image_url;
     const imgHtml = img
       ? `<img src="${esc(img)}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;flex-shrink:0;">`
-      : `<div style="width:44px;height:44px;border-radius:8px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">👕</div>`;
+      : `<div style="width:44px;height:44px;border-radius:8px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;"><svg class=ic aria-hidden=true><use href=#i-shirt></use></svg></div>`;
 
     // Bouton « ouvrir sur Shopify » : recherche admin par code-barres (l'historique ne porte pas l'id produit).
     const shopQ = data.barcode || data.sku || data.name || data.product_name || '';
-    const shopA = shopQ ? `<a href="https://admin.shopify.com/store/nestore-io/products?query=${esc(encodeURIComponent(shopQ))}" target="_blank" rel="noopener" title="Ouvrir le produit sur Shopify" style="padding:8px 10px;background:var(--surface-2);border:0.5px solid var(--border);border-radius:8px;font-size:13px;color:var(--text);text-decoration:none;flex-shrink:0;align-self:center;">↗</a>` : '';
+    const shopA = shopQ ? `<a href="https://admin.shopify.com/store/nestore-io/products?query=${esc(encodeURIComponent(shopQ))}" target="_blank" rel="noopener" title="Ouvrir le produit sur Shopify" aria-label="Ouvrir sur Shopify" class="btn-link-out"><svg class=ic aria-hidden=true><use href=#i-external-link></use></svg></a>` : '';
     const item = document.createElement('div');
     item.className = 'history-item';
     item.innerHTML = `
@@ -1717,7 +1557,7 @@ async function nvHardReload(){
         <div class="h-code">${esc(data.barcode || data.sku || '')}</div>
       </div>
       <div class="h-meta">
-        <span class="badge ${badgeClass}" style="font-size:10px;">${esc(boutique)}</span>
+        <span class="badge ${badgeClass}" style="font-size:11px;">${esc(boutique)}</span>
         <div>${parseFloat(data.price).toFixed(2)} €</div>
         <div>${esc(employee)} · ${time}</div>
       </div>
@@ -1793,7 +1633,7 @@ async function nvHardReload(){
     const reader = document.getElementById('invReader');
     if (reader) reader.style.display = 'none';
     const btn = document.getElementById('invScanBtn');
-    if (btn) { btn.textContent = '▶ Démarrer la caméra'; btn.style.background = 'var(--text)'; }
+    if (btn) { btn.textContent = 'Démarrer la caméra'; btn.style.background = ''; btn.style.color = ''; }
     if (mode === 'scanner') setTimeout(() => document.getElementById('invScanInput').focus(), 100);
   }
 
@@ -1831,11 +1671,11 @@ async function nvHardReload(){
     const status = document.getElementById('invScanStatus');
     if (invScanned.has(barcode)) {
       scanFeedback(false);
-      status.textContent = `⚠️ Déjà scanné : ${barcode}`;
+      status.textContent = `Déjà scanné : ${barcode}`;
       status.style.color = 'var(--warning)';
       return;
     }
-    status.textContent = `⏳ Traitement : ${barcode}`;
+    status.textContent = `Traitement : ${barcode}`;
     status.style.color = 'var(--text-muted)';
     await cochreArticle(barcode); // émet lui-même le feedback (OK / alerte)
     document.getElementById('invScanInput').focus();
@@ -1857,8 +1697,9 @@ async function nvHardReload(){
     reader.style.display = 'block';
     status.style.display = 'block';
     status.textContent = 'Démarrage...';
-    btn.textContent = '⏹ Arrêter';
+    btn.textContent = 'Arrêter';
     btn.style.background = 'var(--accent)';
+    btn.style.color = 'var(--on-tint)';
     invScanning = true;
 
     // Activer tous les formats 1D + QR
@@ -1894,7 +1735,7 @@ async function nvHardReload(){
 
         if (invScanned.has(barcode)) {
           scanFeedback(false);
-          status.textContent = `⚠️ Déjà scanné : ${barcode}`;
+          status.textContent = `Déjà scanné : ${barcode}`;
           status.style.color = 'var(--warning)';
           return;
         }
@@ -1915,7 +1756,7 @@ async function nvHardReload(){
     invScanning = false;
     const btn = document.getElementById('invScanBtn');
     const reader = document.getElementById('invReader');
-    if (btn) { btn.textContent = '▶ Démarrer la caméra'; btn.style.background = 'var(--text)'; }
+    if (btn) { btn.textContent = 'Démarrer la caméra'; btn.style.background = ''; btn.style.color = ''; }
     if (invScanner) {
       invScanner.stop().catch(() => {}).finally(() => {
         if (invScanner) { try { invScanner.clear(); } catch(e) {} invScanner = null; }
@@ -1941,9 +1782,9 @@ async function nvHardReload(){
     status.style.display = 'block';
     status.textContent = 'Démarrage de la caméra...';
     status.style.color = 'var(--text-muted)';
-    btn.textContent = '✕';
+    btn.innerHTML = '<svg class=ic aria-hidden=true><use href=#i-x></use></svg>';
     btn.style.background = 'var(--accent)';
-    btn.style.color = '#fff';
+    btn.style.color = 'var(--on-tint)';
     venteScanning = true;
 
     const formats = [
@@ -1993,7 +1834,7 @@ async function nvHardReload(){
     const btn = document.getElementById('venteScanBtn');
     const reader = document.getElementById('venteReader');
     const status = document.getElementById('venteScanStatus');
-    if (btn) { btn.textContent = '📷'; btn.style.background = 'var(--surface)'; btn.style.color = 'var(--text)'; }
+    if (btn) { btn.innerHTML = '<svg class=ic aria-hidden=true><use href=#i-camera></use></svg>'; btn.style.background = ''; btn.style.color = ''; }
     if (venteScanner) {
       venteScanner.stop().catch(() => {}).finally(() => {
         if (venteScanner) { try { venteScanner.clear(); } catch(e) {} venteScanner = null; }
@@ -2013,19 +1854,19 @@ async function nvHardReload(){
     const alert = warning || wrongBoutique; // ligne mise en avant
     const img = image
       ? `<img src="${esc(image)}" style="width:44px;height:44px;object-fit:cover;border-radius:8px;flex-shrink:0;">`
-      : `<div style="width:44px;height:44px;border-radius:8px;background:${alert?'var(--warning-dim)':'var(--success-dim)'};display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">${alert?'⚠️':'✓'}</div>`;
+      : `<div style="width:44px;height:44px;border-radius:8px;background:${alert?'var(--warning-dim)':'var(--success-dim)'};display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">${alert?'<svg class=ic aria-hidden=true><use href=#i-triangle-alert></use></svg>':'<svg class=ic aria-hidden=true><use href=#i-check></use></svg>'}</div>`;
     const statusHtml = wrongBoutique
-      ? `<span style="color:var(--accent);font-weight:700;font-size:11px;">⚠️ En ${esc(artBoutique)} (ici ${esc(scanB)})</span>`
+      ? `<span style="color:var(--accent);font-weight:700;font-size:11px;"><svg class=ic aria-hidden=true><use href=#i-triangle-alert></use></svg> En ${esc(artBoutique)} (ici ${esc(scanB)})</span>`
       : warning
-        ? `<span style="color:var(--warning);font-weight:600;font-size:11px;">⚠️ Hors Shopify</span>`
-        : `<span style="color:var(--success);font-weight:600;">✓ Coché</span>`;
+        ? `<span style="color:var(--warning);font-weight:600;font-size:11px;"><svg class=ic aria-hidden=true><use href=#i-triangle-alert></use></svg> Hors Shopify</span>`
+        : `<span style="color:var(--success);font-weight:600;">Coché</span>`;
     const item = document.createElement('div');
     item.className = 'history-item';
-    item.style.background = wrongBoutique ? '#FFF6F6' : (warning ? '#FFFBF0' : '');
+    item.style.background = wrongBoutique ? 'var(--accent-dim)' : (warning ? 'var(--warning-dim)' : '');
     item.innerHTML = `
       ${img}
       <div style="flex:1;min-width:0;">
-        <div class="h-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${wrongBoutique?'color:var(--accent);':(warning?'color:var(--warning);':'')}">${esc(name)}${multi>1?` <span style="font-size:10px;color:var(--warning);font-weight:700;">×${multi} même code</span>`:''}</div>
+        <div class="h-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${wrongBoutique?'color:var(--accent);':(warning?'color:var(--warning);':'')}">${esc(name)}${multi>1?` <span style="font-size:11px;color:var(--warning);font-weight:700;">×${multi} même code</span>`:''}</div>
         <div class="h-code">${esc(barcode)}</div>
       </div>
       <div class="h-meta">
@@ -2073,9 +1914,9 @@ async function nvHardReload(){
       const time = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
       addToInvList({ barcode, name: name || barcode, image, employee: currentEmployee, time, warning: !found, wrongBoutique, artBoutique, scanB, multi });
 
-      if (wrongBoutique) showToast(`⚠️ ${name} est en ${artBoutique} — scanné à ${scanB}. À transférer.`, 'error');
+      if (wrongBoutique) showToast(`${name} est en ${artBoutique} — scanné à ${scanB}. À transférer.`, 'error');
       else if (found) showToast(`${name} — coché ✓`, 'success');
-      else showToast(`⚠️ Introuvable sur Shopify — coché quand même`, 'error');
+      else showToast(`Introuvable sur Shopify — coché quand même`, 'error');
       // Feedback sonore/vibration unique et fidèle : OK seulement si trouvé ET bonne boutique.
       scanFeedback(found && !wrongBoutique);
     } catch(e) {
@@ -2101,7 +1942,7 @@ async function nvHardReload(){
       const orders = await res.json();
       // Garde en mémoire pour le PDF retour
       window._commandesOrders = orders;
-      if (!orders.length) { area.innerHTML = '<div class="history-empty" style="padding:2rem;text-align:center;color:var(--text-muted);">Aucune commande en attente 🎉</div>'; return; }
+      if (!orders.length) { area.innerHTML = '<div class="history-empty" style="padding:2rem;text-align:center;color:var(--text-muted);">Aucune commande en attente</div>'; return; }
 
       // Filtrer par boutique si pas admin
       const boutique = currentBoutique;
@@ -2115,11 +1956,11 @@ async function nvHardReload(){
         }
       }
 
-      if (!items.length) { area.innerHTML = `<div class="history-empty" style="padding:2rem;text-align:center;color:var(--text-muted);">Aucune commande pour la boutique ${boutique} 🎉</div>`; return; }
+      if (!items.length) { area.innerHTML = `<div class="history-empty" style="padding:2rem;text-align:center;color:var(--text-muted);">Aucune commande pour la boutique ${boutique}</div>`; return; }
 
       area.innerHTML = items.map(({ order, item, itemBoutique }) => {
         const badge = itemBoutique === 'DK' ? 'badge-dk' : 'badge-lille';
-        const img = item.image ? `<img src="${esc(item.image)}" style="width:52px;height:52px;object-fit:cover;border-radius:8px;flex-shrink:0;">` : `<div style="width:52px;height:52px;border-radius:8px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">👕</div>`;
+        const img = item.image ? `<img src="${esc(item.image)}" style="width:52px;height:52px;object-fit:cover;border-radius:8px;flex-shrink:0;">` : `<div style="width:52px;height:52px;border-radius:8px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;"><svg class=ic aria-hidden=true><use href=#i-shirt></use></svg></div>`;
         const orderDate = new Date(order.created_at).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' });
         return `<div class="history-item" id="order-${order.id}-${item.id}" style="flex-direction:column;align-items:flex-start;gap:8px;padding:12px;">
           <div style="display:flex;gap:10px;align-items:center;width:100%;">
@@ -2127,16 +1968,16 @@ async function nvHardReload(){
             <div style="flex:1;min-width:0;">
               <div class="h-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(item.name)}</div>
               <div class="h-code">Commande #${esc(order.order_number)} · ${esc(order.customer?.first_name||'')} ${esc(order.customer?.last_name||'')}</div>
-              ${item.barcode?`<button onclick="event.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText('${esc(escJs(item.barcode))}');}catch(_){}showToast('Code-barres copié ✓','success');" title="Copier le code-barres" style="margin-top:2px;padding:2px 8px;background:var(--surface-2);border:0.5px solid var(--border);border-radius:6px;font-family:monospace;font-size:12px;cursor:pointer;color:var(--text);">🏷 ${esc(item.barcode)}</button>`:''}
+              ${item.barcode?`<button onclick="event.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText('${esc(escJs(item.barcode))}');}catch(_){}showToast('Code-barres copié ✓','success');" title="Copier le code-barres" style="margin:4px 0;padding:0 12px;min-height:40px;background:var(--fill);border:none;border-radius:10px;font-family:monospace;font-size:13px;cursor:pointer;color:var(--text);"><svg class=ic aria-hidden=true><use href=#i-tag></use></svg> ${esc(item.barcode)}</button>`:''}
               <div style="font-size:11px;color:var(--text-muted);">${orderDate} · ${parseFloat(item.price).toFixed(2)}€</div>
             </div>
             <span class="badge ${badge}">${esc(itemBoutique)}</span>
           </div>
           <div style="display:flex;gap:8px;width:100%;flex-wrap:wrap;">
-            <button onclick="markAside('${esc(escJs(order.id))}', '${esc(escJs(item.id))}', this)" style="flex:1;min-width:180px;padding:10px;background:var(--success);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">📦 Mis de côté — prêt à expédier</button>
-            <button onclick="generateReturnPDF('${esc(escJs(order.id))}')" style="padding:10px 12px;background:var(--info);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;" title="Générer le PDF retour">📄 Retour</button>
-            <button onclick="markNotFound('${esc(escJs(order.id))}', '${esc(escJs(item.id))}', this)" style="padding:10px 12px;background:var(--accent-dim);border:0.5px solid #f7c1c1;border-radius:8px;font-size:13px;color:var(--accent);cursor:pointer;font-weight:600;">❌</button>
-            <a href="https://admin.shopify.com/store/nestore-io/orders/${esc(encodeURIComponent(order.id))}" target="_blank" style="padding:10px 12px;background:var(--surface-2);border:0.5px solid var(--border);border-radius:8px;font-size:13px;color:var(--text);text-decoration:none;">↗</a>
+            <button onclick="markAside('${esc(escJs(order.id))}', '${esc(escJs(item.id))}', this)" class="btn-soft strong"><svg class=ic aria-hidden=true><use href=#i-package></use></svg> Mis de côté — prêt à expédier</button>
+            <button onclick="generateReturnPDF('${esc(escJs(order.id))}')" class="btn-soft" title="Générer le PDF retour"><svg class=ic aria-hidden=true><use href=#i-file-text></use></svg> Retour</button>
+            <button onclick="markNotFound('${esc(escJs(order.id))}', '${esc(escJs(item.id))}', this)" class="btn-soft danger"><svg class=ic aria-hidden=true><use href=#i-circle-x></use></svg></button>
+            <a href="https://admin.shopify.com/store/nestore-io/orders/${esc(encodeURIComponent(order.id))}" target="_blank" aria-label="Ouvrir sur Shopify" class="btn-link-out"><svg class=ic aria-hidden=true><use href=#i-external-link></use></svg></a>
           </div>
         </div>`;
       }).join('');
@@ -2148,8 +1989,9 @@ async function nvHardReload(){
   }
 
   async function markAside(orderId, itemId, btn) {
-    btn.textContent = '✓ Mis de côté';
-    btn.style.background = 'var(--text-muted)';
+    btn.textContent = 'Mis de côté';
+    btn.style.background = 'var(--fill)';
+    btn.style.color = 'var(--text-muted)';
     btn.disabled = true;
     const row = document.getElementById(`order-${orderId}-${itemId}`);
     if (row) row.style.opacity = '0.4';
@@ -2168,14 +2010,14 @@ async function nvHardReload(){
 
   async function markNotFound(orderId, itemId, btn) {
     btn.disabled = true;
-    btn.textContent = '❌';
+    btn.textContent = 'Introuvable';
     btn.style.background = 'var(--accent)';
-    btn.style.color = '#fff';
+    btn.style.color = 'var(--on-tint)';
     const row = document.getElementById(`order-${orderId}-${itemId}`);
     if (row) {
       const notif = document.createElement('div');
       notif.style.cssText = 'font-size:11px;color:var(--accent);font-weight:600;margin-top:4px;';
-      notif.textContent = '⚠️ Article introuvable — à traiter dans Shopify';
+      notif.textContent = 'Article introuvable — à traiter dans Shopify';
       row.querySelector('div')?.appendChild(notif);
     }
     localStorage.setItem(`notfound_${orderId}_${itemId}`, 'done');
@@ -2559,7 +2401,7 @@ async function nvHardReload(){
     console.log('[PDF page 3] scannable count:', scannable.length, '/', items.length);
     if (scannable.length === 0 && items.length > 0) {
       console.warn('[PDF] Aucun barcode ni SKU dans les line_items. Mettre à jour le backend /orders/pending pour ajouter variant.barcode — voir instructions.');
-      showToast('⚠ PDF sans codes-barres (backend à mettre à jour)', 'warn');
+      showToast('PDF sans codes-barres (backend à mettre à jour)', 'warn');
     }
     if (scannable.length) {
       doc.addPage();
@@ -2666,13 +2508,13 @@ async function nvHardReload(){
       if (status === 'aside') {
         row.style.opacity = '0.4';
         const btn = row.querySelector('button');
-        if (btn) { btn.textContent = '✓ Mis de côté'; btn.style.background = 'var(--text-muted)'; btn.disabled = true; }
+        if (btn) { btn.textContent = 'Mis de côté'; btn.style.background = 'var(--fill)'; btn.style.color = 'var(--text-muted)'; btn.disabled = true; }
         // Resynchronise localStorage depuis backend au cas où
         localStorage.setItem(`aside_${orderId}_${itemId}`, 'done');
       }
       if (status === 'notfound') {
         const btn2 = row.querySelectorAll('button')[1];
-        if (btn2) { btn2.disabled = true; btn2.style.background = 'var(--accent)'; btn2.style.color = '#fff'; }
+        if (btn2) { btn2.disabled = true; btn2.style.background = 'var(--accent)'; btn2.style.color = 'var(--on-tint)'; }
         localStorage.setItem(`notfound_${orderId}_${itemId}`, 'done');
       }
     });
@@ -2785,7 +2627,7 @@ async function nvHardReload(){
           cleanPhotosData.push(compressed);
           const thumb = document.createElement('img');
           thumb.src = compressed;
-          thumb.style.cssText = 'width:70px;height:70px;object-fit:cover;border-radius:8px;border:0.5px solid #e0dfd8;';
+          thumb.style.cssText = 'width:70px;height:70px;object-fit:cover;border-radius:8px;border:1px solid var(--border);';
           preview.appendChild(thumb);
         };
         imgEl.src = e.target.result;
@@ -2840,7 +2682,7 @@ async function nvHardReload(){
           }
           if (ok) uploaded++; else failed++;
         }
-        if (failed > 0) showToast(`⚠️ ${failed}/${cleanPhotosData.length} photo(s) non envoyée(s)`, 'warn');
+        if (failed > 0) showToast(`${failed}/${cleanPhotosData.length} photo(s) non envoyée(s)`, 'warn');
         else if (uploaded > 0) console.log(`[CLEANING] ${uploaded} photo(s) envoyée(s)`);
         // Récupérer la fiche à jour avec les photos
         try {
@@ -2876,7 +2718,7 @@ async function nvHardReload(){
     const firstPhoto = photos.length > 0 ? (photos[0].url || photos[0]) : null;
     const imgHtml = firstPhoto
       ? `<img src="${esc(firstPhoto)}" style="width:52px;height:52px;object-fit:cover;border-radius:8px;flex-shrink:0;">`
-      : `<div style="width:52px;height:52px;border-radius:8px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">👟</div>`;
+      : `<div style="width:52px;height:52px;border-radius:8px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;"><svg class=ic aria-hidden=true><use href=#i-footprints></use></svg></div>`;
     const item = document.createElement('div');
     item.className = 'history-item';
     item.id = `clean-${c.id}`;
@@ -2888,11 +2730,11 @@ async function nvHardReload(){
         <div style="font-size:11px;color:var(--text-muted);">${esc(c.service)} · ${parseFloat(c.price)===0?'Gratuit':parseFloat(c.price).toFixed(0)+'€'}</div>
       </div>
       <div class="h-meta">
-        <select onchange="updateCleanStatus(${c.id}, this.value)" style="font-size:11px;padding:3px 6px;border:0.5px solid var(--border);border-radius:6px;background:#fff;">
-          <option value="en_cours" ${c.status==='en_cours'?'selected':''}>🔵 En cours</option>
-          <option value="pret" ${c.status==='pret'?'selected':''}>🟢 Prêt</option>
-          <option value="a_regler" ${c.status==='a_regler'?'selected':''}>🟠 À régler</option>
-          <option value="recupere" ${c.status==='recupere'?'selected':''}>⚪ Récupéré</option>
+        <select onchange="updateCleanStatus(${c.id}, this.value)" class="status-select" aria-label="Statut">
+          <option value="en_cours" ${c.status==='en_cours'?'selected':''}>En cours</option>
+          <option value="pret" ${c.status==='pret'?'selected':''}>Prêt</option>
+          <option value="a_regler" ${c.status==='a_regler'?'selected':''}>À régler</option>
+          <option value="recupere" ${c.status==='recupere'?'selected':''}>Récupéré</option>
         </select>
         <div style="margin-top:3px;">${esc(c.employee)} · ${date}</div>
       </div>`;
@@ -2998,9 +2840,9 @@ async function nvHardReload(){
     const avatar = document.getElementById('sessionAvatar');
     const nameEl = document.getElementById('sessionName');
     const subtitle = document.getElementById('appSubtitle');
-    if (badge) { badge.style.display = 'flex'; badge.style.background = 'var(--text)'; badge.style.borderColor = 'var(--text)'; }
-    setCaisseAvatar('★', 'var(--warning)');
-    if (nameEl) { nameEl.textContent = 'Admin'; nameEl.style.color = '#fff'; }
+    if (badge) { badge.style.display = 'flex'; }
+    setCaisseAvatar('A', 'var(--brand)');
+    if (nameEl) { nameEl.textContent = 'Admin'; }
     if (subtitle) subtitle.textContent = 'Toutes boutiques';
     // Admin choisit la boutique ; l'employé n'est PLUS demandé pour la vente (la personne
     // connectée fait foi — cf. resolveSaleEmployee). Seul le nettoyage garde son choix manuel.
@@ -3117,18 +2959,19 @@ async function nvHardReload(){
 </script>
 
 <!-- ===== Écran de connexion employé (PIN) ===== -->
-<div id="nvLoginOverlay" style="display:none;position:fixed;inset:0;z-index:2147483600;background:var(--bg);color:var(--text);align-items:center;justify-content:center;font-family:'Inter',-apple-system,'Helvetica Neue',Arial,sans-serif;">
-  <div style="width:min(360px,90vw);background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:26px 22px;box-shadow:var(--shadow-sm);">
-    <div style="font-family:'Schibsted Grotesk','Inter',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.4px;color:var(--text);margin-bottom:4px;">Nestore — Connexion</div>
-    <div style="font-size:13px;color:var(--text-muted);margin-bottom:18px;">Choisis ton prénom et entre ton code.</div>
-    <label style="font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:1.6px;color:var(--text-soft);">Prénom</label>
-    <select id="nvLoginName" style="width:100%;margin:6px 0 14px;padding:11px 13px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:15px;"></select>
-    <label style="font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:1.6px;color:var(--text-soft);">Code</label>
-    <input id="nvLoginPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" style="width:100%;margin:6px 0 14px;padding:11px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:18px;letter-spacing:4px;text-align:center;" onkeydown="if(event.key==='Enter')nvDoLogin()">
-    <button id="nvLoginBtn" onclick="nvDoLogin()" style="width:100%;padding:12px;border:1px solid var(--brand);border-radius:999px;background:var(--brand);color:var(--brand-ink);font-size:14px;font-weight:700;letter-spacing:.01em;cursor:pointer;">Se connecter</button>
+<div id="nvLoginOverlay" style="display:none;position:fixed;inset:0;z-index:2147483600;background:var(--bg);color:var(--text);align-items:center;justify-content:center;">
+  <div style="width:min(380px,90vw);background:var(--surface);border-radius:24px;padding:32px 24px 24px;">
+    <div class="logo"></div>
+    <h1>Nestore</h1>
+    <div style="font-size:15px;color:var(--text-muted);text-align:center;margin-bottom:24px;">Choisis ton prénom et entre ton code.</div>
+    <label class="form-label" for="nvLoginName">Prénom</label>
+    <select id="nvLoginName"></select>
+    <label class="form-label" for="nvLoginPin">Code</label>
+    <input id="nvLoginPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" style="letter-spacing:6px;text-align:center;" onkeydown="if(event.key==='Enter')nvDoLogin()">
+    <button id="nvLoginBtn" onclick="nvDoLogin()" class="btn-sell">Se connecter</button>
     <div id="nvLoginErr" style="color:var(--accent);font-size:13px;margin-top:12px;text-align:center;min-height:18px;"></div>
-    <div style="text-align:center;margin-top:4px;padding-top:12px;border-top:1px solid var(--border-soft);">
-      <a href="/depot.html" style="font-size:12.5px;color:var(--text-muted);text-decoration:none;">💼 Je suis déposant — accéder à mon espace dépôt</a>
+    <div style="text-align:center;margin-top:4px;">
+      <a href="/depot.html" style="display:inline-block;padding:12px;font-size:14px;color:var(--info);text-decoration:none;">Je suis déposant, accéder à mon espace dépôt</a>
     </div>
   </div>
 </div>
