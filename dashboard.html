@@ -2119,12 +2119,18 @@ tbody tr { transition: background .12s; }
   </div>
 
   <div class="kpi" style="margin-bottom:16px;padding:16px 18px;">
-    <div style="font-size:14px;color:var(--success);font-weight:700;margin-bottom:6px;"><svg class=ic aria-hidden=true><use href=#i-circle-check></use></svg> SEO &amp; URLs 100% automatiques</div>
+    <div style="font-size:14px;color:var(--success);font-weight:700;margin-bottom:6px;"><svg class=ic aria-hidden=true><use href=#i-circle-check></use></svg> SEO &amp; URLs automatiques</div>
     <div style="font-size:13px;color:var(--text);line-height:1.55;">
-      Chaque produit créé, renommé ou dupliqué sur Shopify reçoit tout seul son meta title, sa meta description et son URL alignée sur le titre. Rien à cliquer.
+      Chaque produit créé, dupliqué ou modifié sur Shopify reçoit tout seul son titre et sa description Google, et son URL suit son nom. Tu n'as rien à faire pour ces produits. Pour les anciennes fiches, utilise « Rattraper ce qui manque » plus bas.
     </div>
     <div style="font-size:12px;color:var(--text-muted);margin-top:10px;line-height:1.5;">
-      <strong>Format :</strong> <span style="font-family:monospace;">[Titre] – Seconde main | Nestore</span>. Le nom de l'article n'est jamais coupé, et un SEO écrit à la main sur Shopify n'est pas remplacé.
+      <strong>Titre Google :</strong> le nom de l'article et sa taille, puis la mention la plus complète qui tient en 65 caractères :
+      <ul style="margin:4px 0 6px;padding-left:18px;">
+        <li>« Seconde main authentifiée | Nestore », ou « Seconde main | Nestore » si le nom est long</li>
+        <li>« État neuf, authentifié | Nestore », ou « État neuf | Nestore », si l'état de la fiche est neuf</li>
+        <li>« Nestore » seul, ou aucune mention, si le nom est très long ou si l'article n'est pas d'occasion (carte cadeau…)</li>
+      </ul>
+      Le nom n'est jamais coupé. Un SEO que tu modifies à la main sur Shopify après la création n'est pas remplacé.
     </div>
   </div>
 
@@ -2141,7 +2147,7 @@ tbody tr { transition: background .12s; }
   <div class="table-card" style="padding:18px;">
     <div class="table-title" style="margin-bottom:8px;">Rattraper l'existant</div>
     <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.5;">
-      L'automatisation gère les nouveautés. Ce bouton traite les produits <strong>sans SEO ou restés à l'ancien format</strong> (SEO + URL). Il saute ceux déjà à jour et ceux écrits à la main, donc tu peux le relancer sans refaire tout le catalogue.
+      Ce bouton met à jour les fiches actives ou en brouillon dont le SEO <strong>manque, vient d'une copie ou ne correspond plus à la fiche</strong> (ancien format compris), et corrige leur URL. Il saute celles déjà à jour et celles écrites à la main, donc tu peux le relancer sans refaire tout le catalogue.
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
       <button class="btn btn-green" onclick="seoCatchupPending()" style="min-height:42px;"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> Rattraper ce qui manque (SEO + URLs)</button>
@@ -2596,12 +2602,12 @@ tbody tr { transition: background .12s; }
     </span>
   </div>
   <details style="margin-bottom:12px;">
-    <summary style="cursor:pointer;font-size:12px;color:var(--text-soft);">ℹ️ <b>Comment ça marche</b> — la routine : 📥 relevé Revolut → ⚙️ 🕐 heures Alipay → 🧩 screens des commandes (détails ici)</summary>
+    <summary style="cursor:pointer;font-size:12px;color:var(--text-soft);"><b>Comment ça marche</b> : relevé Revolut, puis heures Alipay, puis screens des commandes (détails ici)</summary>
     <div style="font-size:12px;color:var(--text-soft);margin-top:8px;line-height:1.5;">
-      <b>1. 📥 Importer un relevé Revolut (CSV)</b> : seules les lignes <b>Alipay</b> sont retenues. Classement auto, modifiable ligne par ligne — <b>offre</b> : paiement &lt; 10 € · <b>transport</b> : paiement à l'agent de transport (ChinaShipShop) · <b>achat</b> : 95分 · <b>Pokémon</b> : tous les autres marchands Alipay · <b>fake</b> : à saisir à la main quand un article reçu était faux. Coût retenu = <b>€ réellement débité</b>. Les <b>remboursements se rattachent automatiquement</b>. Ré-importer n'efface ni n'écrase jamais rien (lignes identifiées par l'ID Revolut).<br>
-      <b>2. ⚙️ → 🕐 Heures Alipay</b> : le relevé Revolut n'a pas l'heure — importe des captures de la liste des transactions de l'appli Alipay (scroll complet accepté, heures lues en heure française) et chaque transaction reçoit son heure exacte.<br>
-      <b>3. 🧩 Rattacher des screens</b> : envoie tous tes screens d'un coup — ils se rattachent aux paiements de l'onglet sélectionné (Achats, Pokémon, Transport, Fake ; les autres filtres sont refusés) — chaque screen est lu (article, prix, n° de commande, date/heure de paiement) et rattaché à SA transaction, à la minute près quand les heures sont là. Jamais de rattachement au hasard : les cas douteux sortent en « ambigu », à poser via 📎 sur la ligne.<br>
-      Ensuite : vignette + titre visibles dans le tableau, 👁 pour voir/télécharger le justificatif (PDF), 💰 En caisse comme sur Vinted.
+      <b>1. <svg class=ic aria-hidden=true><use href=#i-download></use></svg> Importer un relevé</b> (CSV Revolut) : seules les lignes <b>Alipay</b> sont retenues. Classement auto, modifiable ligne par ligne — <b>offre</b> : paiement &lt; 10 € · <b>transport</b> : paiement à l'agent de transport (ChinaShipShop) · <b>achat</b> : 95分 · <b>Pokémon</b> : tous les autres marchands Alipay · <b>fake</b> : à saisir à la main quand un article reçu était faux. Coût retenu = <b>€ réellement débité</b>. Les <b>remboursements se rattachent automatiquement</b>. Ré-importer n'efface ni n'écrase jamais rien (lignes identifiées par l'ID Revolut).<br>
+      <b>2. <svg class=ic aria-hidden=true><use href=#i-settings></use></svg> Outils → <svg class=ic aria-hidden=true><use href=#i-clock></use></svg> Heures Alipay</b> : le relevé Revolut n'a pas l'heure — importe des captures de la liste des transactions de l'appli Alipay (scroll complet accepté, heures lues en heure française) et chaque transaction reçoit son heure exacte.<br>
+      <b>3. <svg class=ic aria-hidden=true><use href=#i-puzzle></use></svg> Rattacher des screens</b> : envoie tous tes screens d'un coup — ils se rattachent aux paiements de l'onglet sélectionné (Achats, Pokémon, Transport, Fake ; les autres filtres sont refusés) — chaque screen est lu (article, prix, n° de commande, date/heure de paiement) et rattaché à SA transaction, à la minute près quand les heures sont là. Jamais de rattachement au hasard : les cas douteux sortent en « ambigu », à poser avec le trombone <svg class=ic aria-hidden=true><use href=#i-paperclip></use></svg> de la ligne.<br>
+      Ensuite : vignette + titre visibles dans le tableau, <svg class=ic aria-hidden=true><use href=#i-eye></use></svg> pour voir ou télécharger le justificatif (PDF), <svg class=ic aria-hidden=true><use href=#i-banknote></use></svg> En caisse comme sur Vinted.
     </div>
   </details>
   <div class="kpi-grid" id="nfKpis" style="margin-bottom:14px;"></div>
@@ -3037,12 +3043,12 @@ async function nfHeureEdit(txId){
 // 🕐↺ Réinitialise les HEURES seules : pour ré-importer la liste Alipay avec l'autre fuseau
 // (l'import ne remplit que les heures vides). Rien d'autre ne bouge.
 async function nfReinitialiserHeures(){
-  if (!confirm('Effacer les heures de TOUTES les transactions ?\n\nUtile si le fuseau choisi à l\'import était mauvais : tu ré-importes ensuite tes captures via ⚙️ → 🕐 Heures Alipay en choisissant l\'autre fuseau.\n\nTransactions, justificatifs, notes et statuts ne bougent pas.')) return;
+  if (!confirm('Effacer les heures de TOUTES les transactions ?\n\nUtile si le fuseau choisi à l\'import était mauvais : tu ré-importes ensuite tes captures via Outils → Heures Alipay en choisissant l\'autre fuseau.\n\nTransactions, justificatifs, notes et statuts ne bougent pas.')) return;
   try {
     const r = await fetch(`${BACKEND_URL}/ninefive/heures/reinitialiser`, { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
     const d = await r.json().catch(()=>({}));
     if (!r.ok || !d.ok) throw new Error(d.error || ('HTTP ' + r.status));
-    showDashToast(`${d.effacees} heure(s) effacée(s) — ré-importe via ⚙️ → 🕐 Heures Alipay`,'success');
+    showDashToast(`${d.effacees} heure(s) effacée(s) — ré-importe via Outils → Heures Alipay`,'success');
     loadNinefive();
   } catch(e){ showDashToast('Réinitialisation des heures : ' + e.message,'error'); }
 }
@@ -3091,7 +3097,7 @@ async function nfImporterHeures(){
       }
     } catch(e){ bilan.erreurs.push(`application du lot — ${e.message}`); }
     if (btn) { btn.disabled = false; btn.textContent = 'Heures Alipay'; }
-    alert(`Heures Alipay importées (liste lue en ${fuseau === 'france' ? 'heure FRANÇAISE' : 'heure de CHINE'} — affichées en heure française dans le tableau).\n\n• ${bilan.lues} ligne(s) lue(s) sur ${tranches.length} tranche(s)\n• ✅ ${bilan.remplies} heure(s) remplie(s)${bilan.rempliesApprox ? ` (dont ${bilan.rempliesApprox} par montant approché — appariement du plus proche au sein du même jour : coupon / solde Alipay / arrondi)` : ''}\n• ⏭ ${bilan.deja} déjà connue(s) / en double (recouvrement des tranches)\n• 🙈 ${bilan.ignorees || 0} ligne(s) illisible(s) (date ou heure non reconnue)${bilan.horsPeriode ? `\n• 📆 ${bilan.horsPeriode} hors période du relevé Revolut importé${bilan.finPeriode ? ' (dernier jour importé : ' + bilan.finPeriode + ')' : ''} — importe un relevé plus récent via 📥 puis relance 🕐` : ''}\n• ❓ ${bilan.introuvables} sans transaction Revolut correspondante${bilan.exemples.length ? '\n   ex. : ' + bilan.exemples.join(' · ') : ''}${bilan.tronquees ? `\n• ✂️ ${bilan.tronquees} tranche(s) dense(s) lue(s) partiellement — relance 🕐 avec les mêmes captures pour compléter (rien n'est compté deux fois)` : ''}${bilan.erreurs.length ? '\n💥 ' + bilan.erreurs.join('\n💥 ') : ''}\n\nMaintenant : ↩ Détacher le lot, puis 🧩 Rattacher des screens — les matchs passeront en « 🕐 à l'heure près ».`);
+    alert(`Heures Alipay importées (liste lue en ${fuseau === 'france' ? 'heure FRANÇAISE' : 'heure de CHINE'} — affichées en heure française dans le tableau).\n\n• ${bilan.lues} ligne(s) lue(s) sur ${tranches.length} tranche(s)\n• ✅ ${bilan.remplies} heure(s) remplie(s)${bilan.rempliesApprox ? ` (dont ${bilan.rempliesApprox} par montant approché — appariement du plus proche au sein du même jour : coupon / solde Alipay / arrondi)` : ''}\n• ⏭ ${bilan.deja} déjà connue(s) / en double (recouvrement des tranches)\n• 🙈 ${bilan.ignorees || 0} ligne(s) illisible(s) (date ou heure non reconnue)${bilan.horsPeriode ? `\n• 📆 ${bilan.horsPeriode} hors période du relevé Revolut importé${bilan.finPeriode ? ' (dernier jour importé : ' + bilan.finPeriode + ')' : ''} — importe un relevé plus récent via « Importer un relevé », puis relance « Heures Alipay »` : ''}\n• ❓ ${bilan.introuvables} sans transaction Revolut correspondante${bilan.exemples.length ? '\n   ex. : ' + bilan.exemples.join(' · ') : ''}${bilan.tronquees ? `\n• ✂️ ${bilan.tronquees} tranche(s) dense(s) lue(s) partiellement — relance « Heures Alipay » avec les mêmes captures pour compléter (rien n'est compté deux fois)` : ''}${bilan.erreurs.length ? '\n💥 ' + bilan.erreurs.join('\n💥 ') : ''}\n\nMaintenant : Outils → « Détacher le DERNIER lot de screens », puis « Rattacher des screens » — les matchs passeront « à l'heure près ».`);
     loadNinefive();
   };
   inp.click();
@@ -3102,13 +3108,13 @@ async function nfImporterHeures(){
 // ↩ Détacher le lot : retire d'un bloc tout ce que le rattachement en masse a posé
 // (justificatifs 📎 posés à la main intouchés) — pour rejouer un lot qui s'est mal rattaché.
 async function nfDetacherMasse(btn){
-  if (!confirm('Détacher le DERNIER lot posé par « 🧩 Rattacher des screens » ?\n\nSeul le dernier passage de 🧩 est retiré — les lots précédents et les justificatifs posés à la main via 📎 ne bougent pas.')) return;
+  if (!confirm('Détacher le DERNIER lot posé par « Rattacher des screens » ?\n\nSeul le dernier passage est retiré — les lots précédents et les justificatifs posés à la main avec le trombone ne bougent pas.')) return;
   try {
     if (btn) { btn.disabled = true; btn.textContent = 'Détachement…'; }
     const r = await fetch(`${BACKEND_URL}/ninefive/justificatifs/detacher-masse`, { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
     const d = await r.json().catch(()=>({}));
     if (!r.ok || !d.ok) throw new Error(d.error || ('HTTP ' + r.status));
-    showDashToast(d.detaches ? `${d.detaches} screen(s) du dernier lot détaché(s) — relance 🧩 si besoin` : 'Aucun lot récent à détacher', d.detaches ? 'success' : 'info');
+    showDashToast(d.detaches ? `${d.detaches} screen(s) du dernier lot détaché(s) — relance « Rattacher des screens » si besoin` : 'Aucun lot récent à détacher', d.detaches ? 'success' : 'info');
     loadNinefive();
   } catch(e){ showDashToast('Détachement : ' + e.message, 'error'); }
   finally { if (btn) { btn.disabled = false; btn.textContent = 'Détacher le lot'; } }
@@ -3168,29 +3174,29 @@ async function nfImporterScreens(){
               else if (!x.heureTx) { resume.sansHeureTx = (resume.sansHeureTx || 0) + 1; diag = ' · ⏱? transaction sans heure importée'; }
               else if (x.ecartMin != null) { (resume.ecarts = resume.ecarts || []).push(x.ecartMin); diag = ` · ⏱ écart ${x.ecartMin} min`; }
             }
-            resume.rattaches.push(`${art}${cny} → ${x.date}, ${Number(x.eur).toFixed(2)} €${ec(x.ecartCny)}${x.titulaire ? ' · ' + x.titulaire : ''}${x.methode === 'heure' ? ' 🕐 à l\'heure près' : diag}`);
+            resume.rattaches.push(`${art}${cny} → ${x.date}, ${Number(x.eur).toFixed(2)} €${ec(x.ecartCny)}${x.titulaire ? ' · ' + x.titulaire : ''}${x.methode === 'heure' ? ' · à l\'heure près' : diag}`);
           }
           else if (x.statut === 'ambigu') resume.ambigus.push(`${art}${cny} — ${x.candidats.length} transactions possibles : ` + x.candidats.map(c => `${c.date} ¥${c.cny}${ec(c.ecartCny)}`).join(', '));
           else if (x.statut === 'erreur') resume.erreurs.push(`${art} — ${x.raison}`);
           else resume.aucun.push(`${art}${cny}${x.raison ? ' — ' + x.raison : ''}` +
-            (x.proches && x.proches.length ? ` — plus proches : ` + x.proches.map(c => `${c.date} ¥${c.cny}${ec(c.ecartCny)}${c.pourvu ? ' (déjà pourvu 📎)' : ''}`).join(', ') : ''));
+            (x.proches && x.proches.length ? ` — plus proches : ` + x.proches.map(c => `${c.date} ¥${c.cny}${ec(c.ecartCny)}${c.pourvu ? ' (a déjà un justificatif)' : ''}`).join(', ') : ''));
         }
       }
     } catch(e){ resume.erreurs.push(`affectation du lot — ${e.message}`); }
     if (btn) { btn.disabled = false; btn.textContent = 'Rattacher des screens'; }
     const bloc = (titre, arr) => arr.length ? `\n${titre} (${arr.length}) :\n` + arr.map(x => '• ' + x).join('\n') + '\n' : '';
-    const nSurs = resume.rattaches.filter(x => x.includes('🕐')).length, nMontant = resume.rattaches.length - nSurs;
+    const nSurs = resume.rattaches.filter(x => x.endsWith(' · à l\'heure près')).length, nMontant = resume.rattaches.length - nSurs;
     // Verdict global de l'heure : nomme la cause dominante des « au montant ».
     let diagTete = '';
     if (nMontant) {
       const parts = [];
       if (resume.sansHeureScreen) parts.push(`${resume.sansHeureScreen} sans heure lisible sur le screen`);
-      if (resume.sansHeureTx) parts.push(`${resume.sansHeureTx} sur des transactions SANS heure (⚙️ 🕐 pas importé pour ces jours ?)`);
+      if (resume.sansHeureTx) parts.push(`${resume.sansHeureTx} sur des transactions SANS heure (« Heures Alipay » pas importé pour ces jours ?)`);
       if (resume.ecarts && resume.ecarts.length) {
         const tri = resume.ecarts.slice().sort((a, b) => a - b);
         const med = tri[Math.floor(tri.length / 2)];
         parts.push(`${resume.ecarts.length} avec un écart d'heure (médiane ${med} min)`);
-        if (resume.ecarts.length >= 5 && med >= 50) diagTete += `\n\n⚠ Écart d'heure récurrent (~${Math.round(med / 60 * 10) / 10} h) : le FUSEAU des heures importées est probablement FAUX — ⚙️ Outils → 🕐↺ Réinitialiser les heures, puis ré-importe tes captures via 🕐 Heures Alipay en choisissant l'AUTRE fuseau, et relance ↩ + 🧩.`;
+        if (resume.ecarts.length >= 5 && med >= 50) diagTete += `\n\n⚠ Écart d'heure récurrent (~${Math.round(med / 60 * 10) / 10} h) : le FUSEAU des heures importées est probablement FAUX — Outils → « Réinitialiser les heures », puis ré-importe tes captures via « Heures Alipay » en choisissant l'AUTRE fuseau. Ensuite, détache le dernier lot et relance « Rattacher des screens ».`;
       }
       if (parts.length) diagTete = `\nPourquoi « au montant » : ${parts.join(' · ')}.` + diagTete;
     }
@@ -3205,9 +3211,9 @@ async function nfImporterScreens(){
     ov.style.cssText = 'position:fixed;inset:0;z-index:2000;background:rgba(10,10,10,.75);display:flex;align-items:center;justify-content:center;padding:16px;';
     ov.innerHTML = `<div style="background:var(--surface);border-radius:14px;padding:16px;width:min(680px,94vw);max-height:86vh;display:flex;flex-direction:column;">
         <div style="font-weight:700;">Rattachement terminé — ${resume.rattaches.length}/${files.length} screen(s)</div>
-        <div style="font-size:12.5px;color:var(--text-soft);margin-top:4px;">${resume.rattaches.length ? `${nSurs} 🕐 à l'heure près (sûrs)${nMontant ? ` · ${nMontant} au montant seul` : ''}` : ''}${esc(diagTete).replace(/\n/g, '<br>')}</div>
+        <div style="font-size:12.5px;color:var(--text-soft);margin-top:4px;">${resume.rattaches.length ? `${nSurs} à l'heure près (sûrs)${nMontant ? ` · ${nMontant} au montant seul` : ''}` : ''}${esc(diagTete).replace(/\n/g, '<br>')}</div>
         <div style="overflow-y:auto;margin-top:6px;flex:1;">
-          ${secHtml('Ambigus — plusieurs paiements aussi proches, rattache-les via 📎', resume.ambigus, 'var(--warning)')}
+          ${secHtml('Ambigus — plusieurs paiements aussi proches, rattache-les avec le trombone de la ligne', resume.ambigus, 'var(--warning)')}
           ${secHtml('Sans correspondance (aucun paiement libre le jour de la commande dans la fenêtre de ¥)', resume.aucun, 'var(--accent)')}
           ${secHtml('Erreurs', resume.erreurs, 'var(--accent)')}
           ${resume.rattaches.length ? `<details style="margin-top:12px;"><summary style="cursor:pointer;font-weight:700;"><svg class=ic aria-hidden=true><use href=#i-circle-check></use></svg> Rattachés (${resume.rattaches.length}) — détail</summary>${itemsHtml(resume.rattaches)}</details>` : ''}
@@ -3716,7 +3722,7 @@ async function nfPdf(txId, photoDataUrl){
 
 <script>
 const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
-const DASH_VERSION = '2026-12-22-v344-textes-seo'; // version unifiée (caisse, sw.js, serveur)
+const DASH_VERSION = '2026-12-22-v345-coherence-textes'; // version unifiée (caisse, sw.js, serveur)
 
 // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
 // (Shopify, Vinted, imports PDV, saisies clients/employés) interpolée dans du HTML.
@@ -4160,7 +4166,7 @@ async function loadStock(force) {
   } catch (e) {
     if (_seq !== _stockLoadSeq) return;        // un chargement plus récent a démarré
     if (hadData) { allStockData = _prev; showDashToast('Rafraîchissement échoué — liste précédente conservée', 'warn'); if (typeof filterStock === 'function') filterStock(); }
-    else document.getElementById('stockTable').innerHTML = '<tr><td colspan="12" style="text-align:center;padding:40px;color:var(--accent);">Erreur de chargement — clique sur ↻ Actualiser pour réessayer</td></tr>';
+    else document.getElementById('stockTable').innerHTML = '<tr><td colspan="12" style="text-align:center;padding:40px;color:var(--accent);">Erreur de chargement — clique sur « Actualiser » pour réessayer</td></tr>';
     return;
   }
   if (_seq !== _stockLoadSeq) return; // un chargement plus récent (ex: changement de boutique) a démarré → on abandonne celui-ci
@@ -5186,7 +5192,7 @@ async function trfConfirm() {
     });
     const d = await res.json().catch(() => ({}));
     if (!res.ok) { showDashToast(d.error || 'Erreur transfert', 'error'); if (btn) { btn.disabled = false; btn.textContent = 'Transférer vers ' + c.to; } return; }
-    if (d.stockMoved === false) showDashToast('Transfert fait mais stock NON déplacé sur Shopify — passe par 🧭 Contrôle boutiques (onglet Stock)', 'error');
+    if (d.stockMoved === false) showDashToast('Transfert fait mais stock NON déplacé sur Shopify — passe par « Contrôle boutiques » (onglet Stock en ligne)', 'error');
     else showDashToast(`Transféré vers ${c.to} ✓ (stock déplacé)`, 'success');
     document.getElementById('trfManualResult').innerHTML = `<div style="color:var(--success);font-size:13px;padding:8px 0;">✓ « ${_invEsc(c.name)} » transféré ${c.from} → ${c.to}</div>`;
     const inp = document.getElementById('trfBarcodeInput'); if (inp) { inp.value = ''; inp.focus(); }
@@ -5616,7 +5622,7 @@ async function correctBoutique(barcode) {
     const d = await res.json().catch(()=>({}));
     p.boutique = to; p.misplaced = false;
     if (typeof showDashToast === 'function') {
-      if (d.stockMoved === false) showDashToast('Transfert fait mais stock NON déplacé sur Shopify — passe par 🧭 Contrôle boutiques', 'error');
+      if (d.stockMoved === false) showDashToast('Transfert fait mais stock NON déplacé sur Shopify — passe par « Contrôle boutiques » (onglet Stock en ligne)', 'error');
       else showDashToast(`Transféré vers ${to} ✓ (stock déplacé)`, 'success');
     }
     filterStock();
@@ -6662,7 +6668,7 @@ function vintedRenderStatusLine(){
   // Scan tracking à l'arrêt : toutes les sessions Vinted sont mortes → rien ne se capture,
   // les articles ne se relient plus aux colis. Alerte + où recharger les cookies.
   if(s && Number(s.sessionsTotal)>0 && Number(s.sessionsMortes)>=Number(s.sessionsTotal)){
-    warn+=`<span style="flex-basis:100%;color:var(--accent);"><svg class=ic aria-hidden=true><use href=#i-octagon-alert></use></svg> <b>Scan tracking à l'arrêt</b> : les ${Number(s.sessionsTotal)} sessions Vinted sont expirées (l'extension Chrome n'envoie plus les cookies). Recharger les cookies dans 📦 Suivi colis → 🛠 Supervision → « recoller un cookie à la main », puis ▶ Relancer le scan.</span>`;
+    warn+=`<span style="flex-basis:100%;color:var(--accent);"><svg class=ic aria-hidden=true><use href=#i-octagon-alert></use></svg> <b>Scan tracking à l'arrêt</b> : les ${Number(s.sessionsTotal)} sessions Vinted sont expirées (l'extension Chrome n'envoie plus les cookies). Recharger les cookies dans Suivi colis → Supervision → « recoller un cookie à la main », puis ▶ Relancer le scan.</span>`;
   }
   if(s && Number(s.perdusEnCaisse)>0){
     warn+=`<span style="flex-basis:100%;color:var(--accent);"><svg class=ic aria-hidden=true><use href=#i-triangle-alert></use></svg> <b>${Number(s.perdusEnCaisse)} mise(s) en caisse</b> enregistrée(s) dans l'app mais plus marquée(s) dans le Sheet — les articles sont revenus « à traiter » à tort. <button class="btn" style="font-size:11.5px;padding:2px 10px;margin-left:6px;" id="vintedRepareBtn" onclick="vintedRepareEncaisse()"><svg class=ic aria-hidden=true><use href=#i-wrench></use></svg> Réparer</button></span>`;
@@ -7050,7 +7056,7 @@ function vintedCopy(btn,val){ try{ navigator.clipboard&&navigator.clipboard.writ
 
 function vintedSave(encaisse){
   const uid=vintedCurrentUid; const a=vintedAll.find(x=>x.uid===uid);
-  if(!a){ showDashToast('Article introuvable dans la liste — 🔄 Actualiser puis rouvre la fiche','error'); return; }
+  if(!a){ showDashToast('Article introuvable dans la liste — clique sur « Actualiser » puis rouvre la fiche','error'); return; }
   const fields={ categorie:document.getElementById('vfCat').value, authenticite:document.getElementById('vfAuth').value, note:document.getElementById('vfNote').value, emplacement_2:document.getElementById('vfLoc').value };
   // Un article fake ou remboursé ne peut pas être mis en caisse → on enregistre les champs sans encaisser.
   if(encaisse && (fields.authenticite==='FAKE' || vIsRefunded(a))){ showDashToast('Article fake/remboursé : enregistré sans mise en caisse','warn'); encaisse=false; }
@@ -7149,7 +7155,7 @@ async function vintedVerif(){
     html+=bloc('Lignes sans vendeur (colonne A)',p.sansVendeur,t.sansVendeur,'Non importables : renseigner le vendeur en colonne A puis resynchroniser.');
     html+=bloc('Onglets du classeur NON lus',(p.ongletsIgnores||[]).map(o=>`${o.onglet}${o.lignes!=null?` — ${o.lignes} ligne(s) de données`:''}`),t.ongletsIgnores,'Seuls les onglets nommés « VINTED … AAAA » ou « À vérifier » sont importés. Renommer l’onglet pour l’inclure.');
     html+=bloc('Avec UID mais absentes de l’app',p.manquantes,t.manquantes,'Présentes dans le Sheet avec un UID mais absentes malgré la synchro — anomalie, me la signaler.');
-    html+=bloc('Mises en caisse perdues',p.perdusEnCaisse,t.perdusEnCaisse,'Marquées « en caisse » dans l’app (horodatage conservé) mais plus dans le Sheet — écriture partie sur une mauvaise ligne puis écrasée par la resync. Utiliser le bouton « 🔧 Réparer » de la ligne de statut.');
+    html+=bloc('Mises en caisse perdues',p.perdusEnCaisse,t.perdusEnCaisse,'Marquées « en caisse » dans l’app (horodatage conservé) mais plus dans le Sheet — écriture partie sur une mauvaise ligne puis écrasée par la resync. Utiliser le bouton « Réparer » de la ligne de statut.');
     html+=bloc('Lignes invalides (ni titre ni transaction)',p.lignesInvalides,t.lignesInvalides,'Déchets d’automatisation importés du Sheet (ex. reçu e-mail recraché dans une cellule) : exclus du « à traiter », à supprimer/corriger dans le Sheet puis resynchroniser.');
     if(t.orphelines) html+=bloc('Dans l’app mais plus dans le Sheet',(p.orphelines&&p.orphelines.detail)||[],t.orphelines,'Lignes supprimées du Sheet ou dont l’UID a changé — elles restent affichées dans l’app.', 'var(--warning)');
     document.getElementById('vintedVerifBody').innerHTML=html;
@@ -7180,7 +7186,7 @@ async function vintedAuditEncaisse(){
     for(const [liste,L] of Object.entries(listes).sort()){
       const annees=Object.entries(L.annees||{}).sort().map(([a,n])=>`${a} : ${n}`).join(' · ');
       html+=`<div style="margin:14px 0 6px;font-weight:700;font-size:15px;">Liste ${vEsc(liste)} — ${L.total} article(s) à traiter <span style="font-weight:400;font-size:12px;color:var(--text-muted);">(${annees})</span></div>`;
-      if(L.marquesPerdus) html+=`<div style="font-size:12.5px;color:var(--accent);margin-bottom:6px;">dont ${L.marquesPerdus} marqué(s) en caisse dans l'app puis démarqué(s) — bouton 🔧 Réparer de la ligne de statut.</div>`;
+      if(L.marquesPerdus) html+=`<div style="font-size:12.5px;color:var(--accent);margin-bottom:6px;">dont ${L.marquesPerdus} marqué(s) en caisse dans l'app puis démarqué(s) — bouton « Réparer » de la ligne de statut.</div>`;
       for(const [key,label,expl] of VAUDIT_BUCKETS){
         const B=(L.buckets||{})[key]; if(!B||!B.n) continue;
         const rows=(B.items||[]).map(it=>{
@@ -7581,7 +7587,7 @@ async function vintedLoadReship(){
 }
 // Supprimer une session Vinted (compte banni / abandonné) — le scan ne tentera plus ce compte.
 async function vintedSupprSession(label){
-  if(!confirm(`Supprimer la session « ${label} » ?\n\nÀ faire pour un compte BANNI ou abandonné : le scan ne le tentera plus. Ses achats passés se relient à la main (vue carton → 🔗 Relier à un achat).`)) return;
+  if(!confirm(`Supprimer la session « ${label} » ?\n\nÀ faire pour un compte BANNI ou abandonné : le scan ne le tentera plus. Ses achats passés se relient à la main (vue carton → « Relier à un achat »).`)) return;
   try{
     const r=await fetch(`${BACKEND_URL}/vinted/session/${encodeURIComponent(label)}`,{method:'DELETE'});
     const d=await r.json().catch(()=>({}));
@@ -9966,7 +9972,7 @@ window.markVintedRemoved = async function(barcode, btn) {
         const when = dt ? dt.toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '—';
         const isSeo = r.action === 'seo';
         const badge = isSeo ? '<span style="background:var(--info-dim);color:var(--info);padding:2px 8px;border-radius:8px;font-size:11px;font-weight:600;">SEO</span>' : '<span style="background:var(--warning-dim);color:var(--warning);padding:2px 8px;border-radius:8px;font-size:11px;font-weight:600;">URL</span>';
-        const src = r.source==='auto' ? '<span style="color:var(--success);">auto</span>' : '<span style="color:var(--text-soft);">manuel</span>';
+        const src = r.source==='auto' ? '<span style="color:var(--success);">auto</span>' : `<span style="color:var(--text-soft);">${r.source==='rattrapage'?'rattrapage':'manuel'}</span>`;
         const detail = veilleEsc ? veilleEsc(r.detail||r.title||'') : (r.detail||r.title||'');
         h += `<tr><td style="font-size:12px;color:var(--text-muted);white-space:nowrap;">${when}</td><td>${badge}</td><td style="font-size:12px;max-width:340px;overflow:hidden;text-overflow:ellipsis;">${detail}</td><td style="font-size:12px;">${src}</td></tr>`;
       }
@@ -9978,15 +9984,15 @@ window.markVintedRemoved = async function(barcode, btn) {
   window.seoCatchupPending = async function() {
     const token = getAdminToken();
     if (!token) { showDashToast('Clé admin manquante', 'error'); return; }
-    if (!confirm('Traiter (SEO + URL) les produits sans SEO ou restés à l\'ancien format ? Ceux déjà à jour et ceux écrits à la main sont sautés.')) return;
+    if (!confirm('Mettre à jour (SEO + URL) les fiches dont le SEO manque ou ne correspond plus ? Celles déjà à jour et celles écrites à la main sont sautées.\n\nAttention : si une URL change, la redirection de l\'ancienne n\'est pas garantie.')) return;
     const out = document.getElementById('seoPendingResult');
-    out.innerHTML = '<div style="padding:10px;background:var(--info-dim);border-radius:8px;color:var(--info);font-size:13px;"><span class="spinner-pro"></span> Recherche des produits non traités + correction SEO/URL…</div>';
+    out.innerHTML = '<div style="padding:10px;background:var(--info-dim);border-radius:8px;color:var(--info);font-size:13px;"><span class="spinner-pro"></span> Recherche des fiches à mettre à jour…</div>';
     try {
       const res = await fetch(`${BACKEND_URL}/seo/regenerate-pending`, { method:'POST', headers:{ 'X-NV-Admin-Token': token, 'Content-Type':'application/json' } });
       const d = await res.json();
       if (!res.ok) throw new Error(d.error||'Erreur serveur');
       const n = d.queued!=null?d.queued:(d.count!=null?d.count:'—');
-      out.innerHTML = `<div style="padding:10px;background:var(--success-dim);border-radius:8px;color:var(--success);font-size:13px;"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> ${n===0?'Rien à rattraper — tout est déjà à jour ✓':'Lancé : '+n+' produit(s) non traité(s) (SEO + URL). Suis l\'avancement dans l\'historique ci-dessus.'}</div>`;
+      out.innerHTML = `<div style="padding:10px;background:var(--success-dim);border-radius:8px;color:var(--success);font-size:13px;"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> ${n===0?'Rien à rattraper : tous les SEO sont à jour ✓':'Lancé : '+n+' fiche(s) à mettre à jour (SEO + URL). Suis l\'avancement dans l\'historique ci-dessus.'}</div>`;
       showDashToast(n===0?'Déjà à jour ✓':'Rattrapage lancé ✓', 'success');
       setTimeout(loadSeoLog, 4000);
     } catch(e) { out.innerHTML = `<div style="padding:10px;background:var(--accent-dim);border-radius:8px;color:var(--accent);font-size:13px;">Erreur : ${e.message}</div>`; }
@@ -10159,7 +10165,7 @@ window.markVintedRemoved = async function(barcode, btn) {
     const token = getAdminToken();
     if (!token) { showDashToast('Clé admin manquante', 'error'); return; }
     const scope = onlyNew ? 'des produits créés depuis ta dernière correction' : 'de TOUT le catalogue';
-    if (!confirm(`Corriger les URLs ${scope} dont le handle ne correspond pas au titre ?\nLes anciennes URLs redirigeront vers les nouvelles.`)) return;
+    if (!confirm(`Corriger les URLs ${scope} dont le handle ne correspond pas au titre ?\n\nAttention : la redirection des anciennes URLs n'est pas garantie. Un lien déjà partagé ou connu de Google peut ne plus marcher.`)) return;
     const out = document.getElementById('seoHandlesResult');
     out.innerHTML = '<div style="padding:10px;background:var(--info-dim);border-radius:8px;color:var(--info);font-size:13px;"><span class="spinner-pro"></span> '+(onlyNew?'Analyse des nouveaux produits…':'Analyse du catalogue…')+'</div>';
     try {
@@ -10173,8 +10179,8 @@ window.markVintedRemoved = async function(barcode, btn) {
       }
       out.innerHTML = `
         <div style="padding:10px;background:var(--info-dim);border-radius:8px;color:var(--info);font-size:13px;">
-          🔗 Correction lancée (${data.onlyNew?'nouveaux seulement':'tout le catalogue'}) : ${data.queued} URL(s) à corriger sur ${data.scanned} produits scannés.
-          Suis l'avancement dans les logs Railway (cherche [fix-handles]).
+          Correction lancée (${data.onlyNew?'nouveaux seulement':'tout le catalogue'}) : ${data.queued} URL(s) à corriger sur ${data.scanned} produits scannés.
+          Suis l'avancement dans l'historique ci-dessus.
         </div>`;
       showDashToast(`Correction des URLs lancée (${data.queued}) ✓`, 'success');
     } catch(e) {

@@ -294,7 +294,7 @@ function remplirFaq(c){
   box.innerHTML =
     q('Combien je touche quand un article se vend ?',
       `Le prix affiché − <b>${pc} % de commission</b> − <b>${c.frais} € de frais fixes</b>. Exemple : vendu ${ex} € → <b>${eur(exNet)} pour toi</b>. Ton net est indiqué sous chaque article, et affiché en direct quand tu changes un prix.`) +
-    q('Un article « 🚀 à mettre en vente » ?',
+    q('Un article « À mettre en vente » ?',
       `Nestore a préparé la fiche (photos, description) mais l'annonce reste en brouillon tant que TU n'as pas fixé ton prix. Touche l'article dans <b>À mettre en vente</b>, choisis ton prix (ton net s'affiche en direct) et publie : <b>l'annonce part en ligne immédiatement</b>.`) +
     q('Qui fixe les prix ?',
       `Toi. Les prix sont en <b>multiples de 5 €</b> (minimum ${c.prixMin} €) pour rester simples en boutique. Pour changer : touche l'article → <b><svg class=ic aria-hidden=true><use href=#i-euro></use></svg> Changer le prix</b> — tu vois immédiatement ce que tu toucheras. L'équipe applique ensuite sur le site et refait l'étiquette.`) +
@@ -307,7 +307,7 @@ function remplirFaq(c){
     q('Quand et comment je suis payé ?',
       `Chaque article vendu passe en <b><svg class=ic aria-hidden=true><use href=#i-euro></use></svg> Paiement à venir</b> dans ta liste « Vendus ou retirés », puis en <b>✓ Payé</b> (avec la date) une fois que l'équipe t'a réglé. Le total qui t'attend est affiché en haut dans <b>« À te verser »</b>. Une question sur un règlement ? Passe en boutique ou écris-nous.`) +
     q(`J'ai un souci ou une question ?`,
-      `Passe en boutique ou contacte l'équipe Nestore. Pense aussi au bouton ↻ en haut pour recharger tes articles.`);
+      `Passe en boutique ou contacte l'équipe Nestore. Pense aussi au bouton <svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> en haut pour recharger tes articles.`);
   box.dataset.ok = '1';
 }
 
