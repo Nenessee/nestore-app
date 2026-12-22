@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'nestore-2026-12-22-v344-textes-seo'; // même valeur que APP_VERSION / DASH_VERSION / SERVER_VERSION
+const CACHE_VERSION = 'nestore-2026-12-22-v345-coherence-textes'; // même valeur que APP_VERSION / DASH_VERSION / SERVER_VERSION
 const STATIC_ASSETS = [
   '/',
   '/index.html',
