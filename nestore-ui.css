@@ -1,8 +1,8 @@
 /* ====================================================================
    NESTORE — JETONS D'INTERFACE
    --------------------------------------------------------------------
-   Repris de ce qu'on a construit sur nestorevintage.fr : fiche produit,
-   bloc « La piece », carrousels, banniere de cookies.
+   Memes valeurs que les jetons de index.html et dashboard.html :
+   modifier les trois ensemble.
 
    N'IMPOSE AUCUNE STRUCTURE. Ce fichier ne contient que des variables
    et des classes de presentation. Aucun comportement, aucune donnee.
@@ -10,64 +10,66 @@
 
 :root {
   /* --- Surfaces ---------------------------------------------------- */
-  --n-bg:          #faf9f7;  /* fond d'application, blanc chaud */
+  --n-bg:          #f2f2f7;  /* fond d'application, gris groupe */
   --n-surface:     #ffffff;  /* cartes */
-  --n-surface-2:   #fcfcfb;  /* zones internes, en-tetes de tableau */
+  --n-surface-2:   #f7f7fa;  /* zones internes, en-tetes de tableau */
+
+  --n-fill:        rgba(118, 118, 128, .12);  /* champs, boutons secondaires */
 
   /* --- Filets ------------------------------------------------------ */
-  --n-line:        #e6e5e3;  /* bordure de carte */
-  --n-line-soft:   #f0efec;  /* separateur interne */
+  --n-line:        #e5e5ea;  /* bordure de carte */
+  --n-line-soft:   #ececf0;  /* separateur interne */
 
   /* --- Encre ------------------------------------------------------- */
-  --n-ink:         #0a0a0a;  /* titres, montants */
-  --n-ink-2:       #4a4a4a;  /* texte courant */
-  --n-ink-3:       #7a7a7a;  /* texte secondaire */
-  --n-ink-4:       #a0a0a0;  /* micro-libelles */
+  --n-ink:         #1d1d1f;  /* titres, montants */
+  --n-ink-2:       #3a3a3f;  /* texte courant */
+  --n-ink-3:       #5f5f66;  /* texte secondaire */
+  --n-ink-4:       #66666d;  /* micro-libelles */
 
   /* --- Accent ------------------------------------------------------ */
-  --n-accent:      #1d9e75;  /* le vert du point « Piece unique » */
-  --n-accent-ink:  #16805e;  /* le meme, lisible sur fond clair */
-  --n-accent-bg:   #e9f5f0;
+  --n-accent:      #1a9e6f;  /* le vert du point « Piece unique » */
+  --n-accent-ink:  #0f7552;  /* le meme, lisible sur fond clair */
+  --n-accent-bg:   #e6f4ee;
 
   /* --- Action principale -------------------------------------------
      PIEGE : ne jamais peindre un bouton plein avec --n-ink. En mode
      sombre l'encre devient blanche, et le bouton se retrouve blanc sur
      blanc, illisible. L'action principale a donc ses deux jetons a
      elle, inverses d'un mode a l'autre. */
-  --n-btn-bg:      #0a0a0a;
+  --n-btn-bg:      #1d1d1f;
   --n-btn-ink:     #ffffff;
 
   /* --- Etats ------------------------------------------------------- */
-  --n-ok:          #16805e;
-  --n-warn:        #a76d08;
-  --n-bad:         #c0392b;
+  --n-ok:          #0f7552;
+  --n-warn:        #8a5600;
+  --n-bad:         #c4261a;
 
   /* --- Rayons ------------------------------------------------------ */
-  --n-r-card:      14px;
-  --n-r-field:     10px;
+  --n-r-card:      18px;
+  --n-r-field:     12px;
   --n-r-pill:      999px;
 
   /* --- Ombres ------------------------------------------------------
-     Discretes. Sur ce systeme, c'est le filet qui separe, pas l'ombre.
+     Aucune sur les cartes : le contraste avec le fond suffit.
      L'ombre portee n'est reservee qu'aux elements flottants. */
-  --n-shadow:      0 1px 2px rgb(0 0 0 / .04);
-  --n-shadow-pop:  0 10px 34px rgb(0 0 0 / .12);
+  --n-shadow:      none;
+  --n-shadow-pop:  0 12px 40px rgb(0 0 0 / .16);
 
   /* --- Polices ------------------------------------------------------
      Schibsted Grotesk pour les titres, Inter pour le reste : ce sont
      exactement les deux polices du site. */
   --n-font-title:  "Schibsted Grotesk", -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --n-font-text:   Inter, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --n-font-text:   -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   /* --- Series de graphiques ----------------------------------------
      Palette validee (bande de clarte, plancher de chroma, separation
      daltonisme toutes paires, contraste). NE PAS en inventer une
      quatrieme : au-dela de trois series, regrouper en « Autres » ou
      separer en plusieurs graphiques. */
-  --n-serie-1:     #1baf7a;  /* le vert Nestore, version graphique */
+  --n-serie-1:     #1a9e6f;  /* le vert Nestore, version graphique */
   --n-serie-2:     #2a78d6;
-  --n-serie-3:     #eb6834;
-  --n-grid:        #ececea;  /* grille, tres en retrait */
+  --n-serie-3:     #e8703a;
+  --n-grid:        #ececf0;  /* grille, tres en retrait */
 }
 
 /* Mode sombre. Les valeurs sont choisies pour le fond sombre, ce n'est
@@ -75,27 +77,27 @@
    portees : la preference systeme, et le bouton lune de l'app. */
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
-    --n-bg: #121211;  --n-surface: #1a1a19;  --n-surface-2: #201f1e;
-    --n-line: #2e2e2b; --n-line-soft: #262624;
-    --n-ink: #ffffff; --n-ink-2: #c3c2b7; --n-ink-3: #908f86; --n-ink-4: #75746c;
-    --n-btn-bg: #ffffff; --n-btn-ink: #0a0a0a;
-    --n-accent: #22b183; --n-accent-ink: #3fcf9e; --n-accent-bg: #16302a;
-    --n-ok: #3fcf9e; --n-warn: #d9a21f; --n-bad: #e66767;
-    --n-serie-1: #199e70; --n-serie-2: #3987e5; --n-serie-3: #d95926;
-    --n-grid: #2e2e2b;
-    --n-shadow: 0 1px 2px rgb(0 0 0 / .3);
+    --n-bg: #000000;  --n-surface: #1c1c1e;  --n-surface-2: #242426;
+    --n-fill: rgba(118, 118, 128, .28);
+    --n-line: #38383a; --n-line-soft: #2c2c2e;
+    --n-ink: #f5f5f7; --n-ink-2: #dcdce0; --n-ink-3: #b4b4ba; --n-ink-4: #a5a5ac;
+    --n-btn-bg: #f5f5f7; --n-btn-ink: #000000;
+    --n-accent: #2bb67f; --n-accent-ink: #30d18a; --n-accent-bg: #12301f;
+    --n-ok: #30d18a; --n-warn: #ffb340; --n-bad: #ff7a72;
+    --n-serie-1: #2bb67f; --n-serie-2: #4a95ee; --n-serie-3: #ee7f4b;
+    --n-grid: #2c2c2e;
   }
 }
 :root[data-theme="dark"] {
-  --n-bg: #121211;  --n-surface: #1a1a19;  --n-surface-2: #201f1e;
-  --n-line: #2e2e2b; --n-line-soft: #262624;
-  --n-ink: #ffffff; --n-ink-2: #c3c2b7; --n-ink-3: #908f86; --n-ink-4: #75746c;
-  --n-btn-bg: #ffffff; --n-btn-ink: #0a0a0a;
-    --n-accent: #22b183; --n-accent-ink: #3fcf9e; --n-accent-bg: #16302a;
-  --n-ok: #3fcf9e; --n-warn: #d9a21f; --n-bad: #e66767;
-  --n-serie-1: #199e70; --n-serie-2: #3987e5; --n-serie-3: #d95926;
-  --n-grid: #2e2e2b;
-  --n-shadow: 0 1px 2px rgb(0 0 0 / .3);
+  --n-bg: #000000;  --n-surface: #1c1c1e;  --n-surface-2: #242426;
+  --n-fill: rgba(118, 118, 128, .28);
+  --n-line: #38383a; --n-line-soft: #2c2c2e;
+  --n-ink: #f5f5f7; --n-ink-2: #dcdce0; --n-ink-3: #b4b4ba; --n-ink-4: #a5a5ac;
+  --n-btn-bg: #f5f5f7; --n-btn-ink: #000000;
+  --n-accent: #2bb67f; --n-accent-ink: #30d18a; --n-accent-bg: #12301f;
+  --n-ok: #30d18a; --n-warn: #ffb340; --n-bad: #ff7a72;
+  --n-serie-1: #2bb67f; --n-serie-2: #4a95ee; --n-serie-3: #ee7f4b;
+  --n-grid: #2c2c2e;
 }
 
 /* ====================================================================
@@ -106,24 +108,22 @@ body.n-app {
   background: var(--n-bg);
   color: var(--n-ink-2);
   font-family: var(--n-font-text);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
 
 /* ====================================================================
    TITRES ET MICRO-LIBELLES
-   Le micro-libelle en capitales est la signature du site : on l'utilise
-   au-dessus de chaque bloc plutot qu'un gros titre.
+   La hierarchie vient de la taille et de la graisse, jamais des capitales.
    ==================================================================== */
-.n-h1 { font-family: var(--n-font-title); font-size: 24px; font-weight: 800; letter-spacing: -.4px; color: var(--n-ink); margin: 0; }
-.n-h2 { font-family: var(--n-font-title); font-size: 16px; font-weight: 700; letter-spacing: -.2px; color: var(--n-ink); margin: 0; }
-.n-h3 { font-family: var(--n-font-title); font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--n-ink); margin: 0; }
+.n-h1 { font-family: var(--n-font-title); font-size: 28px; font-weight: 700; letter-spacing: -.5px; color: var(--n-ink); margin: 0; }
+.n-h2 { font-family: var(--n-font-title); font-size: 18px; font-weight: 700; letter-spacing: -.2px; color: var(--n-ink); margin: 0; }
+.n-h3 { font-family: var(--n-font-title); font-size: 15px; font-weight: 700; color: var(--n-ink); margin: 0; }
 
 .n-label {
   display: block;
-  font-size: 9.5px; font-weight: 800; letter-spacing: 1.6px;
-  text-transform: uppercase; color: var(--n-ink-4);
+  font-size: 13px; font-weight: 600; color: var(--n-ink-4);
 }
 
 .n-muted { color: var(--n-ink-3); }
@@ -131,54 +131,53 @@ body.n-app {
 
 /* ====================================================================
    CARTE
-   Blanche, filet #e6e5e3, rayon 14. C'est l'unite de base de toute
+   Blanche, sans filet ni ombre, rayon 18. C'est l'unite de base de toute
    l'interface : plus de blocs poses a meme le fond.
    ==================================================================== */
 .n-card {
   background: var(--n-surface);
-  border: 1px solid var(--n-line);
   border-radius: var(--n-r-card);
   box-shadow: var(--n-shadow);
 }
 .n-card__head {
-  display: flex; align-items: baseline; justify-content: space-between;
-  gap: 12px; padding: 14px 16px 12px;
-  border-bottom: 1px solid var(--n-line-soft);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 12px; padding: 16px 18px 12px;
 }
 .n-card__body { padding: 14px 16px; }
 .n-card__body--flush { padding: 0; }
 
 /* ====================================================================
    BOUTONS
-   Noir plein pour l'action principale, contour pour le reste. Jamais
+   Noir plein pour l'action principale, gris de remplissage pour le reste. Jamais
    deux boutons pleins cote a cote.
    ==================================================================== */
 .n-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  box-sizing: border-box; min-height: 38px; padding: 9px 18px;
+  box-sizing: border-box; min-height: 44px; padding: 9px 18px;
   border-radius: var(--n-r-pill); border: 1px solid transparent;
-  font-family: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: .01em;
+  font-family: inherit; font-size: 15px; font-weight: 600;
   line-height: 1.2; cursor: pointer; text-decoration: none;
   transition: background .18s ease, color .18s ease, border-color .18s ease;
 }
 .n-btn--primary { background: var(--n-btn-bg); border-color: var(--n-btn-bg); color: var(--n-btn-ink); }
 .n-btn--primary:hover { filter: brightness(.88); }
-.n-btn--ghost { background: var(--n-surface); border-color: var(--n-line); color: var(--n-ink); }
-.n-btn--ghost:hover { border-color: var(--n-ink); }
-.n-btn--icon { min-width: 38px; padding: 9px; }
-.n-btn--sm { min-height: 30px; padding: 6px 12px; font-size: 11.5px; }
+.n-btn--ghost { background: var(--n-fill); color: var(--n-ink); }
+.n-btn--ghost:active { opacity: .7; }
+.n-btn:focus-visible, .n-row:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--n-serie-2); outline-offset: 2px; }
+.n-btn--icon { min-width: 44px; padding: 9px; }
+.n-btn--sm { min-height: 44px; padding: 6px 14px; font-size: 14px; }
 
 /* ====================================================================
    CHAMPS
    ==================================================================== */
 .n-field {
-  box-sizing: border-box; width: 100%; min-height: 40px; padding: 10px 13px;
-  background: var(--n-surface); color: var(--n-ink);
-  border: 1px solid var(--n-line); border-radius: var(--n-r-field);
-  font-family: inherit; font-size: 13px;
+  box-sizing: border-box; width: 100%; min-height: 46px; padding: 10px 14px;
+  background-color: var(--n-fill); color: var(--n-ink);
+  border: 1px solid transparent; border-radius: var(--n-r-field);
+  font-family: inherit; font-size: 16px; /* en dessous, iOS zoome */
 }
-.n-field::placeholder { color: var(--n-ink-4); }
-.n-field:focus { outline: 2px solid var(--n-ink); outline-offset: -2px; border-color: var(--n-ink); }
+.n-field::placeholder { color: var(--n-ink-3); opacity: 1; }
+.n-field:focus { outline: 3px solid color-mix(in srgb, var(--n-serie-2) 35%, transparent); border-color: var(--n-serie-2); }
 .n-select { appearance: none; padding-right: 34px;
   background-image: linear-gradient(45deg, transparent 50%, var(--n-ink-3) 50%), linear-gradient(135deg, var(--n-ink-3) 50%, transparent 50%);
   background-position: right 16px center, right 11px center;
@@ -191,12 +190,12 @@ body.n-app {
    ==================================================================== */
 .n-pill {
   display: inline-flex; align-items: center; gap: 5px;
-  padding: 3px 9px; border-radius: var(--n-r-pill);
-  font-size: 9.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
+  padding: 4px 10px; border-radius: var(--n-r-pill);
+  font-size: 12px; font-weight: 600;
   white-space: nowrap;
 }
 .n-pill--solid   { background: var(--n-btn-bg); color: var(--n-btn-ink); }
-.n-pill--outline { background: var(--n-surface); color: var(--n-ink-3); border: 1px solid var(--n-line); }
+.n-pill--outline { background: var(--n-fill); color: var(--n-ink-3); border: 1px solid transparent; }
 .n-pill--accent  { background: var(--n-accent-bg); color: var(--n-accent-ink); }
 .n-pill::before  { content: ""; display: none; }
 .n-pill--dot::before { display: block; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
@@ -206,7 +205,7 @@ body.n-app {
    ==================================================================== */
 .n-row {
   display: flex; align-items: center; gap: 12px;
-  padding: 11px 16px; border-bottom: 1px solid var(--n-line-soft);
+  padding: 12px 18px; border-bottom: 1px solid var(--n-line-soft);
   transition: background .15s ease;
 }
 .n-row:last-child { border-bottom: 0; }
@@ -218,35 +217,35 @@ body.n-app {
 }
 .n-row__main { flex: 1 1 auto; min-width: 0; }
 .n-row__title {
-  font-size: 13px; font-weight: 600; color: var(--n-ink);
+  font-size: 15px; font-weight: 600; color: var(--n-ink);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.n-row__sub { font-size: 11px; color: var(--n-ink-3); font-variant-numeric: tabular-nums; }
+.n-row__sub { font-size: 13px; color: var(--n-ink-3); font-variant-numeric: tabular-nums; }
 .n-row__side { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-.n-row__price { font-size: 13px; font-weight: 800; letter-spacing: -.2px; color: var(--n-ink); font-variant-numeric: tabular-nums; }
+.n-row__price { font-size: 15px; font-weight: 700; letter-spacing: -.2px; color: var(--n-ink); font-variant-numeric: tabular-nums; }
 
 /* ====================================================================
    TUILE DE CHIFFRE
-   Micro-libelle au-dessus, nombre en gros, variation en dessous.
+   Libelle au-dessus, nombre en gros, variation en dessous.
    ==================================================================== */
-.n-kpi { padding: 14px 16px; }
-.n-kpi__val { margin-top: 6px; font-family: var(--n-font-title); font-size: 22px; font-weight: 800; letter-spacing: -.5px; color: var(--n-ink); font-variant-numeric: tabular-nums; }
-.n-kpi__sub { margin-top: 3px; font-size: 11px; color: var(--n-ink-3); }
+.n-kpi { padding: 16px 18px; }
+.n-kpi__val { margin-top: 4px; font-family: var(--n-font-title); font-size: 26px; font-weight: 700; letter-spacing: -.6px; color: var(--n-ink); }
+.n-kpi__sub { margin-top: 3px; font-size: 13px; color: var(--n-ink-3); }
 .n-kpi__delta { font-weight: 700; }
 .n-kpi__delta--up { color: var(--n-ok); }
 .n-kpi__delta--down { color: var(--n-bad); }
 
 /* ====================================================================
    TABLEAU
-   En-tete en micro-libelles, lignes separees par un filet doux, chiffres
+   En-tete discrete, lignes separees par un filet doux, chiffres
    alignes a droite en chiffres tabulaires.
    ==================================================================== */
-.n-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.n-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .n-table th {
   position: sticky; top: 0; z-index: 1;
   padding: 10px 14px; text-align: left; background: var(--n-surface-2);
   border-bottom: 1px solid var(--n-line);
-  font-size: 9.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--n-ink-4);
+  font-size: 13px; font-weight: 600; color: var(--n-ink-4);
   white-space: nowrap;
 }
 .n-table td { padding: 10px 14px; border-bottom: 1px solid var(--n-line-soft); color: var(--n-ink-2); vertical-align: middle; }
@@ -258,14 +257,13 @@ body.n-app {
    ==================================================================== */
 .n-topbar {
   display: flex; align-items: center; gap: 12px;
-  padding: 10px 18px; background: var(--n-surface);
-  border-bottom: 1px solid var(--n-line);
+  padding: 12px 18px; background: var(--n-bg);
 }
 .n-tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
 .n-tabs::-webkit-scrollbar { display: none; }
 .n-tab {
   padding: 7px 12px; border-radius: var(--n-r-pill);
-  font-size: 11.5px; font-weight: 700; letter-spacing: .01em; color: var(--n-ink-3);
+  font-size: 15px; font-weight: 500; color: var(--n-ink-3);
   text-decoration: none; white-space: nowrap; transition: background .15s ease, color .15s ease;
 }
 .n-tab:hover { background: var(--n-surface-2); color: var(--n-ink); }
@@ -278,7 +276,7 @@ body.n-app {
 .n-bottombar a {
   flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 4px;
   padding: 6px 2px; text-decoration: none; color: var(--n-ink-4);
-  font-size: 9.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase;
+  font-size: 13px; font-weight: 600;
 }
 .n-bottombar a[aria-current="page"] { color: var(--n-ink); }
 
@@ -292,7 +290,7 @@ body.n-app {
 .n-chart { width: 100%; height: auto; overflow: visible; }
 .n-chart--fixe { width: auto; flex: 0 0 auto; }
 .n-chart .grid line { stroke: var(--n-grid); stroke-width: 1; }
-.n-chart .axis text { fill: var(--n-ink-4); font-size: 9.5px; font-weight: 700; letter-spacing: .4px; }
+.n-chart .axis text { fill: var(--n-ink-4); font-size: 12px; }
 .n-chart .bar { rx: 4; }
 .n-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
 .n-legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--n-ink-3); }

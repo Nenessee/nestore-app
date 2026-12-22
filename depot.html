@@ -10,6 +10,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Schibsted+Grotesk:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="nestore-ui.css">
 <style>
+  svg.ic { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
+    stroke-linejoin: round; vertical-align: -.22em; flex-shrink: 0; }
+  .logo { width: 36px; height: 36px; border-radius: 9px; flex: 0 0 auto; background: #000 url('logo.jpg') center/cover no-repeat; }
   .page { max-width: 760px; margin: 0 auto; padding: 14px 16px 60px; display: flex; flex-direction: column; gap: 12px; }
   .centre { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 16px; }
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
@@ -17,47 +20,57 @@
   .ligne-active { cursor: pointer; }
   .ligne-active:active { background: var(--n-surface-2); }
   /* Panneau d'actions (clic sur un article) — feuille qui monte du bas, façon onglet Vinted. */
-  .voile { position: fixed; inset: 0; z-index: 50; background: rgba(10,10,10,.45); display: none; }
+  .voile { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.4); display: none; }
   .voile.on { display: block; }
   .feuille { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-    width: min(480px, calc(100vw - 28px)); background: var(--n-surface); border: 1px solid var(--n-line);
-    border-radius: 18px; box-shadow: var(--n-shadow-pop); max-height: 86dvh; overflow: auto; padding: 18px; }
+    box-sizing: border-box; width: min(480px, calc(100vw - 28px)); background: var(--n-surface); border-radius: 24px; box-shadow: var(--n-shadow-pop); max-height: 86dvh; overflow: auto; padding: 18px; }
   /* Lignes d'action du panneau */
   .act { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 13px 14px;
-    border: 1px solid var(--n-line); border-radius: 14px; background: var(--n-surface); cursor: pointer;
+    min-height: 60px; border: 0; border-radius: 14px; background: var(--n-fill); cursor: pointer;
     font: inherit; color: inherit; }
-  .act:active { background: var(--n-surface-2); }
+  .act:active { opacity: .7; }
   .act__ico { font-size: 20px; flex: 0 0 auto; }
   .act__txt { flex: 1; min-width: 0; }
-  .act__txt strong { font-size: 14px; }
-  .act__txt small { display: block; color: var(--n-ink-3); font-size: 11.5px; margin-top: 2px; }
+  .act__txt strong { font-size: 16px; font-weight: 600; }
+  .act__txt small { display: block; color: var(--n-ink-3); font-size: 13px; margin-top: 2px; }
   .act__chev { color: var(--n-ink-4); font-size: 18px; }
   .n-btn:disabled { opacity: .4; cursor: not-allowed; }
   /* FAQ dépliable */
-  .faq details { border-bottom: 1px solid var(--n-line); }
+  .faq details { border-bottom: 1px solid var(--n-line-soft); }
   .faq details:last-child { border-bottom: 0; }
-  .faq summary { cursor: pointer; padding: 13px 16px; font-weight: 700; font-size: 13.5px;
+  .faq summary { cursor: pointer; padding: 15px 18px; font-weight: 600; font-size: 15px; color: var(--n-ink);
     list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .faq summary::-webkit-details-marker { display: none; }
   .faq summary::after { content: '+'; color: var(--n-ink-3); font-weight: 600; font-size: 17px; flex: 0 0 auto; }
   .faq details[open] summary::after { content: '–'; }
-  .faq .faq__rep { padding: 0 16px 14px; font-size: 12.5px; line-height: 1.6; color: var(--n-ink-3); }
+  .faq .faq__rep { padding: 0 18px 16px; font-size: 14px; line-height: 1.6; color: var(--n-ink-3); }
   .faq .faq__rep b { color: var(--n-ink); }
   @media (max-width: 480px) { .masq-mobile { display: none; } }
 </style>
 </head>
 <body class="n-app">
+<!-- Icônes Lucide (licence ISC, lucide.dev) : <svg class=ic><use href=#i-nom></use></svg> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-euro" viewBox="0 0 24 24"><path d="M4 10h12"/><path d="M4 14h9"/><path d="M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/></symbol>
+  <symbol id="i-handshake" viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/></symbol>
+  <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23"/></symbol>
+</svg>
 
 <!-- ===== Connexion ===== -->
 <div id="ecranLogin" class="centre">
-  <div class="n-card" style="width:min(380px,94vw);"><div class="n-card__body" style="padding:26px 22px;">
-    <div class="n-h2" style="font-size:20px;">Nestore — Espace dépôt</div>
-    <div class="n-muted" style="font-size:13px;margin:4px 0 18px;">Suis tes articles en dépôt chez Nestore.</div>
-    <span class="n-label">Nom du compte</span>
+  <div class="n-card" style="width:min(380px,94vw);"><div class="n-card__body" style="padding:32px 24px 20px;">
+    <div class="logo" style="width:72px;height:72px;border-radius:18px;margin:0 auto 20px;"></div>
+    <h1 class="n-h1" style="text-align:center;">Espace dépôt</h1>
+    <div class="n-muted" style="font-size:15px;text-align:center;margin:4px 0 24px;">Suis tes articles en dépôt chez Nestore.</div>
+    <label class="n-label" for="logNom">Nom du compte</label>
     <input id="logNom" class="n-field" style="margin:6px 0 14px;" autocomplete="username" placeholder="Ton nom de compte">
-    <span class="n-label">Code</span>
-    <input id="logPin" class="n-field n-num" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••" style="margin:6px 0 16px;letter-spacing:4px;text-align:center;" onkeydown="if(event.key==='Enter')seConnecter()">
-    <button class="n-btn n-btn--primary" style="width:100%;" onclick="seConnecter()">Se connecter</button>
+    <label class="n-label" for="logPin">Code</label>
+    <input id="logPin" class="n-field n-num" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••" style="margin:6px 0 16px;letter-spacing:6px;text-align:center;" onkeydown="if(event.key==='Enter')seConnecter()">
+    <button class="n-btn n-btn--primary" style="width:100%;min-height:52px;font-size:16px;" onclick="seConnecter()">Se connecter</button>
     <div id="logErr" style="color:var(--n-bad);font-size:13px;margin-top:12px;text-align:center;min-height:18px;"></div>
   </div></div>
 </div>
@@ -65,52 +78,53 @@
 <!-- ===== Espace ===== -->
 <div id="ecranEspace" style="display:none;">
   <div class="n-topbar">
-    <div><div class="n-h3">Nestore</div><div class="n-label" style="letter-spacing:1.2px;">Espace dépôt</div></div>
+    <div class="logo"></div>
+    <div><div class="n-h3" style="font-size:17px;">Nestore</div><div class="n-muted" style="font-size:13px;">Espace dépôt</div></div>
     <div style="margin-left:auto;display:flex;gap:6px;align-items:center;">
       <span class="n-pill n-pill--accent n-pill--dot" id="pillNom"></span>
-      <button class="n-btn n-btn--ghost n-btn--sm" onclick="chargerTout()">↻</button>
+      <button class="n-btn n-btn--ghost n-btn--sm n-btn--icon" aria-label="Actualiser" onclick="chargerTout()"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg></button>
       <button class="n-btn n-btn--ghost n-btn--sm" onclick="seDeconnecter()">Quitter</button>
     </div>
   </div>
 
   <div class="page">
     <div class="kpis" id="kpis"></div>
-    <div class="n-muted" style="font-size:11.5px;" id="regles"></div>
+    <div class="n-muted" style="font-size:13px;" id="regles"></div>
 
-    <div class="n-card" id="cardAValider" style="display:none;border-color:var(--n-accent);">
-      <div class="n-card__head"><span class="n-label">🚀 À mettre en vente — fixe ton prix</span><span class="n-muted n-num" id="cptAValider" style="font-size:11.5px;"></span></div>
-      <div style="padding:10px 16px 2px;font-size:12px;color:var(--n-ink-3);">Nestore a préparé ces fiches. Touche un article, fixe ton prix (multiple de 5 €, ton net affiché en direct) : <b>l'annonce part en ligne immédiatement</b>.</div>
+    <div class="n-card" id="cardAValider" style="display:none;">
+      <div class="n-card__head"><span class="n-h2">À mettre en vente</span><span class="n-muted n-num" id="cptAValider" style="font-size:13px;"></span></div>
+      <div style="padding:10px 16px 2px;font-size:13px;color:var(--n-ink-3);">Nestore a préparé ces fiches. Touche un article, fixe ton prix (multiple de 5 €, ton net affiché en direct) : <b>l'annonce part en ligne immédiatement</b>.</div>
       <div class="n-card__body n-card__body--flush" id="listeAValider"></div>
     </div>
 
     <div class="n-card">
-      <div class="n-card__head"><span class="n-label">Tes articles en ligne</span>
-        <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
-          <input id="rechercheEnLigne" class="n-field" placeholder="Rechercher…" style="width:130px;padding:5px 10px;font-size:12px;" oninput="renderEnLigne()">
-          <select id="triEnLigne" class="n-field" style="width:auto;padding:5px 10px;font-size:12px;" onchange="renderEnLigne()">
+      <div class="n-card__head"><span class="n-h2">Tes articles en ligne</span>
+        <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1 1 260px;justify-content:flex-end;">
+          <input id="rechercheEnLigne" class="n-field" placeholder="Rechercher…" aria-label="Rechercher" style="flex:1 1 150px;width:auto;" oninput="renderEnLigne()">
+          <select id="triEnLigne" class="n-field n-select" aria-label="Trier" style="flex:1 1 150px;width:auto;" onchange="renderEnLigne()">
             <option value="recent">Plus récent d'abord</option>
             <option value="ancien">Plus ancien d'abord</option>
             <option value="prix_desc">Prix ↓</option>
             <option value="prix_asc">Prix ↑</option>
           </select>
-          <span class="n-muted n-num" id="cptEnLigne" style="font-size:11.5px;"></span>
+          <span class="n-muted n-num" id="cptEnLigne" style="font-size:13px;"></span>
         </span>
       </div>
       <div class="n-card__body n-card__body--flush" id="listeEnLigne"><div style="padding:22px;text-align:center;color:var(--n-ink-3);font-size:13px;">Chargement…</div></div>
     </div>
 
     <div class="n-card">
-      <div class="n-card__head"><span class="n-label">Vendus ou retirés</span><span class="n-muted n-num" id="cptSortis" style="font-size:11.5px;"></span></div>
+      <div class="n-card__head"><span class="n-h2">Vendus ou retirés</span><span class="n-muted n-num" id="cptSortis" style="font-size:13px;"></span></div>
       <div class="n-card__body n-card__body--flush" id="listeSortis"></div>
     </div>
 
     <div class="n-card">
-      <div class="n-card__head"><span class="n-label">Tes demandes</span></div>
+      <div class="n-card__head"><span class="n-h2">Tes demandes</span></div>
       <div class="n-card__body n-card__body--flush" id="listeDemandes"></div>
     </div>
 
     <div class="n-card faq">
-      <div class="n-card__head"><span class="n-label">Comment ça marche — questions fréquentes</span></div>
+      <div class="n-card__head"><span class="n-h2">Questions fréquentes</span></div>
       <div class="n-card__body n-card__body--flush" id="faq"></div>
     </div>
 
@@ -178,14 +192,14 @@ async function chargerTout(){
     document.getElementById('regles').textContent =
       `Quand un article se vend, tu touches son prix − ${Math.round(c.taux*100)} % − ${c.frais} € de frais fixes. Les prix sont en multiples de 5 € (minimum ${c.prixMin} €). Tes demandes (retrait, prix…) sont appliquées après validation par l'équipe.`;
     remplirFaq(c);
-    const k = (val,lbl)=>`<div class="n-card n-kpi"><span class="n-label">${lbl}</span><div class="n-kpi__val" style="font-size:20px;">${val}</div></div>`;
+    const k = (val,lbl)=>`<div class="n-card n-kpi"><span class="n-label">${lbl}</span><div class="n-kpi__val" >${val}</div></div>`;
     document.getElementById('kpis').innerHTML =
       k(d.totaux.enLigne,'Articles en ligne') +
       k(eur(d.totaux.valeurEnLigne),'Valeur affichée') +
       k(eur(d.totaux.netSiToutVendu),'Ton net si tout se vend') +
-      k(eur(d.totaux.aTeVerser||0),'💶 À te verser') +
+      k(eur(d.totaux.aTeVerser||0),'À te verser') +
       k(eur(d.totaux.dejaVerse||0),'Déjà versé') +
-      ((d.totaux.aValider||0) ? k(d.totaux.aValider,'🚀 À mettre en vente') : '');
+      ((d.totaux.aValider||0) ? k(d.totaux.aValider,'À mettre en vente') : '');
     const enLigne = d.items.filter(i=>i.enLigne);
     const sortis = d.items.filter(i=>!i.enLigne && !i.aValider);
     document.getElementById('cptEnLigne').textContent = enLigne.length + ' article' + (enLigne.length>1?'s':'');
@@ -200,13 +214,13 @@ async function chargerTout(){
       document.getElementById('cptAValider').textContent = brouillons.length + ' article' + (brouillons.length>1?'s':'');
       document.getElementById('listeAValider').innerHTML = brouillons.map(i=>`
         <div class="n-row ligne-active" onclick="ouvrirPanneauPublier(event,'${esc(i.productId)}')">
-          ${i.image?`<img class="n-row__thumb" src="${esc(i.image)}" alt="">`:`<div class="n-row__thumb thumb-ph">👕</div>`}
+          ${i.image?`<img class="n-row__thumb" src="${esc(i.image)}" alt="">`:`<div class="n-row__thumb thumb-ph"><svg class=ic aria-hidden=true><use href=#i-shirt></use></svg></div>`}
           <div class="n-row__main">
             <div class="n-row__title">${esc(i.titre)}</div>
             <div class="n-row__sub">${i.barcode?esc(i.barcode)+' · ':''}touche pour fixer ton prix et publier</div>
           </div>
           <div class="n-row__side">
-            <span class="n-pill n-pill--accent">🚀 à publier</span>
+            <span class="n-pill n-pill--accent"><svg class=ic aria-hidden=true><use href=#i-rocket></use></svg> à publier</span>
             ${i.prix!=null?`<span class="n-row__price" style="color:var(--n-ink-3);">${eur(i.prix)} proposé</span>`:''}
           </div>
         </div>`).join('');
@@ -220,12 +234,12 @@ async function chargerTout(){
 async function chargerDemandes(){
   try {
     const d = await api('/depot/mine/demandes');
-    const lbl = { retrait:'📤 Retrait', vendu_ailleurs:'🤝 Vendu ailleurs', prix:'💶 Prix' };
-    const st = { en_attente:'<span class="n-pill n-pill--accent">⏳ en attente</span>', approuvee:'<span class="n-pill n-pill--outline" style="color:var(--n-ok);border-color:var(--n-ok);">✓ faite</span>', refusee:'<span class="n-pill n-pill--outline" style="color:var(--n-bad);border-color:var(--n-bad);">refusée</span>' };
+    const lbl = { retrait:'Retrait', vendu_ailleurs:'Vendu ailleurs', prix:'Prix' };
+    const st = { en_attente:'<span class="n-pill n-pill--accent"><svg class=ic aria-hidden=true><use href=#i-clock></use></svg> en attente</span>', approuvee:'<span class="n-pill n-pill--outline" style="color:var(--n-ok);">✓ faite</span>', refusee:'<span class="n-pill n-pill--outline" style="color:var(--n-bad);border-color:var(--n-bad);">refusée</span>' };
     document.getElementById('listeDemandes').innerHTML = d.rows.length ? d.rows.slice(0,30).map(r=>`
       <div class="n-row">
         <div class="n-row__main">
-          <div class="n-row__title" style="font-size:12.5px;">${lbl[r.type]||esc(r.type)} — ${esc(r.product_title||'')}</div>
+          <div class="n-row__title" style="font-size:14px;">${lbl[r.type]||esc(r.type)} — ${esc(r.product_title||'')}</div>
           <div class="n-row__sub">${esc(r.demande_le)}${r.type==='prix'?` · ${Number(r.current_price||0).toFixed(0)} € → ${Number(r.new_price||0).toFixed(0)} €`:''}${r.note?' · '+esc(r.note):''}</div>
         </div>
         <div class="n-row__side">${st[r.status]||esc(r.status)}</div>
@@ -236,13 +250,13 @@ async function chargerDemandes(){
 // Ligne d'article (liste en ligne : cliquable → panneau ; sortis : lecture seule).
 const ligne = (i, actif) => `
   <div class="n-row${actif?' ligne-active':''}"${actif?` onclick="ouvrirPanneau(event,'${esc(i.productId)}')"`:''}>
-    ${i.image?`<img class="n-row__thumb" src="${esc(i.image)}" alt="">`:`<div class="n-row__thumb thumb-ph">👕</div>`}
+    ${i.image?`<img class="n-row__thumb" src="${esc(i.image)}" alt="">`:`<div class="n-row__thumb thumb-ph"><svg class=ic aria-hidden=true><use href=#i-shirt></use></svg></div>`}
     <div class="n-row__main">
       <div class="n-row__title">${esc(i.titre)}</div>
       <div class="n-row__sub">${i.barcode?esc(i.barcode)+' · ':''}${i.net!=null?('ton net : '+eur(i.net)):''}${i.url?` · <a href="${esc(i.url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;white-space:nowrap;">voir sur le site ↗</a>`:''}</div>
     </div>
     <div class="n-row__side">
-      ${i.demandes.length?`<span class="n-pill n-pill--accent">⏳ ${i.demandes.map(x=>x.type==='prix'?('prix '+x.newPrice+' €'):x.type.replace('_',' ')).join(' · ')}</span>`:(actif?'<span class="n-pill n-pill--outline">En ligne</span>':pilReglement(i))}
+      ${i.demandes.length?`<span class="n-pill n-pill--accent"><svg class=ic aria-hidden=true><use href=#i-clock></use></svg> ${i.demandes.map(x=>x.type==='prix'?('prix '+x.newPrice+' €'):x.type.replace('_',' ')).join(' · ')}</span>`:(actif?'<span class="n-pill n-pill--outline">En ligne</span>':pilReglement(i))}
       <span class="n-row__price">${i.prix!=null?eur(i.prix):'—'}</span>
     </div>
   </div>`;
@@ -265,9 +279,9 @@ function renderEnLigne(){
 // Pastille de règlement d'un article sorti : payé / paiement à venir / rien à devoir.
 function pilReglement(i){
   const r = i.reglement || {};
-  if (r.statut === 'paye') return `<span class="n-pill n-pill--outline" style="color:var(--n-ok);border-color:var(--n-ok);">✓ Payé${r.payeLe?' le '+esc(r.payeLe):''}</span>`;
-  if (r.statut === 'en_attente') return '<span class="n-pill n-pill--accent">💶 Paiement à venir</span>';
-  if (r.statut === 'aucun') return '<span class="n-pill n-pill--outline">🤝 Récupéré / vendu par toi</span>';
+  if (r.statut === 'paye') return `<span class="n-pill n-pill--outline" style="color:var(--n-ok);">✓ Payé${r.payeLe?' le '+esc(r.payeLe):''}</span>`;
+  if (r.statut === 'en_attente') return '<span class="n-pill n-pill--accent"><svg class=ic aria-hidden=true><use href=#i-euro></use></svg> Paiement à venir</span>';
+  if (r.statut === 'aucun') return '<span class="n-pill n-pill--outline"><svg class=ic aria-hidden=true><use href=#i-handshake></use></svg> Récupéré / vendu par toi</span>';
   return '<span class="n-pill n-pill--solid">Sorti</span>';
 }
 
@@ -283,15 +297,15 @@ function remplirFaq(c){
     q('Un article « 🚀 à mettre en vente » ?',
       `Nestore a préparé la fiche (photos, description) mais l'annonce reste en brouillon tant que TU n'as pas fixé ton prix. Touche l'article dans <b>À mettre en vente</b>, choisis ton prix (ton net s'affiche en direct) et publie : <b>l'annonce part en ligne immédiatement</b>.`) +
     q('Qui fixe les prix ?',
-      `Toi. Les prix sont en <b>multiples de 5 €</b> (minimum ${c.prixMin} €) pour rester simples en boutique. Pour changer : touche l'article → <b>💶 Changer le prix</b> — tu vois immédiatement ce que tu toucheras. L'équipe applique ensuite sur le site et refait l'étiquette.`) +
+      `Toi. Les prix sont en <b>multiples de 5 €</b> (minimum ${c.prixMin} €) pour rester simples en boutique. Pour changer : touche l'article → <b><svg class=ic aria-hidden=true><use href=#i-euro></use></svg> Changer le prix</b> — tu vois immédiatement ce que tu toucheras. L'équipe applique ensuite sur le site et refait l'étiquette.`) +
     q(`Je veux récupérer un article (ou je l'ai déjà vendu de mon côté) ?`,
-      `Touche l'article → <b>📤 Retirer du site</b>. L'équipe valide, le retire de la vente et te le tient prêt en boutique si tu viens le chercher. Si tu l'as vendu de ton côté, fais la demande <b>tout de suite</b> pour éviter qu'il parte en double.`) +
+      `Touche l'article → <b><svg class=ic aria-hidden=true><use href=#i-package></use></svg> Retirer du site</b>. L'équipe valide, le retire de la vente et te le tient prêt en boutique si tu viens le chercher. Si tu l'as vendu de ton côté, fais la demande <b>tout de suite</b> pour éviter qu'il parte en double.`) +
     q(`Pourquoi ma demande n'est pas appliquée tout de suite ?`,
       `Chaque demande passe par une validation de l'équipe Nestore. Tu suis l'avancement dans <b>« Tes demandes »</b> : ⏳ en attente → ✓ faite (ou refusée, avec la raison). Tant qu'une demande est en attente sur un article, tu ne peux pas en envoyer une autre dessus.`) +
     q('Que veut dire « En ligne » / « Sorti » ?',
       `<b>En ligne</b> : l'article est en vente sur le site — tu peux l'ouvrir avec « voir sur le site ↗ ». <b>Sorti</b> : il n'est plus en vente (vendu chez Nestore, vendu de ton côté ou retiré).`) +
     q('Quand et comment je suis payé ?',
-      `Chaque article vendu passe en <b>💶 Paiement à venir</b> dans ta liste « Vendus ou retirés », puis en <b>✓ Payé</b> (avec la date) une fois que l'équipe t'a réglé. Le total qui t'attend est affiché en haut dans <b>« À te verser »</b>. Une question sur un règlement ? Passe en boutique ou écris-nous.`) +
+      `Chaque article vendu passe en <b><svg class=ic aria-hidden=true><use href=#i-euro></use></svg> Paiement à venir</b> dans ta liste « Vendus ou retirés », puis en <b>✓ Payé</b> (avec la date) une fois que l'équipe t'a réglé. Le total qui t'attend est affiché en haut dans <b>« À te verser »</b>. Une question sur un règlement ? Passe en boutique ou écris-nous.`) +
     q(`J'ai un souci ou une question ?`,
       `Passe en boutique ou contacte l'équipe Nestore. Pense aussi au bouton ↻ en haut pour recharger tes articles.`);
   box.dataset.ok = '1';
@@ -309,13 +323,13 @@ function ouvrirPanneau(ev, pid){
 function panneauEntete(i){
   return `
     <div style="display:flex;gap:12px;align-items:center;margin-bottom:16px;">
-      ${i.image?`<img class="n-row__thumb" src="${esc(i.image)}" style="width:60px;height:60px;" alt="">`:`<div class="n-row__thumb thumb-ph" style="width:60px;height:60px;">👕</div>`}
+      ${i.image?`<img class="n-row__thumb" src="${esc(i.image)}" style="width:60px;height:60px;" alt="">`:`<div class="n-row__thumb thumb-ph" style="width:60px;height:60px;"><svg class=ic aria-hidden=true><use href=#i-shirt></use></svg></div>`}
       <div style="min-width:0;flex:1;">
         <div class="n-h3" style="font-size:15.5px;line-height:1.25;">${esc(i.titre)}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:5px;">
           ${i.prix!=null?`<span class="n-pill n-pill--outline n-num">${eur(i.prix)} affiché</span>`:''}
-          ${i.net!=null?`<span class="n-pill n-pill--outline n-num" style="color:var(--n-ok);border-color:var(--n-ok);">${eur(i.net)} pour toi</span>`:''}
-          ${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener" style="font-size:12px;color:inherit;">voir sur le site ↗</a>`:''}
+          ${i.net!=null?`<span class="n-pill n-pill--outline n-num" style="color:var(--n-ok);">${eur(i.net)} pour toi</span>`:''}
+          ${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener" style="font-size:13px;color:inherit;">voir sur le site ↗</a>`:''}
         </div>
       </div>
     </div>`;
@@ -326,12 +340,12 @@ function panneauActions(){
   const enCours = (i.demandes||[]).length;
   document.getElementById('feuille').innerHTML = panneauEntete(i) + (enCours
     ? `<div style="border:1px solid var(--n-line);border-radius:14px;padding:14px;background:var(--n-surface-2);">
-        <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">⏳ Demande en cours : ${i.demandes.map(x=>x.type==='prix'?('prix '+x.newPrice+' €'):x.type.replace('_',' ')).join(' · ')}</div>
-        <div class="n-muted" style="font-size:12.5px;">L'équipe Nestore doit d'abord la traiter avant une nouvelle demande.</div>
+        <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;"><svg class=ic aria-hidden=true><use href=#i-clock></use></svg> Demande en cours : ${i.demandes.map(x=>x.type==='prix'?('prix '+x.newPrice+' €'):x.type.replace('_',' ')).join(' · ')}</div>
+        <div class="n-muted" style="font-size:14px;">L'équipe Nestore doit d'abord la traiter avant une nouvelle demande.</div>
       </div>`
     : `<div style="display:flex;flex-direction:column;gap:8px;">
-        <button class="act" onclick="agir('retrait')"><span class="act__ico">📤</span><span class="act__txt"><strong>Retirer du site</strong><small>Vendu de ton côté ou tu veux le récupérer — l'équipe valide et le retire.</small></span><span class="act__chev">›</span></button>
-        <button class="act" onclick="panneauPrix()"><span class="act__ico">💶</span><span class="act__txt"><strong>Changer le prix</strong><small>Nouveau prix affiché — tu vois tout de suite ce que tu touches.</small></span><span class="act__chev">›</span></button>
+        <button class="act" onclick="agir('retrait')"><span class="act__ico"><svg class=ic aria-hidden=true><use href=#i-package></use></svg></span><span class="act__txt"><strong>Retirer du site</strong><small>Vendu de ton côté ou tu veux le récupérer — l'équipe valide et le retire.</small></span><span class="act__chev">›</span></button>
+        <button class="act" onclick="panneauPrix()"><span class="act__ico"><svg class=ic aria-hidden=true><use href=#i-euro></use></svg></span><span class="act__txt"><strong>Changer le prix</strong><small>Nouveau prix affiché — tu vois tout de suite ce que tu touches.</small></span><span class="act__chev">›</span></button>
       </div>`)
     + `<button class="n-btn n-btn--ghost n-btn--sm" style="width:100%;margin-top:12px;" onclick="fermerPanneau()">Fermer</button>`;
 }
@@ -353,15 +367,15 @@ function panneauPublier(){
     <div style="display:flex;gap:8px;align-items:stretch;margin:8px 0 10px;">
       <button class="n-btn n-btn--ghost" style="min-width:54px;font-size:16px;" onclick="prixPas(-5)">−5</button>
       <div style="flex:1;position:relative;">
-        <input id="prixInput" class="n-field n-num" inputmode="numeric" autocomplete="off" value="${i.prix!=null?Math.round(i.prix):''}" oninput="prixMaj()" style="width:100%;text-align:center;font-size:24px;font-weight:800;padding-right:36px;">
-        <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--n-ink-3);">€</span>
+        <input id="prixInput" class="n-field n-num" inputmode="numeric" autocomplete="off" value="${i.prix!=null?Math.round(i.prix):''}" oninput="prixMaj()" style="width:100%;text-align:center;font-size:24px;font-weight:700;padding-right:36px;">
+        <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--n-ink-3);">€</span>
       </div>
       <button class="n-btn n-btn--ghost" style="min-width:54px;font-size:16px;" onclick="prixPas(5)">+5</button>
     </div>
     <div id="prixRecap"></div>
     <div style="display:flex;gap:8px;margin-top:14px;">
       <button class="n-btn n-btn--ghost" style="flex:1;" onclick="fermerPanneau()">Annuler</button>
-      <button id="prixEnvoyerBtn" class="n-btn n-btn--primary" style="flex:2;" onclick="publierEnvoyer()">🚀 Publier l'annonce</button>
+      <button id="prixEnvoyerBtn" class="n-btn n-btn--primary" style="flex:2;" onclick="publierEnvoyer()"><svg class=ic aria-hidden=true><use href=#i-rocket></use></svg> Publier l'annonce</button>
     </div>`;
   prixMaj();
   const el = document.getElementById('prixInput');
@@ -382,7 +396,7 @@ async function publierEnvoyer(){
     chargerTout();
   } catch(e){
     alert('Publication impossible : ' + e.message);
-    if (btn) { btn.disabled = false; btn.textContent = '🚀 Publier l\'annonce'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'Publier l\'annonce'; }
   }
 }
 
@@ -395,8 +409,8 @@ function panneauPrix(){
     <div style="display:flex;gap:8px;align-items:stretch;margin:8px 0 10px;">
       <button class="n-btn n-btn--ghost" style="min-width:54px;font-size:16px;" onclick="prixPas(-5)">−5</button>
       <div style="flex:1;position:relative;">
-        <input id="prixInput" class="n-field n-num" inputmode="numeric" autocomplete="off" value="${i.prix!=null?Math.round(i.prix):''}" oninput="prixMaj()" style="width:100%;text-align:center;font-size:24px;font-weight:800;padding-right:36px;">
-        <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--n-ink-3);">€</span>
+        <input id="prixInput" class="n-field n-num" inputmode="numeric" autocomplete="off" value="${i.prix!=null?Math.round(i.prix):''}" oninput="prixMaj()" style="width:100%;text-align:center;font-size:24px;font-weight:700;padding-right:36px;">
+        <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--n-ink-3);">€</span>
       </div>
       <button class="n-btn n-btn--ghost" style="min-width:54px;font-size:16px;" onclick="prixPas(5)">+5</button>
     </div>
@@ -425,16 +439,16 @@ function prixMaj(){
   // En mode publication, garder le prix proposé par Nestore est permis — « identique »
   // ne bloque que les DEMANDES de changement de prix sur un article déjà en ligne.
   const identique = _prixMode === 'demande' && valide && i.prix != null && p === i.prix;
-  const ligne = (l,v,fort) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;${fort?'':'border-bottom:1px dashed var(--n-line);'}"><span class="n-muted" style="font-size:12.5px;">${l}</span><span class="n-num" style="font-weight:${fort?800:600};font-size:${fort?'18px':'13.5px'};${fort?'color:var(--n-ok);':''}">${v}</span></div>`;
+  const ligne = (l,v,fort) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;${fort?'':'border-bottom:1px dashed var(--n-line);'}"><span class="n-muted" style="font-size:14px;">${l}</span><span class="n-num" style="font-weight:${fort?800:600};font-size:${fort?'18px':'13.5px'};${fort?'color:var(--n-ok);':''}">${v}</span></div>`;
   if (valide) {
     const net = Math.round((p * (1 - c.taux) - c.frais) * 100) / 100;
     box.innerHTML = `<div style="border:1px solid var(--n-line);border-radius:14px;padding:4px 14px;background:var(--n-surface-2);">
       ${ligne('Affiché sur le site', eur(p))}
       ${ligne(`Commission Nestore (${Math.round(c.taux*100)} % + ${c.frais} €)`, '− ' + eur(p - net))}
       ${ligne('Tu touches à la vente', eur(net), true)}
-    </div>${identique?`<div class="n-muted" style="font-size:12px;margin-top:6px;">C'est déjà le prix actuel — change-le pour envoyer.</div>`:''}`;
+    </div>${identique?`<div class="n-muted" style="font-size:13px;margin-top:6px;">C'est déjà le prix actuel — change-le pour envoyer.</div>`:''}`;
   } else {
-    box.innerHTML = `<div style="border:1px dashed var(--n-line);border-radius:14px;padding:12px 14px;color:var(--n-ink-3);font-size:12.5px;">Prix en multiples de 5 € — minimum ${c.prixMin} €. Exemple : 35, 120, 235…</div>`;
+    box.innerHTML = `<div style="border:1px dashed var(--n-line);border-radius:14px;padding:12px 14px;color:var(--n-ink-3);font-size:14px;">Prix en multiples de 5 € — minimum ${c.prixMin} €. Exemple : 35, 120, 235…</div>`;
   }
   if (btn) btn.disabled = !valide || identique;
 }
