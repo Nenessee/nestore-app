@@ -2599,7 +2599,7 @@ tbody tr { transition: background .12s; }
     <span class="section-title" style="margin:0;">95分 — achats Alipay</span>
     <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <button class="btn btn-green" style="font-size:12px;" onclick="nfImporter()">📥 Importer un relevé</button>
-      <button class="btn" style="font-size:12px;" id="nfScreensBtn" onclick="nfImporterScreens()" title="Rattache les screens à l'onglet sélectionné (Achats, Pokémon, Transport, Fake…)">🧩 Rattacher des screens</button>
+      <button class="btn" style="font-size:12px;" id="nfScreensBtn" onclick="nfImporterScreens()" title="Rattache les screens à l'onglet sélectionné (Achats, Pokémon, Transport ou Fake)">🧩 Rattacher des screens</button>
       <span style="position:relative;display:inline-block;">
         <button class="btn" style="font-size:12px;" onclick="nfOutilsToggle(event)">⚙️ Outils</button>
         <div id="nfOutilsMenu" style="display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:150;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px;min-width:240px;box-shadow:0 8px 24px rgba(0,0,0,.25);">
@@ -2617,7 +2617,7 @@ tbody tr { transition: background .12s; }
     <div style="font-size:12px;color:var(--text-soft);margin-top:8px;line-height:1.5;">
       <b>1. 📥 Importer un relevé Revolut (CSV)</b> : seules les lignes <b>Alipay</b> sont retenues. Classement auto, modifiable ligne par ligne — <b>offre</b> : paiement &lt; 10 € · <b>transport</b> : paiement à l'agent de transport (ChinaShipShop) · <b>achat</b> : 95分 · <b>Pokémon</b> : tous les autres marchands Alipay · <b>fake</b> : à saisir à la main quand un article reçu était faux. Coût retenu = <b>€ réellement débité</b>. Les <b>remboursements se rattachent automatiquement</b>. Ré-importer n'efface ni n'écrase jamais rien (lignes identifiées par l'ID Revolut).<br>
       <b>2. ⚙️ → 🕐 Heures Alipay</b> : le relevé Revolut n'a pas l'heure — importe des captures de la liste des transactions de l'appli Alipay (scroll complet accepté, heures lues en heure française) et chaque transaction reçoit son heure exacte.<br>
-      <b>3. 🧩 Rattacher des screens</b> : envoie tous tes screens d'un coup — ils se rattachent aux paiements de l'onglet sélectionné (Achats, Pokémon, Transport, Fake) — chaque screen est lu (article, prix, n° de commande, date/heure de paiement) et rattaché à SA transaction, à la minute près quand les heures sont là. Jamais de rattachement au hasard : les cas douteux sortent en « ambigu », à poser via 📎 sur la ligne.<br>
+      <b>3. 🧩 Rattacher des screens</b> : envoie tous tes screens d'un coup — ils se rattachent aux paiements de l'onglet sélectionné (Achats, Pokémon, Transport, Fake ; les autres filtres sont refusés) — chaque screen est lu (article, prix, n° de commande, date/heure de paiement) et rattaché à SA transaction, à la minute près quand les heures sont là. Jamais de rattachement au hasard : les cas douteux sortent en « ambigu », à poser via 📎 sur la ligne.<br>
       Ensuite : vignette + titre visibles dans le tableau, 👁 pour voir/télécharger le justificatif (PDF), 💰 En caisse comme sur Vinted.
     </div>
   </details>
@@ -2700,6 +2700,7 @@ function nfKpis(){
   const rembOrphelins = rows.filter(r => r.sens === 'remboursement' && !r.matched_to).length;
   const transport = rows.filter(r => r.type === 'transport').reduce((s,r) => s + Number(r.montant_eur||0), 0);
   const cartes = rows.filter(r => r.type === 'cartes').reduce((s,r) => s + Number(r.montant_eur||0), 0);
+  const fake = rows.filter(r => r.type === 'fake').reduce((s,r) => s + Number(r.montant_eur||0), 0);
   const k = (val,lbl,color,sub) => `<div class="kpi"><div class="kpi-label">${lbl}</div><div class="kpi-value"${color?` style="color:${color}"`:''}>${val}</div>${sub?`<div class="kpi-sub">${sub}</div>`:''}</div>`;
   const somme = arr => eur(arr.reduce((s,r)=>s+Number(r.montant_eur||0),0));
   document.getElementById('nfKpis').innerHTML =
@@ -2711,6 +2712,7 @@ function nfKpis(){
     k(somme(offRemb),'Offres remboursées','var(--success)', offRemb.length + ' offre' + (offRemb.length>1?'s':'')) +
     k(eur(transport),'Transport') +
     k(eur(cartes),'Pokémon') +
+    k(eur(fake),'Fake') +
     (rembOrphelins ? k(rembOrphelins,'⚠ Remb. sans correspondance','var(--warning)') : '');
 }
 // Le filtre de statut change de visage selon le type affiché (comme Vinted) :
@@ -3128,7 +3130,16 @@ async function nfDetacherMasse(btn){
   } catch(e){ showDashToast('Détachement : ' + e.message, 'error'); }
   finally { if (btn) { btn.disabled = false; btn.textContent = '↩ Détacher le lot'; } }
 }
+// Types de paiement auxquels le serveur sait rattacher un lot de screens. Tout autre filtre
+// (« Tout », Offres, Remboursements) y serait traité comme « achat » : on refuse avant l'envoi.
+const NF_TYPES_SCREENS = ['achat', 'cartes', 'transport', 'fake'];
 async function nfImporterScreens(){
+  // Type figé au clic : changer de filtre pendant la lecture ne change pas la destination du lot.
+  const typeLot = (document.getElementById('nfFiltreType')||{}).value;
+  if (!NF_TYPES_SCREENS.includes(typeLot)) {
+    showDashToast('Choisis d\'abord le type des screens dans le filtre : Achats, Pokémon, Transport ou Fake. Rien n\'a été envoyé.','warn');
+    return;
+  }
   const inp = document.getElementById('nfScreensInput');
   inp.onchange = async function(){
     const files = [...(inp.files || [])]; inp.value = '';
@@ -3154,7 +3165,7 @@ async function nfImporterScreens(){
     try {
       if (lot.length) {
         if (btn) { btn.textContent = '🧩 rattachement du lot…'; }
-        const r = await fetch(`${BACKEND_URL}/ninefive/justificatifs/affecter`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ tokens: lot.map(l => l.token), type: ((document.getElementById('nfFiltreType')||{}).value) || 'achat' }) });
+        const r = await fetch(`${BACKEND_URL}/ninefive/justificatifs/affecter`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ tokens: lot.map(l => l.token), type: typeLot }) });
         const d = await r.json().catch(()=>({}));
         if (!r.ok || !d.ok) throw new Error(d.error || ('HTTP ' + r.status));
         const parToken = new Map((d.resultats || []).map(x => [x.token, x]));
@@ -3371,14 +3382,17 @@ async function nfJsPdf(){
   }
   throw new Error('jsPDF indisponible (CDN bloqués ?)');
 }
-// Justificatif → PDF A4 téléchargeable : en-tête avec les infos de la transaction, image en dessous.
+// Justificatif → PDF A4 téléchargeable : en-tête avec les infos de la transaction, image en dessous,
+// puis une page par justificatif supplémentaire (➕), dans l'ordre d'ajout.
 async function nfPdf(txId, photoDataUrl){
   try {
     const JsPDF = await nfJsPdf();
     const r = nfLigne(txId) || {};
     const a = r.analyse || {};
-    const img = new Image();
-    await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('image illisible')); img.src = photoDataUrl; });
+    const charger = (src) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('image illisible')); im.src = src; });
+    const img = await charger(photoDataUrl);
+    // Liste relue à chaque PDF : elle suit les ajouts et suppressions faits entre-temps.
+    const extras = (await api(`/ninefive/${encodeURIComponent(txId)}/justifs-extra`)).items || [];
     const doc = new JsPDF({ unit: 'mm', format: 'a4' });
     let y = 16;
     doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
@@ -3392,10 +3406,25 @@ async function nfPdf(txId, photoDataUrl){
     ].filter(Boolean);
     for (const l of lignes) { doc.text(doc.splitTextToSize(l, 180), 15, y); y += 6; }
     y += 2;
-    const maxW = 180, maxH = 278 - y;
-    const ratio = Math.min(maxW / img.width, maxH / img.height);
-    doc.addImage(photoDataUrl, 'JPEG', 15 + (maxW - img.width * ratio) / 2, y, img.width * ratio, img.height * ratio);
+    const poser = (im, src, haut) => {
+      const maxW = 180, maxH = 278 - haut;
+      const ratio = Math.min(maxW / im.width, maxH / im.height);
+      doc.addImage(src, 'JPEG', 15 + (maxW - im.width * ratio) / 2, haut, im.width * ratio, im.height * ratio);
+    };
+    poser(img, photoDataUrl, y);
+    let manquants = 0;
+    for (let i = 0; i < extras.length; i++) {
+      doc.addPage();
+      const titre = `Justificatif ${i + 2}/${extras.length + 1}  ·  Référence Revolut : ${r.tx_id || txId}`;
+      try {
+        const p = await api(`/ninefive/justif-extra/${extras[i].id}`);
+        const im = await charger(p.photo);
+        doc.text(titre, 15, 16);
+        poser(im, p.photo, 22);
+      } catch(_) { manquants++; doc.text(titre + '  ·  image non chargée', 15, 16); }
+    }
     doc.save(`justificatif-95fen_${r.date_tx || 'achat'}_${Number(r.montant_eur || 0).toFixed(2)}e.pdf`);
+    if (manquants) showDashToast(`PDF incomplet : ${manquants} justificatif(s) supplémentaire(s) non chargé(s)`,'warn');
   } catch(e){ showDashToast('PDF : '+e.message,'error'); }
 }
 </script>
