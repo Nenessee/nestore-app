@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Schibsted+Grotesk:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="nestore-ui.css">
+<script src="nestore-commun.js"></script>
 <style>
   svg.ic { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
     stroke-linejoin: round; vertical-align: -.22em; flex-shrink: 0; }
@@ -240,7 +241,7 @@ async function chargerDemandes(){
       <div class="n-row">
         <div class="n-row__main">
           <div class="n-row__title" style="font-size:14px;">${lbl[r.type]||esc(r.type)} — ${esc(r.product_title||'')}</div>
-          <div class="n-row__sub">${esc(r.demande_le)}${r.type==='prix'?` · ${Number(r.current_price||0).toFixed(0)} € → ${Number(r.new_price||0).toFixed(0)} €`:''}${r.note?' · '+esc(r.note):''}</div>
+          <div class="n-row__sub">${esc(r.demande_le)}${r.type==='prix'?` · ${nvEur(r.current_price|| 0, 0)} → ${nvEur(r.new_price|| 0, 0)}`:''}${r.note?' · '+esc(r.note):''}</div>
         </div>
         <div class="n-row__side">${st[r.status]||esc(r.status)}</div>
       </div>`).join('') : '<div style="padding:18px;text-align:center;color:var(--n-ink-3);font-size:13px;">Aucune demande pour l\'instant.</div>';
@@ -387,15 +388,15 @@ async function publierEnvoyer(){
   const p = Number(String((document.getElementById('prixInput')||{}).value||'').replace(',','.'));
   if (!Number.isFinite(p) || p < c.prixMin || p % 5 !== 0) return;
   const net = Math.round((p * (1 - c.taux) - c.frais) * 100) / 100;
-  if(!confirm(`Publier « ${i.titre} » à ${p} € ?\n\nL'annonce part en ligne IMMÉDIATEMENT. Tu toucheras ${net.toFixed(2)} € à la vente.`)) return;
+  if(!(await nvConfirm(`Publier « ${i.titre} » à ${p} € ?\n\nL'annonce part en ligne IMMÉDIATEMENT. Tu toucheras ${nvEur(net)} à la vente.`, { ok: 'Publier' }))) return;
   const btn = document.getElementById('prixEnvoyerBtn');
   if (btn) { btn.disabled = true; btn.textContent = 'Publication…'; }
   try {
     const d = await api('/depot/mine/publier', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ productId: i.productId, prix: p }) });
-    alert(`✓ « ${i.titre} » est en ligne à ${p} € !`);
+    await nvAlert(`✓ « ${i.titre} » est en ligne à ${p} € !`);
     chargerTout();
   } catch(e){
-    alert('Publication impossible : ' + e.message);
+    await nvAlert('Publication impossible : ' + e.message);
     if (btn) { btn.disabled = false; btn.textContent = 'Publier l\'annonce'; }
   }
 }
@@ -462,7 +463,7 @@ async function prixEnvoyer(){
 function fermerPanneau(){ articleOuvert=null; const v=document.getElementById('voile'); if(v) v.classList.remove('on'); }
 async function agir(type){
   const i = articleOuvert; if(!i) return;
-  if(!confirm(`Retirer « ${i.titre} » du site ?\n\nL'équipe valide puis le retire — que tu l'aies vendu de ton côté ou que tu veuilles le récupérer en boutique.`)) return;
+  if(!(await nvConfirm(`Retirer « ${i.titre} » du site ?\n\nL'équipe valide puis le retire — que tu l'aies vendu de ton côté ou que tu veuilles le récupérer en boutique.`, { ok: 'Demander le retrait', danger: true }))) return;
   await envoyerDemandes([{ productId: i.productId, type }]);
 }
 async function envoyerDemandes(demandes){
@@ -470,9 +471,9 @@ async function envoyerDemandes(demandes){
     const d = await api('/depot/mine/demandes', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ demandes }) });
     let msg = `✓ ${d.crees} demande(s) envoyée(s) — l'équipe Nestore va les traiter.`;
     if (d.refus && d.refus.length) msg += `\n${d.refus.length} refusée(s) : ${d.refus.map(r=>r.raison).join(' · ')}`;
-    alert(msg);
+    await nvAlert(msg);
     chargerTout();
-  } catch(e){ alert('Échec : ' + e.message); }
+  } catch(e){ await nvAlert('Échec : ' + e.message); }
 }
 
 // Reprise de session : le jeton stocké est validé par /auth/me (et l'espace exige un depot_tag).

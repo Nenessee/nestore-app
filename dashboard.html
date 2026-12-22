@@ -35,6 +35,7 @@
   });
 </script>
 <script src="nestore-scan.js"></script>
+<script src="nestore-commun.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 /* Langage visuel inspiré des Human Interface Guidelines d'Apple : fond groupé, cartes sans
@@ -249,6 +250,9 @@ a { color: inherit; text-decoration: none; }
 .btn-red { background: var(--accent-dim); color: var(--accent); }
 .btn-green:hover { background: var(--brand); opacity: .85; }
 .btn:disabled { opacity: .45; cursor: default; }
+.nv-retry { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; padding: 14px 18px; border-radius: 18px; background: var(--accent-dim); color: var(--text); font-size: 14px; line-height: 1.45; }
+.nv-retry span { flex: 1 1 200px; }
+.nv-retry .btn { min-height: 44px; }
 .icon-btn { width: 40px; height: 40px;
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--fill);
@@ -2694,6 +2698,7 @@ async function loadNinefive(){
   } catch(e){
     const tb = document.getElementById('nfTable');
     if (tb) tb.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--accent);">${esc(e.message)}</td></tr>`;
+    nvLoadFailed('ninefive');
   }
 }
 function nfKpis(){
@@ -2789,7 +2794,7 @@ function nfRender(){
     if (r.sens === 'remboursement') {
       if (!r.matched_to) return `<span class="badge" style="background:var(--warning-dim);color:var(--warning);" title="Aucun paiement du même montant ¥ — probablement un remboursement PARTIEL, ou un paiement hors de tes imports."><svg class=ic aria-hidden=true><use href=#i-triangle-alert></use></svg> sans correspondance</span> <button class="btn" style="font-size:11px;padding:3px 9px;" onclick="nfRattacher('${esc(escJs(r.tx_id))}')"><svg class=ic aria-hidden=true><use href=#i-link></use></svg> Rattacher</button>`;
       const p = nfLigne(r.matched_to);
-      return `<span class="badge" style="background:var(--surface-2);color:var(--text-muted);">↪ rattaché${p?' ('+esc(p.type)+' du '+esc(p.date_tx||'')+')':''}</span> <button class="btn" style="font-size:11px;padding:2px 7px;" title="Rattaché par erreur ? Détache ce remboursement." onclick="nfDetacher('${esc(escJs(r.tx_id))}')"><svg class=ic aria-hidden=true><use href=#i-undo-2></use></svg></button>`;
+      return `<span class="badge" style="background:var(--surface-2);color:var(--text-muted);">↪ rattaché${p?' ('+esc(p.type)+' du '+esc(nvDate(p.date_tx))+')':''}</span> <button class="btn" style="font-size:11px;padding:2px 7px;" title="Rattaché par erreur ? Détache ce remboursement." onclick="nfDetacher('${esc(escJs(r.tx_id))}')"><svg class=ic aria-hidden=true><use href=#i-undo-2></use></svg></button>`;
     }
     if (r.type === 'offre') return r.rembourse_par ? badgeRemb(r) : '<span class="badge" style="background:var(--warning-dim);color:var(--warning);"><svg class=ic aria-hidden=true><use href=#i-clock></use></svg> pas encore remboursée</span>';
     if (r.type === 'transport' || r.type === 'cartes' || r.type === 'fake') return r.rembourse_par ? badgeRemb(r) : '<span style="color:var(--text-soft);">—</span>';
@@ -2829,9 +2834,9 @@ function nfRender(){
   };
   document.getElementById('nfTable').innerHTML = rows.length ? rows.map(r => `
     <tr>
-      <td style="white-space:nowrap;font-size:12.5px;">${esc(r.date_tx||'—')} <span style="color:var(--text-muted);cursor:pointer;text-decoration:underline dotted;" title="heure française — clique pour corriger" onclick="event.stopPropagation();nfHeureEdit('${esc(escJs(String(r.tx_id)))}')">${r.heure?esc(nfHeureFr(r)):'+ heure'}</span>${r.titulaire?`<div style="margin-top:3px;"><span class="badge" style="background:color-mix(in srgb, var(${nfCouleurQui(r.titulaire)}) 12%, transparent);color:var(${nfCouleurQui(r.titulaire)});font-size:11px;">${esc(r.titulaire)}</span></div>`:''}</td>
+      <td style="white-space:nowrap;font-size:12.5px;">${esc(nvDate(r.date_tx)||'—')} <span style="color:var(--text-muted);cursor:pointer;text-decoration:underline dotted;" title="heure française — clique pour corriger" onclick="event.stopPropagation();nfHeureEdit('${esc(escJs(String(r.tx_id)))}')">${r.heure?esc(nfHeureFr(r)):'+ heure'}</span>${r.titulaire?`<div style="margin-top:3px;"><span class="badge" style="background:color-mix(in srgb, var(${nfCouleurQui(r.titulaire)}) 12%, transparent);color:var(${nfCouleurQui(r.titulaire)});font-size:11px;">${esc(r.titulaire)}</span></div>`:''}</td>
       <td>${typeSel(r)}</td>
-      <td class="num" style="font-weight:600;${r.sens==='remboursement'?'color:var(--success);':''}"><span style="cursor:pointer;border-bottom:1px dashed var(--border-strong);" title="Copier le montant (${Number(r.montant_eur).toFixed(2)}) pour la caisse" onclick="nfCopier('${Number(r.montant_eur).toFixed(2)}','Montant ${Number(r.montant_eur).toFixed(2)} € copié')">${r.sens==='remboursement'?'+':''}${Number(r.montant_eur).toFixed(2)} €</span></td>
+      <td class="num" style="font-weight:600;${r.sens==='remboursement'?'color:var(--success);':''}"><span style="cursor:pointer;border-bottom:1px dashed var(--border-strong);" title="Copier le montant (${Number(r.montant_eur).toFixed(2)}) pour la caisse" onclick="nfCopier('${Number(r.montant_eur).toFixed(2)}','Montant ${nvEur(r.montant_eur)} copié')">${r.sens==='remboursement'?'+':''}${nvEur(r.montant_eur)}</span></td>
       <td class="num" style="color:var(--text-muted);font-size:12px;">${r.montant_cny!=null?'¥'+Number(r.montant_cny).toFixed(0):'—'}</td>
       <td>${articleCell(r)}</td>
       <td>${cmdCell(r)}</td>
@@ -2866,14 +2871,14 @@ async function nfSetStatut(txId, statut){
     nfKpis(); nfRender();
   } catch(e){ showDashToast('95分 : '+e.message,'error'); }
 }
-function nfEnCaisse(txId){
+async function nfEnCaisse(txId){
   const l = nfLigne(txId);
-  if (l && !l.a_justificatif && !confirm('Pas encore de justificatif (screenshot de la commande) sur cette ligne.\n\nPasser en caisse quand même ?')) return;
+  if (l && !l.a_justificatif && !(await nvConfirm('Pas encore de justificatif (screenshot de la commande) sur cette ligne.\n\nPasser en caisse quand même ?', { ok: 'Passer en caisse' }))) return;
   nfSetStatut(txId, 'en_caisse');
 }
 async function nfNote(txId){
   const l = nfLigne(txId);
-  const v = prompt('Note sur cette ligne :', (l && l.note) || '');
+  const v = await nvPrompt('Note sur cette ligne :', (l && l.note) || '');
   if (v === null) return;
   try { await nfPatch(txId, { note: v.trim() || null }, 'Note enregistrée ✓'); if (l) l.note = v.trim(); nfRender(); }
   catch(e){ showDashToast('95分 : '+e.message,'error'); }
@@ -2893,7 +2898,7 @@ function nfRattacher(txId){
   const ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;z-index:2000;background:rgba(10,10,10,.6);display:flex;align-items:center;justify-content:center;padding:20px;';
   ov.innerHTML = `<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;max-width:560px;width:100%;max-height:78vh;overflow:auto;padding:16px;">
-    <div style="font-weight:700;margin-bottom:4px;">Rattacher le remboursement de ${Number(remb.montant_eur).toFixed(2)} € (¥${Number(remb.montant_cny||0).toFixed(0)}) du ${esc(remb.date_tx||'')}</div>
+    <div style="font-weight:700;margin-bottom:4px;">Rattacher le remboursement de ${nvEur(remb.montant_eur)} (¥${Number(remb.montant_cny||0).toFixed(0)}) du ${esc(nvDate(remb.date_tx))}</div>
     <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Choisis le paiement concerné — cas typique : remboursement PARTIEL d'un achat (le ¥ ne correspond pas exactement). Les plus proches en montant d'abord.</div>
     <div id="nfRattList"></div>
     <button class="btn" style="width:100%;margin-top:10px;" onclick="this.closest('div[style]').parentNode.remove()">Annuler</button>
@@ -2904,7 +2909,7 @@ function nfRattacher(txId){
     const b = document.createElement('button');
     b.className = 'btn';
     b.style.cssText = 'display:flex;justify-content:space-between;gap:10px;width:100%;margin-bottom:6px;font-size:12.5px;text-align:left;';
-    b.innerHTML = `<span>${esc(p.type)} · ${esc(p.date_tx||'')}${p.heure?' '+esc(window.nfHeureFr?nfHeureFr(p):p.heure):''}</span><span class="num" style="font-weight:700;">${Number(p.montant_eur).toFixed(2)} € · ¥${Number(p.montant_cny||0).toFixed(0)}</span>`;
+    b.innerHTML = `<span>${esc(p.type)} · ${esc(nvDate(p.date_tx))}${p.heure?' '+esc(window.nfHeureFr?nfHeureFr(p):p.heure):''}</span><span class="num" style="font-weight:700;">${nvEur(p.montant_eur)} · ¥${Number(p.montant_cny||0).toFixed(0)}</span>`;
     b.onclick = async () => {
       try {
         await nfRattacherPost(txId, p.tx_id);
@@ -2916,14 +2921,14 @@ function nfRattacher(txId){
   document.body.appendChild(ov);
 }
 async function nfDetacher(txId){
-  if (!confirm('Détacher ce remboursement de son paiement ?\n\nLe paiement redevient « non remboursé » (son statut actuel ne bouge pas).')) return;
+  if (!(await nvConfirm('Détacher ce remboursement de son paiement ?\n\nLe paiement redevient « non remboursé » (son statut actuel ne bouge pas).', { ok: 'Détacher', danger: true }))) return;
   try { await nfRattacherPost(txId, null); showDashToast('Remboursement détaché','success'); loadNinefive(); }
   catch(e){ showDashToast('Détachement : '+e.message,'error'); }
 }
 // Copie dans le presse-papiers (n° de commande, montant €… à coller dans la caisse).
 async function nfCopier(t, msg){
   try { await navigator.clipboard.writeText(String(t)); showDashToast((msg || 'Copié') + ' ✓','success'); }
-  catch(_) { prompt('Copie manuelle :', String(t)); }
+  catch(_) { await nvPrompt('Copie manuelle :', String(t)); }
 }
 // Diagnostic de la lecture des justificatifs : teste la clé, le solde et la vision, verdict en clair.
 async function nfDiagnostic(btn){
@@ -2937,8 +2942,8 @@ async function nfDiagnostic(btn){
       d.testVision ? ('Appel image : ' + (d.testVision.ok ? 'OK ✓' : d.testVision.erreur)) : null,
       d.note || null
     ].filter(Boolean).join('\n');
-    alert((d.ok ? '✅ ' : '❌ ') + d.verdict + '\n\n' + det);
-  } catch(e){ alert('Diagnostic impossible : ' + e.message + '\n\n(Le serveur Railway a peut-être encore l\'ancienne version — attends ~1 min et réessaie.)'); }
+    await nvAlert((d.ok ? '✅ ' : '❌ ') + d.verdict + '\n\n' + det);
+  } catch(e){ await nvAlert('Diagnostic impossible : ' + e.message + '\n\n(Le serveur Railway a peut-être encore l\'ancienne version — attends ~1 min et réessaie.)'); }
   finally { if (btn) { btn.disabled = false; btn.textContent = 'Tester la lecture'; } }
 }
 function nfImporter(){
@@ -3051,7 +3056,7 @@ function nfOutilsFermer(){ const m = document.getElementById('nfOutilsMenu'); if
 // stocke en UTC). Vide = effacer. Pour les heures isolées qui « ne vont pas ».
 async function nfHeureEdit(txId){
   const l = nfLigne(txId); if (!l) return;
-  const v = prompt('Heure de cette transaction (heure FRANÇAISE, HH:MM) — vide pour effacer :', l.heure ? nfHeureFr(l) : '');
+  const v = await nvPrompt('Heure de cette transaction (heure FRANÇAISE, HH:MM) — vide pour effacer :', l.heure ? nfHeureFr(l) : '');
   if (v === null) return;
   try {
     const r = await fetch(`${BACKEND_URL}/ninefive/${encodeURIComponent(txId)}`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ heure_fr: v.trim() || null }) });
@@ -3064,7 +3069,7 @@ async function nfHeureEdit(txId){
 // 🕐↺ Réinitialise les HEURES seules : pour ré-importer la liste Alipay avec l'autre fuseau
 // (l'import ne remplit que les heures vides). Rien d'autre ne bouge.
 async function nfReinitialiserHeures(){
-  if (!confirm('Effacer les heures de TOUTES les transactions ?\n\nUtile si le fuseau choisi à l\'import était mauvais : tu ré-importes ensuite tes captures via Outils → Heures Alipay en choisissant l\'autre fuseau.\n\nTransactions, justificatifs, notes et statuts ne bougent pas.')) return;
+  if (!(await nvConfirm('Effacer les heures de TOUTES les transactions ?\n\nUtile si le fuseau choisi à l\'import était mauvais : tu ré-importes ensuite tes captures via Outils → Heures Alipay en choisissant l\'autre fuseau.\n\nTransactions, justificatifs, notes et statuts ne bougent pas.', { ok: 'Effacer', danger: true }))) return;
   try {
     const r = await fetch(`${BACKEND_URL}/ninefive/heures/reinitialiser`, { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
     const d = await r.json().catch(()=>({}));
@@ -3118,7 +3123,7 @@ async function nfImporterHeures(){
       }
     } catch(e){ bilan.erreurs.push(`application du lot — ${e.message}`); }
     if (btn) { btn.disabled = false; btn.textContent = 'Heures Alipay'; }
-    alert(`Heures Alipay importées (liste lue en ${fuseau === 'france' ? 'heure FRANÇAISE' : 'heure de CHINE'} — affichées en heure française dans le tableau).\n\n• ${bilan.lues} ligne(s) lue(s) sur ${tranches.length} tranche(s)\n• ✅ ${bilan.remplies} heure(s) remplie(s)${bilan.rempliesApprox ? ` (dont ${bilan.rempliesApprox} par montant approché — appariement du plus proche au sein du même jour : coupon / solde Alipay / arrondi)` : ''}\n• ⏭ ${bilan.deja} déjà connue(s) / en double (recouvrement des tranches)\n• 🙈 ${bilan.ignorees || 0} ligne(s) illisible(s) (date ou heure non reconnue)${bilan.horsPeriode ? `\n• 📆 ${bilan.horsPeriode} hors période du relevé Revolut importé${bilan.finPeriode ? ' (dernier jour importé : ' + bilan.finPeriode + ')' : ''} — importe un relevé plus récent via « Importer un relevé », puis relance « Heures Alipay »` : ''}\n• ❓ ${bilan.introuvables} sans transaction Revolut correspondante${bilan.exemples.length ? '\n   ex. : ' + bilan.exemples.join(' · ') : ''}${bilan.tronquees ? `\n• ✂️ ${bilan.tronquees} tranche(s) dense(s) lue(s) partiellement — relance « Heures Alipay » avec les mêmes captures pour compléter (rien n'est compté deux fois)` : ''}${bilan.erreurs.length ? '\n💥 ' + bilan.erreurs.join('\n💥 ') : ''}\n\nMaintenant : Outils → « Détacher le DERNIER lot de screens », puis « Rattacher des screens » — les matchs passeront « à l'heure près ».`);
+    await nvAlert(`Heures Alipay importées (liste lue en ${fuseau === 'france' ? 'heure FRANÇAISE' : 'heure de CHINE'} — affichées en heure française dans le tableau).\n\n• ${bilan.lues} ligne(s) lue(s) sur ${tranches.length} tranche(s)\n• ✅ ${bilan.remplies} heure(s) remplie(s)${bilan.rempliesApprox ? ` (dont ${bilan.rempliesApprox} par montant approché — appariement du plus proche au sein du même jour : coupon / solde Alipay / arrondi)` : ''}\n• ⏭ ${bilan.deja} déjà connue(s) / en double (recouvrement des tranches)\n• 🙈 ${bilan.ignorees || 0} ligne(s) illisible(s) (date ou heure non reconnue)${bilan.horsPeriode ? `\n• 📆 ${bilan.horsPeriode} hors période du relevé Revolut importé${bilan.finPeriode ? ' (dernier jour importé : ' + bilan.finPeriode + ')' : ''} — importe un relevé plus récent via « Importer un relevé », puis relance « Heures Alipay »` : ''}\n• ❓ ${bilan.introuvables} sans transaction Revolut correspondante${bilan.exemples.length ? '\n   ex. : ' + bilan.exemples.join(' · ') : ''}${bilan.tronquees ? `\n• ✂️ ${bilan.tronquees} tranche(s) dense(s) lue(s) partiellement — relance « Heures Alipay » avec les mêmes captures pour compléter (rien n'est compté deux fois)` : ''}${bilan.erreurs.length ? '\n💥 ' + bilan.erreurs.join('\n💥 ') : ''}\n\nMaintenant : Outils → « Détacher le DERNIER lot de screens », puis « Rattacher des screens » — les matchs passeront « à l'heure près ».`);
     loadNinefive();
   };
   inp.click();
@@ -3129,7 +3134,7 @@ async function nfImporterHeures(){
 // ↩ Détacher le lot : retire d'un bloc tout ce que le rattachement en masse a posé
 // (justificatifs 📎 posés à la main intouchés) — pour rejouer un lot qui s'est mal rattaché.
 async function nfDetacherMasse(btn){
-  if (!confirm('Détacher le DERNIER lot posé par « Rattacher des screens » ?\n\nSeul le dernier passage est retiré — les lots précédents et les justificatifs posés à la main avec le trombone ne bougent pas.')) return;
+  if (!(await nvConfirm('Détacher le DERNIER lot posé par « Rattacher des screens » ?\n\nSeul le dernier passage est retiré — les lots précédents et les justificatifs posés à la main avec le trombone ne bougent pas.', { ok: 'Détacher', danger: true }))) return;
   try {
     if (btn) { btn.disabled = true; btn.textContent = 'Détachement…'; }
     const r = await fetch(`${BACKEND_URL}/ninefive/justificatifs/detacher-masse`, { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
@@ -3195,12 +3200,12 @@ async function nfImporterScreens(){
               else if (!x.heureTx) { resume.sansHeureTx = (resume.sansHeureTx || 0) + 1; diag = ' · ⏱? transaction sans heure importée'; }
               else if (x.ecartMin != null) { (resume.ecarts = resume.ecarts || []).push(x.ecartMin); diag = ` · ⏱ écart ${x.ecartMin} min`; }
             }
-            resume.rattaches.push(`${art}${cny} → ${x.date}, ${Number(x.eur).toFixed(2)} €${ec(x.ecartCny)}${x.titulaire ? ' · ' + x.titulaire : ''}${x.methode === 'heure' ? ' · à l\'heure près' : diag}`);
+            resume.rattaches.push(`${art}${cny} → ${nvDate(x.date)}, ${nvEur(x.eur)}${ec(x.ecartCny)}${x.titulaire ? ' · ' + x.titulaire : ''}${x.methode === 'heure' ? ' · à l\'heure près' : diag}`);
           }
-          else if (x.statut === 'ambigu') resume.ambigus.push(`${art}${cny} — ${x.candidats.length} transactions possibles : ` + x.candidats.map(c => `${c.date} ¥${c.cny}${ec(c.ecartCny)}`).join(', '));
+          else if (x.statut === 'ambigu') resume.ambigus.push(`${art}${cny} — ${x.candidats.length} transactions possibles : ` + x.candidats.map(c => `${nvDate(c.date)} ¥${c.cny}${ec(c.ecartCny)}`).join(', '));
           else if (x.statut === 'erreur') resume.erreurs.push(`${art} — ${x.raison}`);
           else resume.aucun.push(`${art}${cny}${x.raison ? ' — ' + x.raison : ''}` +
-            (x.proches && x.proches.length ? ` — plus proches : ` + x.proches.map(c => `${c.date} ¥${c.cny}${ec(c.ecartCny)}${c.pourvu ? ' (a déjà un justificatif)' : ''}`).join(', ') : ''));
+            (x.proches && x.proches.length ? ` — plus proches : ` + x.proches.map(c => `${nvDate(c.date)} ¥${c.cny}${ec(c.ecartCny)}${c.pourvu ? ' (a déjà un justificatif)' : ''}`).join(', ') : ''));
         }
       }
     } catch(e){ resume.erreurs.push(`affectation du lot — ${e.message}`); }
@@ -3296,7 +3301,7 @@ async function nfExtrasCharger(txId, ov){
 }
 // Supprime UN justificatif supplémentaire (table extra) : ni la ligne, ni le justificatif principal.
 async function nfExtraSupprimer(id, ov){
-  if (!confirm('Supprimer ce justificatif supplémentaire ?\n\nLe justificatif principal et les montants ne changent pas.')) return;
+  if (!(await nvConfirm('Supprimer ce justificatif supplémentaire ?\n\nLe justificatif principal et les montants ne changent pas.', { ok: 'Supprimer', danger: true }))) return;
   const bloc = ov.querySelector(`[data-extra="${id}"]`), btn = bloc && bloc.querySelector('[data-sup]');
   if (btn) btn.disabled = true;
   try {
@@ -3398,7 +3403,7 @@ async function nfVoirPhoto(txId){
     bSup.onclick = async () => {
       // Un justificatif supplémentaire est affiché en grand : c'est lui qu'on supprime, pas le principal.
       if (ov._extraAffiche) return nfExtraSupprimer(ov._extraAffiche, ov);
-      if (!confirm('Supprimer le justificatif principal ?')) return;
+      if (!(await nvConfirm('Supprimer le justificatif principal ?', { ok: 'Supprimer', danger: true }))) return;
       try {
         const r = await fetch(`${BACKEND_URL}/ninefive/${encodeURIComponent(txId)}/photo`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ photo: null }) });
         const dd = await r.json().catch(()=>({}));
@@ -3440,7 +3445,7 @@ async function nfPdf(txId, photoDataUrl){
     const doc = new JsPDF({ unit: 'mm', format: 'a4' });
     let y = 16;
     doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
-    doc.text(`Justificatif 95fen — achat du ${r.date_tx || ''}${r.heure ? ' ' + r.heure : ''}`, 15, y); y += 8;
+    doc.text(`Justificatif 95fen — achat du ${nvDate(r.date_tx)}${r.heure ? ' ' + r.heure : ''}`, 15, y); y += 8;
     doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
     const lignes = [
       `Montant débité : ${Number(r.montant_eur || 0).toFixed(2)} EUR${r.montant_cny != null ? '  ·  ¥' + Number(r.montant_cny).toFixed(0) : ''}  ·  marchand Alipay : ${r.marchand || '—'}`,
@@ -3743,7 +3748,7 @@ async function nfPdf(txId, photoDataUrl){
 
 <script>
 const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
-const DASH_VERSION = '2026-12-22-v349-avancement-seo'; // version unifiée (caisse, sw.js, serveur)
+const DASH_VERSION = '2026-12-22-v350-fiabilite-finitions'; // version unifiée (caisse, sw.js, serveur)
 
 // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
 // (Shopify, Vinted, imports PDV, saisies clients/employés) interpolée dans du HTML.
@@ -3764,6 +3769,7 @@ function nvIsAdmin() { const r = nvUserRole(); return r === 'admin' || r === 'su
 function ensureAdminKey() { return nvIsAdmin() ? 'session' : null; }
 // Injecte l'en-tête employé sur tout appel backend, + l'en-tête admin si une
 // clé admin est connue. Les routes admin (requireAdmin) exigent ce dernier.
+const NV_READ_TIMEOUT = 60000;
 (function () {
   const _fetch = window.fetch.bind(window);
   window.fetch = function (input, init) {
@@ -3777,7 +3783,15 @@ function ensureAdminKey() { return nvIsAdmin() ? 'session' : null; }
       // explicite, envoyée uniquement par les actions qui en ont besoin.
       init.headers = h;
     }
-    const p = _fetch(input, init);
+    let p;
+    // Lecture sans réponse au bout de 60 s : on abandonne au lieu d'attendre pour toujours. Les
+    // écritures ne sont pas coupées : le serveur a pu les enregistrer même sans avoir répondu.
+    const lecture = !init || !init.method || String(init.method).toUpperCase() === 'GET';
+    if (url.indexOf(BACKEND_URL) === 0 && lecture && !(init && init.signal)) {
+      const c = new AbortController();
+      setTimeout(() => c.abort(new Error('Le serveur ne répond pas')), NV_READ_TIMEOUT);
+      p = _fetch(input, Object.assign({}, init, { signal: c.signal }));
+    } else p = _fetch(input, init);
     if (url.indexOf(BACKEND_URL) === 0 && url.indexOf('/auth/') === -1) {
       return p.then(function (resp) { if (resp && resp.status === 401 && typeof nvShowLogin === 'function') nvShowLogin(); return resp; });
     }
@@ -3927,6 +3941,7 @@ function toggleAdminMenu(ev) {
   setTimeout(() => document.addEventListener('click', () => { pop.style.display = 'none'; }, { once: true }), 0);
 }
 function switchTab(name, el) {
+  document.querySelectorAll('.nv-retry').forEach(x => x.remove()); // on retente : l'ancien message d'échec s'efface
   el = el || document.querySelector(`.tab[onclick*="switchTab('${name}'"]`);
   nvScan.stop(); // pas de caméra ouverte dans un onglet quitté
   try { localStorage.setItem('nv_dash_tab', name); } catch (_) {} // mémorise le dernier onglet ouvert
@@ -4020,10 +4035,24 @@ async function api(path) {
 // d'un onglet bloqué sur "Chargement..." sans explication).
 window.addEventListener('unhandledrejection', (e) => {
   const msg = (e && e.reason && e.reason.message) || '';
-  if (/HTTP \d|Failed to fetch|NetworkError|Load failed/i.test(msg)) {
-    if (typeof showDashToast === 'function') showDashToast('Erreur de chargement — réessaie ou recharge', 'error');
+  if (/HTTP \d|Failed to fetch|NetworkError|Load failed|ne répond pas|abort/i.test(msg)) {
+    if (typeof showDashToast === 'function') showDashToast('Erreur de chargement', 'error');
+    nvLoadFailed();
   }
 });
+// Un seul message en haut de l'onglet, avec « Réessayer », quel que soit le tableau en échec.
+// Sans nom d'onglet : celui qui est ouvert.
+function nvLoadFailed(tab) {
+  const p = tab ? document.getElementById('tab-' + tab) : document.querySelector('.tab-panel.active'); if (!p) return;
+  // Les « Chargement… » qui n'aboutiront plus ne doivent pas rester affichés.
+  p.querySelectorAll('.loading, td[colspan]').forEach(el => { if (/^Chargement/.test(el.textContent.trim())) el.textContent = '—'; });
+  if (p.querySelector('.nv-retry')) return;
+  const d = document.createElement('div');
+  d.className = 'nv-retry'; d.setAttribute('role', 'alert');
+  d.innerHTML = `<span>Certaines données n'ont pas pu être chargées. Vérifie ta connexion.</span><button class="btn">${nvIcon('refresh-cw')} Réessayer</button>`;
+  d.querySelector('button').addEventListener('click', () => switchTab(p.id.replace(/^tab-/, '')));
+  (p.querySelector('.content') || p).prepend(d);
+}
 function fmt(n) { return parseFloat(n).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'; }
 
 function trendHtml(current, previous) {
@@ -4154,7 +4183,7 @@ function renderSalesTable(data, keepPage) {
     const shopifyLink = s.barcode && s.boutique !== 'Site web' && s.boutique !== 'Vinted'
       ? `<a href="https://admin.shopify.com/store/${storeName}/products?query=${esc(encodeURIComponent(s.barcode))}" target="_blank" style="font-size:11px;padding:2px 7px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text);text-decoration:none;white-space:nowrap;">↗ Shopify</a>`
       : '';
-    return `<tr><td style="display:flex;align-items:center;gap:8px;">${img}<span>${esc(s.product_name)}</span></td><td style="color:var(--text-muted);font-size:12px;">${esc(s.brand)||'—'}</td><td style="display:flex;gap:4px;align-items:center;">${barcodeHtml}${shopifyLink}</td><td style="font-weight:600;">${parseFloat(s.price).toFixed(2)} €</td><td>${channelBadge(s.boutique)}</td><td><span class="avatar">${initials}</span>${esc(s.employee)}</td><td style="color:var(--text-muted);">${date}</td></tr>`;
+    return `<tr><td style="display:flex;align-items:center;gap:8px;">${img}<span>${esc(s.product_name)}</span></td><td style="color:var(--text-muted);font-size:12px;">${esc(s.brand)||'—'}</td><td style="display:flex;gap:4px;align-items:center;">${barcodeHtml}${shopifyLink}</td><td style="font-weight:600;">${nvEur(s.price)}</td><td>${channelBadge(s.boutique)}</td><td><span class="avatar">${initials}</span>${esc(s.employee)}</td><td style="color:var(--text-muted);">${date}</td></tr>`;
   }).join('');
   if (shown < data.length) {
     _rowsHtml += `<tr><td colspan="7" style="text-align:center;padding:14px;">
@@ -4189,7 +4218,8 @@ async function loadStock(force) {
   } catch (e) {
     if (_seq !== _stockLoadSeq) return;        // un chargement plus récent a démarré
     if (hadData) { allStockData = _prev; showDashToast('Rafraîchissement échoué — liste précédente conservée', 'warn'); if (typeof filterStock === 'function') filterStock(); }
-    else document.getElementById('stockTable').innerHTML = '<tr><td colspan="12" style="text-align:center;padding:40px;color:var(--accent);">Erreur de chargement — clique sur « Actualiser » pour réessayer</td></tr>';
+    else document.getElementById('stockTable').innerHTML = '<tr><td colspan="12" style="text-align:center;padding:40px;color:var(--accent);">Erreur de chargement</td></tr>';
+    if (!hadData) nvLoadFailed('stock');
     return;
   }
   if (_seq !== _stockLoadSeq) return; // un chargement plus récent (ex: changement de boutique) a démarré → on abandonne celui-ci
@@ -4340,7 +4370,7 @@ async function resetInventaireBoutique() {
   const barcodes = scope.filter(p => p.barcode).map(p => p.barcode);
   const label = bq ? ('la boutique ' + bq) : 'toutes les boutiques';
   if (!barcodes.length) { showDashToast('Aucun article à réinitialiser', 'warn'); return; }
-  if (!confirm(`Décocher toutes les cases « en boutique » pour ${label} (${barcodes.length} articles) ?\n\nLes articles repasseront en « non localisés » — utile pour refaire l'inventaire de zéro.`)) return;
+  if (!(await nvConfirm(`Décocher toutes les cases « en boutique » pour ${label} (${barcodes.length} articles) ?\n\nLes articles repasseront en « non localisés » — utile pour refaire l'inventaire de zéro.`, { ok: 'Tout décocher', danger: true }))) return;
   try {
     const r = await fetch(`${BACKEND_URL}/stock/locations/reset-boutique`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ barcodes }) });
     const d = await r.json().catch(()=>({}));
@@ -4583,7 +4613,7 @@ function stockRowHtml(p) {
     ? `<span style="font-family:monospace;font-size:11px;background:var(--surface-2);padding:2px 6px;border-radius:8px;">${esc(p.barcode)}</span><button onclick="openBarcodeInput(${p.variantId}, this, '${esc(escJs(p.barcode))}')" title="Modifier le code-barres" style="border:none;background:none;cursor:pointer;font-size:11px;opacity:.55;padding:2px 4px;vertical-align:middle;"><svg class=ic aria-hidden=true><use href=#i-pencil></use></svg></button>`
     : `<span onclick="openBarcodeInput(${p.variantId}, this)" style="cursor:pointer;" title="Cliquer pour ajouter un code-barres"><span class="badge badge-danger">Manquant — scanner</span></span>`;
   const isSelected = selectedProducts.has(p.id);
-  const comparePrice = p.compareAtPrice ? `<span style="text-decoration:line-through;color:var(--text-muted);font-size:11px;margin-right:4px;">${parseFloat(p.compareAtPrice).toFixed(0)}€</span>` : '';
+  const comparePrice = p.compareAtPrice ? `<span style="text-decoration:line-through;color:var(--text-muted);font-size:11px;margin-right:4px;">${nvEur(p.compareAtPrice)}</span>` : '';
   const inBoutique = p.inBoutique === true;
   const rawLoc = p.location || '';
   const loc = rawLoc === 'en_boutique' ? 'en_magasin' : rawLoc; // compat ancienne valeur
@@ -4622,7 +4652,7 @@ function stockRowHtml(p) {
     <td class="cell-select"><input type="checkbox" class="cb product-cb" data-id="${p.id}" data-varid="${p.variantId}" ${isSelected?'checked':''} onchange="toggleProduct(this)"/></td>
     <td class="cell-article"><div class="stock-art">${img}<div class="meta"><div class="t">${esc(p.title)}${(window._braderieMap&&p.barcode&&window._braderieMap[p.barcode])?` <span title="Article pointé braderie — origine ${esc(window._braderieMap[p.barcode])}" style="display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:${window._braderieMap[p.barcode]==='DK'?'var(--warning)':'var(--info)'};vertical-align:middle;"><svg class=ic aria-hidden=true><use href=#i-tag></use></svg> BRADERIE ${esc(window._braderieMap[p.barcode])}</span>`:''}</div><div class="v">${catIcon} ${esc(p.vendor)||'—'}</div></div></div></td>
     <td data-label="Code-barres">${barcodeHtml}</td>
-    <td data-label="Prix">${comparePrice}<span style="font-weight:600;">${parseFloat(p.price).toFixed(2)}€</span></td>
+    <td data-label="Prix">${comparePrice}<span style="font-weight:600;">${nvEur(p.price)}</span></td>
     <td data-label="Boutique"><span class="badge ${badge}">${esc(p.boutique)}</span>${p.misplaced?` <span class="badge badge-danger" title="Scanné à ${esc(p.scannedBoutique)}, mais rangé en ${esc(p.boutique)} sur Shopify"><svg class=ic aria-hidden=true><use href=#i-triangle-alert></use></svg> vu à ${esc(p.scannedBoutique)}</span> <button class="btn" style="font-size:11px;padding:3px 7px;background:var(--info-dim);border-color:var(--info);color:var(--info);" title="Corriger : transférer vers ${esc(p.scannedBoutique)}" onclick="correctBoutique('${esc(escJs(p.barcode))}')">→ ${esc(p.scannedBoutique)}</button>`:''}</td>
     <td data-label="Ancienneté"><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;"><div class="stock-age"><span style="font-size:13px;font-weight:600;">${p.daysOnline}j</span>${statusBadge}</div><div class="days-bar" style="width:90px;"><div class="days-bar-fill" style="width:${fillPct}%;background:${fillColor};"></div></div></div></td>
     <td class="cell-loc" data-label="En boutique">${checkCell}</td>
@@ -5027,7 +5057,7 @@ async function loadDashCommandes() {
     `;
     filterCommandes();
   } catch(e) {
-    document.getElementById('cmdTable').innerHTML = '<tr><td colspan="9" style="text-align:center;padding:30px;color:var(--accent);">Erreur de chargement</td></tr>';
+    document.getElementById('cmdTable').innerHTML = '<tr><td colspan="9" style="text-align:center;padding:30px;color:var(--accent);">Erreur de chargement</td></tr>'; nvLoadFailed('commandes');
   }
 }
 
@@ -5050,7 +5080,7 @@ function renderCommandesTable(data) {
   document.getElementById('cmdCount').textContent = `${data.length} commande${data.length>1?'s':''}`;
   if (!data.length) { document.getElementById('cmdTable').innerHTML='<tr><td colspan="9" style="text-align:center;padding:30px;color:var(--text-muted);">Aucune commande</td></tr>'; return; }
   document.getElementById('cmdTable').innerHTML = data.map(o => {
-    const date = new Date(o.created_at).toLocaleDateString('fr-FR', {day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Europe/Paris'});
+    const date = new Date(o.created_at).toLocaleDateString('fr-FR', {day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Europe/Paris'});
     const badge = o.boutique==='DK' ? 'badge-dk' : 'badge-lille';
     const img = o.image ? `<img src="${esc(o.image)}" style="width:36px;height:36px;object-fit:cover;border-radius:8px;margin-right:8px;vertical-align:middle;">` : '';
 
@@ -5073,7 +5103,7 @@ function renderCommandesTable(data) {
       <td style="font-size:12px;">${esc(o.customer)}</td>
       <td style="font-size:12px;">${img}${esc(o.product_name)}</td>
       <td><span class="badge ${badge}">${esc(o.boutique)}</span></td>
-      <td style="font-weight:600;">${parseFloat(o.price).toFixed(2)}€</td>
+      <td style="font-weight:600;">${nvEur(o.price)}</td>
       <td style="color:var(--text-muted);font-size:12px;">${date}</td>
       <td>${asideCell}</td>
       <td>${shipCell}</td>
@@ -5116,8 +5146,8 @@ function braderieDashRender(){
       <td style="padding:6px 8px;"><span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:${i.origine==='DK'?'var(--warning)':'var(--info)'};">${esc(i.origine||'?')}</span></td>
       <td style="padding:6px 8px;">${esc(i.designation||'—')}${i.hors_ligne?' <span style="font-size:11px;color:var(--info);font-weight:700;">HORS LIGNE</span>':''}</td>
       <td style="padding:6px 8px;font-family:monospace;font-size:11.5px;">${esc(i.barcode||'—')}</td>
-      <td style="padding:6px 8px;white-space:nowrap;">${i.prix!=null?Number(i.prix).toFixed(0)+' €':'—'}</td>
-      <td style="padding:6px 8px;white-space:nowrap;">${i.vendu?`<span style="color:var(--success);font-weight:700;">vendu ${i.prix_vente!=null?Number(i.prix_vente).toFixed(0)+' €':''}</span>`:(i.retour_at?'<span style="color:var(--violet);font-weight:700;">retour ✓</span>':(i.origine==='DK'?'<span style="color:var(--warning);">à pointer retour</span>':'à la braderie'))}</td>
+      <td style="padding:6px 8px;white-space:nowrap;">${i.prix!=null?nvEur(i.prix):'—'}</td>
+      <td style="padding:6px 8px;white-space:nowrap;">${i.vendu?`<span style="color:var(--success);font-weight:700;">vendu ${i.prix_vente!=null?nvEur(i.prix_vente):''}</span>`:(i.retour_at?'<span style="color:var(--violet);font-weight:700;">retour ✓</span>':(i.origine==='DK'?'<span style="color:var(--warning);">à pointer retour</span>':'à la braderie'))}</td>
       <td style="padding:6px 8px;">${esc(i.ajoute_par||'—')}</td>
       <td style="padding:6px 8px;white-space:nowrap;color:var(--text-muted);font-size:11.5px;">${fmt(i.scanned_at)}</td>
     </tr>`).join(''):'<tr><td colspan="7" style="padding:16px;text-align:center;color:var(--text-muted);">Aucun article pointé.</td></tr>';
@@ -5145,7 +5175,7 @@ async function loadTransferts() {
     allTransfertsData = await res.json();
     renderTransferts();
   } catch(e) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--accent);">Erreur de chargement : ${e.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--accent);">Erreur de chargement : ${e.message}</td></tr>`; nvLoadFailed('transferts');
     document.getElementById('trfKpis').innerHTML = '';
   }
 }
@@ -5207,7 +5237,7 @@ function trfChoose(i) {
 }
 async function trfConfirm() {
   const c = window._trfCurrent; if (!c) return;
-  if (!confirm(`Transférer « ${c.name} » de ${c.from} vers ${c.to} ?\n\nLe tag, le champ Boutique et l'emplacement du stock seront corrigés sur Shopify.`)) return;
+  if (!(await nvConfirm(`Transférer « ${c.name} » de ${c.from} vers ${c.to} ?\n\nLe tag, le champ Boutique et l'emplacement du stock seront corrigés sur Shopify.`, { ok: 'Transférer' }))) return;
   const btn = document.getElementById('trfConfirmBtn'); if (btn) { btn.disabled = true; btn.textContent = 'Transfert…'; }
   try {
     const res = await fetch(`${BACKEND_URL}/transfer`, {
@@ -5321,7 +5351,7 @@ async function loadActivite() {
     allActiviteData = data;
     filterActivite();
   } catch(e) {
-    document.getElementById('actTable').innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--accent);">Erreur de chargement</td></tr>';
+    document.getElementById('actTable').innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--accent);">Erreur de chargement</td></tr>'; nvLoadFailed('equipe');
   }
 }
 
@@ -5359,9 +5389,9 @@ function filterActivite() {
   const nbLookup = filtered.filter(a => a.type === 'lookup').length;
   document.getElementById('actSummary').innerHTML = `
     <div class="kpi"><div class="kpi-label">Total actions</div><div class="kpi-value">${filtered.length}</div></div>
-    <div class="kpi"><div class="kpi-label"><svg class=ic aria-hidden=true><use href=#i-banknote></use></svg> Ventes</div><div class="kpi-value" style="color:var(--success);">${caVente.toFixed(0)}€</div><div class="kpi-sub">${nbVente} vente${nbVente>1?'s':''}</div></div>
-    <div class="kpi"><div class="kpi-label"><svg class=ic aria-hidden=true><use href=#i-shopping-bag></use></svg> Rachats</div><div class="kpi-value" style="color:var(--warning);">${caRachat.toFixed(0)}€</div><div class="kpi-sub">${nbRachat} rachat${nbRachat>1?'s':''}</div></div>
-    <div class="kpi"><div class="kpi-label"><svg class=ic aria-hidden=true><use href=#i-footprints></use></svg> Nettoyages</div><div class="kpi-value" style="color:var(--info);">${caNettoyage.toFixed(0)}€</div><div class="kpi-sub">${nbNettoyage} paire${nbNettoyage>1?'s':''}</div></div>
+    <div class="kpi"><div class="kpi-label"><svg class=ic aria-hidden=true><use href=#i-banknote></use></svg> Ventes</div><div class="kpi-value" style="color:var(--success);">${nvEur(caVente, 0)}</div><div class="kpi-sub">${nbVente} vente${nbVente>1?'s':''}</div></div>
+    <div class="kpi"><div class="kpi-label"><svg class=ic aria-hidden=true><use href=#i-shopping-bag></use></svg> Rachats</div><div class="kpi-value" style="color:var(--warning);">${nvEur(caRachat, 0)}</div><div class="kpi-sub">${nbRachat} rachat${nbRachat>1?'s':''}</div></div>
+    <div class="kpi"><div class="kpi-label"><svg class=ic aria-hidden=true><use href=#i-footprints></use></svg> Nettoyages</div><div class="kpi-value" style="color:var(--info);">${nvEur(caNettoyage, 0)}</div><div class="kpi-sub">${nbNettoyage} paire${nbNettoyage>1?'s':''}</div></div>
     <div class="kpi"><div class="kpi-label"><svg class=ic aria-hidden=true><use href=#i-arrow-left-right></use></svg> Transferts</div><div class="kpi-value">${nbTransfert}</div></div>
     <div class="kpi"><div class="kpi-label"><svg class=ic aria-hidden=true><use href=#i-package></use></svg> Inventaire</div><div class="kpi-value">${nbInventaire}</div></div>
     <div class="kpi"><div class="kpi-label"><svg class=ic aria-hidden=true><use href=#i-search></use></svg> Scans produit</div><div class="kpi-value">${nbLookup}</div></div>
@@ -5384,11 +5414,11 @@ function filterActivite() {
     .map(([emp, c]) =>
       `<div class="kpi">
         <div class="kpi-label">${esc(emp)||'—'}</div>
-        <div class="kpi-value" style="color:var(--success);">${c.caVente.toFixed(0)}€</div>
+        <div class="kpi-value" style="color:var(--success);">${nvEur(c.caVente, 0)}</div>
         <div class="kpi-sub">CA ventes · ${c.vente} ventes</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
-          ${c.rachat?`<span class="badge badge-warning">${c.rachat} rach. · ${c.caRachat.toFixed(0)}€</span>`:''}
-          ${c.nettoyage?`<span class="badge badge-lille">${c.nettoyage} nett. · ${c.caNettoyage.toFixed(0)}€</span>`:''}
+          ${c.rachat?`<span class="badge badge-warning">${c.rachat} rach. · ${nvEur(c.caRachat, 0)}</span>`:''}
+          ${c.nettoyage?`<span class="badge badge-lille">${c.nettoyage} nett. · ${nvEur(c.caNettoyage, 0)}</span>`:''}
           ${c.inventaire?`<span class="badge" style="background:var(--surface-2);color:var(--text-muted);">${c.inventaire} scan${c.inventaire>1?'s':''}</span>`:''}
           ${c.transfert?`<span class="badge" style="background:var(--info-dim);color:var(--info);">${c.transfert} transf.</span>`:''}
         </div>
@@ -5411,7 +5441,7 @@ function filterActivite() {
       <td><span class="badge ${badge||''}" style="${a.type==='transfert'?'background:var(--info-dim);color:var(--info);':(!badge?'background:var(--surface-2);color:var(--text-muted);':'')}">${typeLabels[a.type]||esc(a.type)}</span></td>
       <td style="font-size:13px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(a.label)||'—'}</td>
       <td>${a.boutique?`<span class="badge ${a.boutique==='DK'?'badge-dk':'badge-lille'}">${esc(a.boutique)}</span>`:'—'}</td>
-      <td style="font-weight:600;text-align:right;">${parseFloat(a.amount||0)>0?parseFloat(a.amount).toFixed(2)+'€':'—'}</td>
+      <td style="font-weight:600;text-align:right;">${parseFloat(a.amount||0)>0?nvEur(a.amount):'—'}</td>
     </tr>`;
   }).join('') + (filtered.length > 500 ? `<tr><td colspan="7" style="text-align:center;padding:14px;color:var(--text-muted);font-size:12px;">… ${filtered.length - 500} actions supplémentaires (utilise les filtres ou l'export CSV pour tout voir)</td></tr>` : '') : '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text-muted);">Aucune activité</td></tr>';
 }
@@ -5611,7 +5641,7 @@ async function correctBoutique(barcode) {
   const p = allStockData.find(x => x.barcode === barcode);
   if (!p || !p.misplaced) return;
   const to = p.scannedBoutique, from = p.boutique;
-  if (!confirm(`Transférer « ${p.title || barcode} » de ${from} vers ${to} ?\n\nLe tag, le champ Boutique et l'emplacement du stock seront corrigés sur Shopify (scanné à ${to}, mais rangé en ${from}).`)) return;
+  if (!(await nvConfirm(`Transférer « ${p.title || barcode} » de ${from} vers ${to} ?\n\nLe tag, le champ Boutique et l'emplacement du stock seront corrigés sur Shopify (scanné à ${to}, mais rangé en ${from}).`, { ok: 'Transférer' }))) return;
   try {
     const res = await fetch(`${BACKEND_URL}/transfer`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -5648,8 +5678,8 @@ async function loadCleanings() {
   allCleaningsData = data;
   const s = stats;
   document.getElementById('cleanKpis').innerHTML = `
-    <div class="kpi"><div class="kpi-label">Total nettoyages</div><div class="kpi-value">${s.total.count}</div><div class="kpi-sub">${parseFloat(s.total.revenue).toFixed(2)}€ générés</div></div>
-    <div class="kpi"><div class="kpi-label">Ce mois</div><div class="kpi-value green">${parseFloat(s.month.revenue).toFixed(2)}€</div><div class="kpi-sub">${s.month.count} nettoyages</div></div>
+    <div class="kpi"><div class="kpi-label">Total nettoyages</div><div class="kpi-value">${s.total.count}</div><div class="kpi-sub">${nvEur(s.total.revenue)} générés</div></div>
+    <div class="kpi"><div class="kpi-label">Ce mois</div><div class="kpi-value green">${nvEur(s.month.revenue)}</div><div class="kpi-sub">${s.month.count} nettoyages</div></div>
     <div class="kpi" style="cursor:pointer;" onclick="document.getElementById('cleanStatusFilter').value='en_cours';filterCleanings();">
       <div class="kpi-label">En cours</div><div class="kpi-value" style="color:var(--info);">${s.active.count}</div><div class="kpi-sub">en attente</div>
     </div>
@@ -5657,7 +5687,7 @@ async function loadCleanings() {
       <div class="kpi-label">Prêts à récupérer</div><div class="kpi-value" style="color:var(--success);">${s.ready.count}</div><div class="kpi-sub">à contacter</div>
     </div>
     <div class="kpi" style="cursor:pointer;" onclick="document.getElementById('cleanStatusFilter').value='a_regler';filterCleanings();">
-      <div class="kpi-label">À régler</div><div class="kpi-value" style="color:var(--warning);">${s.unpaid.count}</div><div class="kpi-sub">${parseFloat(s.unpaid.amount).toFixed(2)}€ en attente</div>
+      <div class="kpi-label">À régler</div><div class="kpi-value" style="color:var(--warning);">${s.unpaid.count}</div><div class="kpi-sub">${nvEur(s.unpaid.amount)} en attente</div>
     </div>
   `;
   renderCleaningsTable(data);
@@ -5681,7 +5711,7 @@ function renderCleaningsTable(data) {
     const photosHtml = photos.length > 0
       ? `<div style="display:flex;gap:4px;flex-wrap:wrap;">${photos.map((p,i) => `<img src="${esc(p.url||p)}" style="width:48px;height:48px;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid #e0dfd8;" onclick="openLightbox(${c.id}, ${i})">`).join('')}</div>`
       : '<span style="color:var(--text-muted);font-size:12px;">—</span>';
-    const price = parseFloat(c.price) === 0 ? 'Gratuit' : parseFloat(c.price).toFixed(2) + '€';
+    const price = parseFloat(c.price) === 0 ? 'Gratuit' : nvEur(c.price);
     return `<tr>
       <td style="font-weight:500;">${esc(c.pair_name)}</td>
       <td>${esc(c.client_name)}</td>
@@ -5839,7 +5869,7 @@ async function depotSiteLoad() {
     depotSiteRender();
     depotSiteLoadDemandes();
     depotReglLoad();
-  } catch (e) { showDashToast('Dépôts site : ' + e.message, 'error'); }
+  } catch (e) { showDashToast('Dépôts site : ' + e.message, 'error'); nvLoadFailed('depots'); }
 }
 // ---- Règlements déposants : qui a été payé, qui attend son virement ----
 let depotReglData = null;
@@ -5880,20 +5910,20 @@ function depotReglRender() {
       <td><div style="display:flex;align-items:center;gap:8px;">${i.image ? `<img src="${esc(i.image)}" style="width:30px;height:30px;object-fit:cover;border-radius:8px;flex-shrink:0;">` : ''}<span>${esc(i.titre)}</span></div></td>
       <td style="font-size:12px;">${i.clientTag ? esc(nomClient(i.clientTag)) : '<span style="color:var(--warning);">non attribué</span>'}</td>
       <td style="font-family:monospace;font-size:12px;">${esc(i.barcode || '—')}</td>
-      <td class="num">${i.statut === 'paye' && i.montant != null ? i.montant.toFixed(2) + ' €' : (i.net != null ? i.net.toFixed(2) + ' €' : '—')}</td>
+      <td class="num">${i.statut === 'paye' && i.montant != null ? nvEur(i.montant) : (i.net != null ? nvEur(i.net) : '—')}</td>
       <td>${badge(i)}</td>
       <td style="text-align:right;">${action(i)}</td>
     </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">Aucun article sorti pour le moment.</td></tr>';
   const pc = d.parClient || {};
   const kpis = Object.keys(pc).filter(k => !fc || k === fc).filter(k => pc[k].aPayer > 0)
-    .map(k => `<b>${esc(nomClient(k))}</b> : ${pc[k].nAPayer} article(s) — <b style="color:var(--warning);">${pc[k].aPayer.toFixed(2)} € à payer</b>`);
+    .map(k => `<b>${esc(nomClient(k))}</b> : ${pc[k].nAPayer} article(s) — <b style="color:var(--warning);">${nvEur(pc[k].aPayer)} à payer</b>`);
   document.getElementById('depotReglKpis').innerHTML = kpis.length ? kpis.join(' · ') : '✓ Aucun règlement en attente' + (fc ? ' pour ce client.' : '.');
   const btn = document.getElementById('depotReglToutBtn');
   const aPayerAffiches = rows.filter(i => i.statut === 'a_payer');
   if (btn) { btn.style.display = aPayerAffiches.length ? '' : 'none'; btn.textContent = `✓ Tout marquer payé (${aPayerAffiches.length})`; }
 }
 async function depotReglMarquer(pids, action) {
-  if (action === 'payer' && pids.length > 1 && !confirm(`Marquer ${pids.length} article(s) comme PAYÉS au déposant ?`)) return;
+  if (action === 'payer' && pids.length > 1 && !(await nvConfirm(`Marquer ${pids.length} article(s) comme PAYÉS au déposant ?`, { ok: 'Marquer payés' }))) return;
   try {
     const r = await fetch(`${BACKEND_URL}/depot/admin/reglements/marquer`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ productIds: pids, action }) });
     const d = await r.json().catch(() => ({}));
@@ -5930,8 +5960,8 @@ function depotSiteRender() {
       <td style="cursor:pointer;padding-left:14px;padding-right:14px;" onclick="depotSiteCaseClick(event,'${esc(escJs(String(i.productId)))}')"><input type="checkbox" ${depotSiteSel.has(String(i.productId)) ? 'checked' : ''} onchange="depotSiteCocher('${esc(escJs(String(i.productId)))}',this.checked)"></td>
       <td><div style="display:flex;align-items:center;gap:8px;">${i.image ? `<img src="${esc(i.image)}" style="width:34px;height:34px;object-fit:cover;border-radius:8px;flex-shrink:0;">` : ''}<span>${esc(i.titre)}</span>${i.clientTag ? '' : ' <span class="badge" style="background:var(--warning-dim);color:var(--warning);"><svg class=ic aria-hidden=true><use href=#i-triangle-alert></use></svg> à attribuer</span>'} <a href="https://admin.shopify.com/store/nestore-io/products/${esc(String(i.productId))}" target="_blank" rel="noopener" style="font-size:11px;padding:2px 7px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);text-decoration:none;white-space:nowrap;">↗ Shopify</a></div></td>
       <td style="font-family:monospace;font-size:12px;">${esc(i.barcode || '—')}</td>
-      <td class="num">${i.prix != null ? i.prix.toFixed(2) + ' €' : '—'}</td>
-      <td class="num">${i.net != null ? i.net.toFixed(2) + ' €' : '—'}</td>
+      <td class="num">${i.prix != null ? nvEur(i.prix) : '—'}</td>
+      <td class="num">${i.net != null ? nvEur(i.net) : '—'}</td>
       <td><select class="filter-select" style="min-height:30px;padding:4px 26px 4px 8px;font-size:12px;" onchange="depotSiteAttribuer('${esc(escJs(String(i.productId)))}',this.value,this)">${opts(i.clientTag)}</select></td>
     </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">Aucun article</td></tr>';
   depotSiteMajBulk();
@@ -5964,7 +5994,7 @@ async function depotSiteAttribuerBulk() {
   const ct = (document.getElementById('depotSiteBulkClient') || {}).value || '';
   const selEl = document.getElementById('depotSiteBulkClient');
   const libelle = ct ? ((selEl.options[selEl.selectedIndex] || {}).text || ct) : 'personne (tag client retiré)';
-  if (!confirm(`Attribuer ${depotSiteSel.size} article(s) à ${libelle} ?`)) return;
+  if (!(await nvConfirm(`Attribuer ${depotSiteSel.size} article(s) à ${libelle} ?`, { ok: 'Attribuer' }))) return;
   const btn = document.getElementById('depotSiteBulkBtn');
   if (btn) { btn.disabled = true; btn.textContent = 'Attribution…'; }
   try {
@@ -6006,14 +6036,14 @@ async function depotSiteLoadDemandes() {
         <td style="white-space:nowrap;">${esc(r.demande_le)}</td>
         <td>${esc(r.client_tag)}${r.requested_by ? `<div style="font-size:11px;color:var(--text-muted);">${esc(r.requested_by)}</div>` : ''}</td>
         <td>${esc(r.product_title || r.product_id)}${r.barcode ? `<div style="font-family:monospace;font-size:11px;color:var(--text-muted);">${esc(r.barcode)}</div>` : ''}</td>
-        <td>${lbl[r.type] || esc(r.type)}${r.type === 'prix' ? ` : ${Number(r.current_price || 0).toFixed(0)} € → <b>${Number(r.new_price || 0).toFixed(0)} €</b> <span style="font-size:11px;color:var(--warning);">(étiquette boutique à refaire)</span>` : ' <span style="font-size:11px;color:var(--text-muted);">(article retiré du site à l\'approbation)</span>'}</td>
+        <td>${lbl[r.type] || esc(r.type)}${r.type === 'prix' ? ` : ${nvEur(r.current_price || 0, 0)} → <b>${nvEur(r.new_price || 0, 0)}</b> <span style="font-size:11px;color:var(--warning);">(étiquette boutique à refaire)</span>` : ' <span style="font-size:11px;color:var(--text-muted);">(article retiré du site à l\'approbation)</span>'}</td>
         <td style="white-space:nowrap;"><button class="btn btn-green" style="font-size:11px;padding:4px 10px;" onclick="depotSiteTraiter(${r.id},'approuver',this)">✓ Approuver</button>
         <button class="btn btn-red" style="font-size:11px;padding:4px 10px;" onclick="depotSiteTraiter(${r.id},'refuser',this)">Refuser</button></td>
       </tr>`).join('') + '</tbody></table></div></div>';
   } catch (e) { box.innerHTML = `<div style="color:var(--accent);font-size:12.5px;">Demandes : ${esc(e.message)}</div>`; }
 }
 async function depotSiteTraiter(id, action, btn) {
-  if (action === 'approuver' && !confirm('Approuver cette demande ?\n\n• Retrait / vendu ailleurs : stock à 0 + article retiré du site (à restituer physiquement).\n• Prix : appliqué sur Shopify immédiatement — pense à refaire l\'étiquette en boutique.')) return;
+  if (action === 'approuver' && !(await nvConfirm('Approuver cette demande ?\n\n• Retrait / vendu ailleurs : stock à 0 + article retiré du site (à restituer physiquement).\n• Prix : appliqué sur Shopify immédiatement — pense à refaire l\'étiquette en boutique.', { ok: 'Approuver' }))) return;
   if (btn) btn.disabled = true;
   try {
     const r = await fetch(`${BACKEND_URL}/depot/admin/demandes/${id}/traiter`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action }) });
@@ -6033,7 +6063,7 @@ async function loadDepots() {
     if (!rows || !rows.length) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:30px;color:var(--text-muted);">Aucun dépôt-vente</td></tr>'; if (summary) summary.textContent = ''; return; }
     const toPay = rows.filter(r => r.depot_status === 'vendu' && r.payment_status !== 'regle');
     const due = toPay.reduce((a, r) => a + (parseFloat(r.depositor_due) || 0), 0);
-    if (summary) summary.textContent = `${rows.length} dépôt(s) · ${toPay.length} à payer (${due.toFixed(2)}€)`;
+    if (summary) summary.textContent = `${rows.length} dépôt(s) · ${toPay.length} à payer (${nvEur(due)})`;
     tbody.innerHTML = rows.map(r => {
       const dep = _escD(r.depositor_name) + (r.depositor_phone ? ` · ${_escD(r.depositor_phone)}` : '');
       const depose = r.purchased_at ? new Date(r.purchased_at).toLocaleDateString('fr-FR') : '—';
@@ -6049,25 +6079,25 @@ async function loadDepots() {
       }
       const dueVal = parseFloat(r.depositor_due) || 0;
       const saleVal = parseFloat(r.estimated_price) || 0;
-      const due2 = dueVal.toFixed(2) + '€';
-      const vente = saleVal > 0 ? saleVal.toFixed(2) + '€' : '—';
+      const due2 = nvEur(dueVal);
+      const vente = saleVal > 0 ? nvEur(saleVal) : '—';
       let marge = '—';
       if (saleVal > 0) {
         const m = saleVal - dueVal, pct = Math.round((m / saleVal) * 100);
-        marge = `<span style="color:${m >= 0 ? 'var(--success)' : 'var(--accent)'};font-weight:600;">${m.toFixed(2)}€ (${pct}%)</span>`;
+        marge = `<span style="color:${m >= 0 ? 'var(--success)' : 'var(--accent)'};font-weight:600;">${nvEur(m)} (${pct}%)</span>`;
       }
       const rowBg = (r.overdue && r.depot_status === 'en_depot') ? 'background:#FFF8F8;' : '';
       return `<tr style="${rowBg}"><td><strong>${_escD(r.product_name)}</strong>${r.brand ? '<br><span style="font-size:11px;color:var(--text-muted);">' + _escD(r.brand) + '</span>' : ''}</td><td>${dep}</td><td>${due2}</td><td>${vente}</td><td>${marge}</td><td>${depose}</td><td>${limite}</td><td>${statut}</td><td>${action}</td></tr>`;
     }).join('');
-  } catch (e) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:20px;color:var(--accent);">Erreur : ' + e.message + '</td></tr>'; }
+  } catch (e) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:20px;color:var(--accent);">Erreur : ' + e.message + '</td></tr>'; nvLoadFailed('depots'); }
 }
 async function markDepositPaid(id) {
-  if (!confirm('Confirmer : le déposant a bien été payé ?')) return;
+  if (!(await nvConfirm('Confirmer : le déposant a bien été payé ?', { ok: 'Marquer payé' }))) return;
   try { const r = await fetch(`${BACKEND_URL}/deposit/${id}`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ paymentStatus:'regle' }) }); if (!r.ok) throw new Error('HTTP '+r.status); showDashToast('Déposant payé ✓','success'); loadDepots(); }
   catch(e){ showDashToast('Erreur','error'); }
 }
 async function restituerDepot(id) {
-  if (!confirm('Marquer cet article comme restitué au déposant (invendu) ?')) return;
+  if (!(await nvConfirm('Marquer cet article comme restitué au déposant (invendu) ?', { ok: 'Marquer restitué' }))) return;
   try { const r = await fetch(`${BACKEND_URL}/deposit/${id}`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ depotStatus:'restitue' }) }); if (!r.ok) throw new Error('HTTP '+r.status); showDashToast('Article restitué','success'); loadDepots(); }
   catch(e){ showDashToast('Erreur','error'); }
 }
@@ -6082,7 +6112,7 @@ function objSelectedBoutique() {
 }
 function objMonthValue() { const el = document.getElementById('objMonthSel'); return (el && el.value) || ''; }
 function objQS() { const b = objSelectedBoutique(), m = objMonthValue(), p = []; if (b) p.push('boutique=' + encodeURIComponent(b)); if (m) p.push('month=' + encodeURIComponent(m)); return p.length ? ('?' + p.join('&')) : ''; }
-function fmtEur(n) { if (n == null) return '—'; return Number(n).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' €'; }
+function fmtEur(n) { if (n == null) return '—'; return nvEur(n, Number.isInteger(Number(n)) ? 0 : 2); }
 
 // --- Sélecteurs : mois (liste) + jours d'ouverture uniquement ---
 const OBJ_OPEN_DOW = { Lille: [1, 2, 3, 4, 5, 6], DK: [2, 3, 4, 5, 6] };
@@ -6146,7 +6176,7 @@ async function loadObjectif() {
     renderObjProgress(prog);
     renderObjEntries(list);
     objPrefillAmount();
-  } catch (e) {}
+  } catch (e) { nvLoadFailed('objectif'); }
   if (objIsAdmin()) loadObjOverview();
 }
 
@@ -6498,7 +6528,7 @@ const VINTED_CATS = ['Vêtements', 'Sneakers', 'Accessoires'];
 const VCAT_CLS = { 'Vêtements': 'vet', 'Sneakers': 'snk', 'Accessoires': 'acc' };
 function vEsc(s){ return esc(s); } // délègue au helper canonique
 function vintedParseDate(s){ if(!s) return 0; let m=/^(\d{2})\/(\d{2})\/(\d{4})/.exec(s); if(m) return Date.UTC(+m[3],+m[2]-1,+m[1]); m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s); if(m) return Date.UTC(+m[1],+m[2]-1,+m[3]); const t=Date.parse(s); return Number.isNaN(t)?0:t; }
-function vEur(a){ return a.prix_eur!=null ? (Number(a.prix_eur).toFixed(2)+' €') : '—'; }
+function vEur(a){ return nvEur(a.prix_eur); }
 function vGbp(a){ return a.prix_gbp!=null ? ('£'+Number(a.prix_gbp).toFixed(2)) : '—'; }
 function vIsEnCaisse(a){ const v=String(a.en_caisse||'').trim().toLowerCase(); return v!=='' && !['non','no','0','false','-'].includes(v); }
 function vIsFake(a){ return String(a.authenticite||'').trim().toUpperCase()==='FAKE'; }
@@ -6602,10 +6632,10 @@ function vSuggestBtn(a){
   const s=vintedSuggestCat(a.titre); if(!s) return '';
   return `<button class="vsugg" title="Suggestion automatique — cliquer pour appliquer" onclick="event.stopPropagation();vintedSetCatInline('${vEsc(a.uid)}','${s}')"><svg class=ic aria-hidden=true><use href=#i-sparkles></use></svg> ${s}</button>`;
 }
-function vintedBulkSuggest(){
+async function vintedBulkSuggest(){
   const list=(vintedView==='histo'?vintedHistoFiltered():vintedCaisseOrdered()).filter(a=>!a.categorie && vintedSuggestCat(a.titre));
   if(!list.length){ showDashToast('Aucune suggestion fiable à appliquer ici','warn'); return; }
-  if(!confirm(`Appliquer la catégorie suggérée à ${list.length} article(s) ?\n\nSeuls les titres clairs sont catégorisés ; les ambigus restent à faire à la main. Tu peux corriger ensuite.`)) return;
+  if(!(await nvConfirm(`Appliquer la catégorie suggérée à ${list.length} article(s) ?\n\nSeuls les titres clairs sont catégorisés ; les ambigus restent à faire à la main. Tu peux corriger ensuite.`, { ok: 'Appliquer' }))) return;
   const items=list.map(a=>({uid:a.uid, categorie:vintedSuggestCat(a.titre)}));
   items.forEach(it=>{ const a=vintedAll.find(x=>x.uid===it.uid); if(a) a.categorie=it.categorie; }); // optimiste
   vintedRenderKpis(); vintedRenderCurrent();
@@ -6639,7 +6669,7 @@ async function loadVinted(){
     vintedRenderStatusLine(); vintedRenderKpis(); vintedRenderYearSeg();
     vintedRenderCurrent();
   } catch(e){
-    document.getElementById('vintedRowsCaisse').innerHTML = `<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--accent);">Erreur de chargement : ${vEsc(e.message)}</td></tr>`;
+    document.getElementById('vintedRowsCaisse').innerHTML = `<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--accent);">Erreur de chargement : ${vEsc(e.message)}</td></tr>`; nvLoadFailed('vinted');
   }
 }
 function vintedRenderStatusLine(){
@@ -6736,9 +6766,9 @@ function vintedRenderKpis(){
     kpi(aTraiter,'À mettre en caisse'+catLbl,'var(--warning)','atraiter') +
     kpi(sansPrix,'Sans prix €'+catLbl,'var(--info)','sansprix') +
     kpi(enCaisse,'Mis en caisse ('+yLbl+')'+catLbl,'var(--success)','encaisse') +
-    kpi(Math.round(depense).toLocaleString('fr-FR')+' €','Dépensé ('+yLbl+')'+catLbl,'','depense') +
-    kpiInfo(_sumE(_cur).toLocaleString('fr-FR')+' €','Achetés ce mois-ci'+catLbl,'var(--info)',_cur.length+' article'+(_cur.length>1?'s':'')) +
-    kpiInfo(_sumE(_prevA).toLocaleString('fr-FR')+' €','Achetés en '+_prevLbl+catLbl,'',_prevA.length+' article'+(_prevA.length>1?'s':''));
+    kpi(nvEur(depense,0),'Dépensé ('+yLbl+')'+catLbl,'','depense') +
+    kpiInfo(nvEur(_sumE(_cur),0),'Achetés ce mois-ci'+catLbl,'var(--info)',_cur.length+' article'+(_cur.length>1?'s':'')) +
+    kpiInfo(nvEur(_sumE(_prevA),0),'Achetés en '+_prevLbl+catLbl,'',_prevA.length+' article'+(_prevA.length>1?'s':''));
 }
 function vintedSwitchViewTo(v){ vintedSwitchView(v, document.querySelector(`#tab-vinted .vseg-view .vseg-btn[data-view="${v}"]`)); }
 function vintedKpiGo(which){
@@ -6791,7 +6821,7 @@ function vintedRenderStats(){
     <tr>
       <td style="font-weight:600;">${esc(lblMois(k))}</td>
       <td class="num">${o.n}</td>
-      <td class="num" style="font-weight:600;">${Math.round(o.eur).toLocaleString('fr-FR')} €</td>
+      <td class="num" style="font-weight:600;">${nvEur(o.eur,0)}</td>
       <td class="num" style="color:var(--success);">${o.caisse}</td>
       <td class="num" ${o.fake?'style="color:var(--accent);font-weight:600;"':'style="color:var(--text-soft);"'}>${o.fake}</td>
       <td class="num" ${o.remb?'style="color:var(--violet);font-weight:600;"':'style="color:var(--text-soft);"'}>${o.remb}</td>
@@ -6844,7 +6874,7 @@ function vintedRowHtml(a, view){
   const enc = vIsEnCaisse(a);
   const anomalie = vPriceAnomaly(a) ? `<span class="vanomalie" title="Prix € incohérent avec le prix £ — match Revolut à vérifier"><svg class=ic aria-hidden=true><use href=#i-triangle-alert></use></svg></span>` : '';
   const eur = a.prix_eur!=null
-    ? `<span class="veur">${Number(a.prix_eur).toFixed(2)} €</span>${anomalie}${vCopyBtn(Number(a.prix_eur).toFixed(2),'le prix €')}`
+    ? `<span class="veur">${nvEur(a.prix_eur)}</span>${anomalie}${vCopyBtn(Number(a.prix_eur).toFixed(2),'le prix €')}`
     : `<span class="veur miss">—</span>`;
   // N° de carton Reship, discrètement sous la transaction (rien si non relié).
   const cartonLine = a.reship_carton_id
@@ -6882,7 +6912,7 @@ function vintedRowHtml(a, view){
     ? `<td class="vchk-cell" onclick="event.stopPropagation()"><input type="checkbox" class="vchk" value="${vEsc(a.uid)}" ${vintedSelected.has(a.uid)?'checked':''} onclick="vintedToggleCheck(this)" title="Sélectionner pour la mise en caisse groupée"/></td>`
     : '';
   return `<tr onclick="openVintedFiche('${vEsc(a.uid)}')">
-    ${checkCell}<td style="white-space:nowrap;color:var(--text-muted);max-width:120px;overflow:hidden;text-overflow:ellipsis;" title="${vEsc(a.date_achat||'')}">${vEsc(a.date_achat||'—')}</td>
+    ${checkCell}<td style="white-space:nowrap;color:var(--text-muted);max-width:120px;overflow:hidden;text-overflow:ellipsis;" title="${vEsc(nvDate(a.date_achat))}">${vEsc(nvDate(a.date_achat)||'—')}</td>
     <td><div style="display:flex;align-items:center;">${thumb}<div style="min-width:0;overflow-wrap:anywhere;"><div style="font-weight:600;line-height:1.25;">${vEsc(a.titre||'(sans titre)')}</div><div style="color:var(--text-muted);font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${vEsc(a.vendeur||'—')} ${vListePill(a)}${vBundlePill(a)}${(!enc&&!fake&&!refunded)?vLocPill(a):''}</div></div></div></td>
     <td style="white-space:nowrap;"><span style="color:var(--text-muted);">${vGbp(a)}</span> · ${eur}</td>
     <td style="white-space:nowrap;">${tx}</td>
@@ -6897,11 +6927,11 @@ function vintedSetCatInline(uid, value){
     .then(r=>r.json()).then(d=>{ if(!d||!d.ok){ a.categorie=prev; showDashToast('Échec écriture catégorie','error'); vintedRenderCurrent(); } else showDashToast('Catégorie enregistrée ✓','success'); })
     .catch(()=>{ a.categorie=prev; showDashToast('Erreur réseau','error'); vintedRenderCurrent(); });
 }
-function vintedEncaisseRow(uid){
+async function vintedEncaisseRow(uid){
   const a=vintedAll.find(x=>x.uid===uid); if(!a) return;
   if(vIsFake(a)){ showDashToast('Article FAKE : pas de mise en caisse','warn'); return; }
   if(vIsRefunded(a)){ showDashToast('Article remboursé : pas de mise en caisse','warn'); return; }
-  if(vIsBundle(a) && a.prix_eur==null){ if(!confirm('Prix € à renseigner — article issu d\'un bundle, le prix doit être réparti à la main entre les lignes du lot.\n\nMettre en caisse quand même ?')) return; }
+  if(vIsBundle(a) && a.prix_eur==null){ if(!(await nvConfirm('Prix € à renseigner — article issu d\'un bundle, le prix doit être réparti à la main entre les lignes du lot.\n\nMettre en caisse quand même ?', { ok: 'Mettre en caisse' }))) return; }
   a.en_caisse='Oui'; a.en_caisse_at=new Date().toISOString();
   vintedRenderKpis(); setTimeout(vintedRenderCurrent,0); // defer : le bouton déclencheur est retiré au re-render
   showDashToast('Mis en caisse ✓','success');
@@ -6963,9 +6993,9 @@ function vintedConfirm({title,message,confirmLabel,danger}){
   });
 }
 function vintedConfirmResolve(v){ const r=_vConfirmResolve; _vConfirmResolve=null; document.getElementById('vintedConfirmModal').classList.remove('active'); if(r) r(v); }
-function vintedDecaisseRow(uid){
+async function vintedDecaisseRow(uid){
   const a=vintedAll.find(x=>x.uid===uid); if(!a) return;
-  if(!confirm('Annuler la mise en caisse de cet article ?\nIl repassera dans « à traiter ».')) return;
+  if(!(await nvConfirm('Annuler la mise en caisse de cet article ?\nIl repassera dans « à traiter ».', { ok: 'Remettre à traiter' }))) return;
   const prevEc=a.en_caisse, prevAt=a.en_caisse_at;
   a.en_caisse=''; a.en_caisse_at=null;
   vintedRenderKpis(); setTimeout(vintedRenderCurrent,0);
@@ -7023,7 +7053,7 @@ function openVintedFiche(uid){
   const stEl=document.getElementById('vfStatut'); stEl.textContent=enc?'En caisse':'À mettre en caisse'; stEl.className='vtag '+(enc?'encaisse':'acaisse');
   const lst=vintedListeOf(a); const lEl=document.getElementById('vfListe'); lEl.textContent=lst+' liste'; lEl.className='vlist vlist-'+lst;
   document.getElementById('vfBundle').innerHTML = vBundlePill(a); // badge bundle (+ clic = voir le lot)
-  document.getElementById('vfDate').textContent=a.date_achat||'—';
+  document.getElementById('vfDate').textContent=nvDate(a.date_achat)||'—';
   document.getElementById('vfGbp').textContent=vGbp(a);
   document.getElementById('vfEur').textContent=vEur(a);
   document.getElementById('vfStatutV').textContent=a.statut||'—';
@@ -7053,14 +7083,14 @@ function openVintedFiche(uid){
 function vintedCloseFiche(){ document.getElementById('vintedFiche').classList.remove('active'); vintedCurrentUid=null; }
 function vintedCopy(btn,val){ try{ navigator.clipboard&&navigator.clipboard.writeText(val); }catch(_){}; const t=btn.textContent; btn.textContent='copié ✓'; setTimeout(()=>btn.textContent=t,1200); }
 
-function vintedSave(encaisse){
+async function vintedSave(encaisse){
   const uid=vintedCurrentUid; const a=vintedAll.find(x=>x.uid===uid);
   if(!a){ showDashToast('Article introuvable dans la liste — clique sur « Actualiser » puis rouvre la fiche','error'); return; }
   const fields={ categorie:document.getElementById('vfCat').value, authenticite:document.getElementById('vfAuth').value, note:document.getElementById('vfNote').value, emplacement_2:document.getElementById('vfLoc').value };
   // Un article fake ou remboursé ne peut pas être mis en caisse → on enregistre les champs sans encaisser.
   if(encaisse && (fields.authenticite==='FAKE' || vIsRefunded(a))){ showDashToast('Article fake/remboursé : enregistré sans mise en caisse','warn'); encaisse=false; }
   // Bundle sans prix € : on avertit (sans bloquer — Louis reste maître).
-  if(encaisse && vIsBundle(a) && a.prix_eur==null){ if(!confirm('Prix € à renseigner — article issu d\'un bundle, le prix doit être réparti à la main entre les lignes du lot.\n\nMettre en caisse quand même ?')) encaisse=false; }
+  if(encaisse && vIsBundle(a) && a.prix_eur==null){ if(!(await nvConfirm('Prix € à renseigner — article issu d\'un bundle, le prix doit être réparti à la main entre les lignes du lot.\n\nMettre en caisse quand même ?', { ok: 'Mettre en caisse' }))) encaisse=false; }
   // article suivant à traiter (avant d'appliquer, dans l'ordre courant) pour enchaîner
   let nextUid=null;
   if(encaisse && vintedView==='caisse'){ const list=vintedCaisseOrdered(); const i=list.findIndex(x=>x.uid===uid); nextUid = i>=0 ? (list[i+1]&&list[i+1].uid) : null; }
@@ -7085,7 +7115,7 @@ async function vintedLienDiag(btn){
   try{
     const d=await api('/vinted/lien-diagnostic');
     const fmtD=(x)=>x?new Date(x).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'jamais';
-    alert('Diagnostic du lien Vinted ↔ Reship\n\n'+d.verdicts.map(v=>'• '+v).join('\n\n')+
+    await nvAlert('Diagnostic du lien Vinted ↔ Reship\n\n'+d.verdicts.map(v=>'• '+v).join('\n\n')+
       '\n\n— Détails —'+
       '\nSessions Vinted : '+(d.sessions.length?d.sessions.map(s=>`${s.account_label} ${s.status==='active'?'✅':'🔴 '+s.status}${s.last_error?' ('+s.last_error+')':''}`).join(' · '):'aucune')+
       '\nDernière synchro Registre Reship : '+fmtD(d.dates.derniere_synchro_reship)+
@@ -7194,11 +7224,11 @@ async function vintedAuditEncaisse(){
             it.tracking_code?('tracking '+vEsc(it.tracking_code)+(it.tstatus?(' · '+vEsc(it.tstatus)):'')):
             (it.tstatus?vEsc(it.tstatus):'—');
           return `<div style="display:flex;gap:8px;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);font-size:12.5px;">
-            <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;" onclick="openVintedFiche('${vEsc(escJs(it.uid))}')">${it.marque_puis_perdu?'⚠️ ':''}${vEsc(it.titre||'(sans titre)')} <span style="color:var(--text-muted);">· ${vEsc(it.vendeur||'—')} · ${vEsc(it.date_achat||'')}</span></span>
+            <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;" onclick="openVintedFiche('${vEsc(escJs(it.uid))}')">${it.marque_puis_perdu?'⚠️ ':''}${vEsc(it.titre||'(sans titre)')} <span style="color:var(--text-muted);">· ${vEsc(it.vendeur||'—')} · ${vEsc(nvDate(it.date_achat))}</span></span>
             <span style="color:var(--text-muted);white-space:nowrap;">${it.transaction_id?('#'+vEsc(it.transaction_id)+' · '):''}${st}</span>
           </div>`;
         }).join('');
-        html+=`<details style="margin:6px 0;"><summary style="cursor:pointer;font-weight:700;">${label} — ${B.n} article(s)${B.valeur?` · ~${Number(B.valeur).toLocaleString('fr-FR')} €`:''}</summary>
+        html+=`<details style="margin:6px 0;"><summary style="cursor:pointer;font-weight:700;">${label} — ${B.n} article(s)${B.valeur?` · ~${nvEur(B.valeur,0)}`:''}</summary>
           <div style="font-size:12px;color:var(--text-muted);margin:4px 0 6px;">${expl}</div>${rows}${B.n>(B.items||[]).length?`<div style="font-size:12px;color:var(--text-muted);padding:4px 0;">… et ${B.n-(B.items||[]).length} autre(s)</div>`:''}</details>`;
       }
     }
@@ -7229,7 +7259,7 @@ async function vintedReceptionListe(){
     const d=await (await fetch(`${BACKEND_URL}/vinted/reship/cartons`)).json();
     if(!d.ok){ box.innerHTML='<div style="color:var(--accent);padding:14px;">Erreur : '+vEsc(d.erreur||'?')+'</div>'; return; }
     const cartons=d.cartons||[];
-    const fmtDate=iso=>{ if(!iso) return '—'; const dt=new Date(iso); return isNaN(dt)?'—':dt.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'}); };
+    const fmtDate=iso=>{ if(!iso) return '—'; const dt=new Date(iso); return isNaN(dt)?'—':dt.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'}); };
     // Fraîcheur du miroir Registre Reship + synchro manuelle (sinon on attend le cron horaire
     // sans le savoir — « 2 cartons arrivent et aucune trace dans l'app »).
     const _ls=d.lastReshipSync?new Date(d.lastReshipSync):null;
@@ -7357,7 +7387,7 @@ function vintedRenderCarton(){
     const lotPill=lot?(()=>{ const m=vBundleMatch(a.note); const lbl=m?`BUNDLE ${m.x}/${m.y}`:'BUNDLE'; return `<span class="vbundle" style="cursor:default;" title="Article issu d'un bundle — même transaction, regroupé à la suite"><svg class=ic aria-hidden=true><use href=#i-package></use></svg> ${lbl}</span>`; })():'';
     const eurNum=a.prix_eur!=null?Number(a.prix_eur).toFixed(2):null;
     // Prix € = grosse pastille cliquable (tap = copie), plus le petit coin grisé introuvable.
-    const eur=eurNum!=null?vCartonCopyChip(eurNum,`${eurNum} €`,'le prix €'):'<span class="veur miss">—</span>';
+    const eur=eurNum!=null?vCartonCopyChip(eurNum,nvEur(eurNum),'le prix €'):'<span class="veur miss">—</span>';
     const img=a.reship_photo_2||a.reship_photo_1;
     // Vignette article visible directement (photo_2 = l'article, pas le bordereau) ; clic = plein écran.
     const thumb=img?`<a href="${vEsc(img)}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><img loading="lazy" decoding="async" width="44" height="44" src="${vEsc(img)}" class="vcarton-thumb-img"></a>`:'';
@@ -7371,7 +7401,7 @@ function vintedRenderCarton(){
       : en?`<span class="vtag encaisse">En caisse</span>`:'';
     // Ligne cliquable → fiche article complète (mêmes infos que la liste de l'onglet Vinted).
     return `<tr onclick="openVintedFiche('${vEsc(escJs(a.uid))}')" style="cursor:pointer;${en?'opacity:.5;':''}${lot?'box-shadow:inset 3px 0 0 #E0A106;':''}">
-      <td style="white-space:nowrap;color:var(--text-muted);font-size:12px;">${vEsc(a.date_achat||'—')}</td>
+      <td style="white-space:nowrap;color:var(--text-muted);font-size:12px;">${vEsc(nvDate(a.date_achat)||'—')}</td>
       <td><div style="font-weight:600;line-height:1.25;display:flex;align-items:center;">${thumb}<span>${vEsc(a.titre||'(sans titre)')}</span></div>
         <div style="color:var(--text-muted);font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${vEsc(a.vendeur||'—')} ${vListePill(a)}${lotPill}</div></td>
       <td style="white-space:nowrap;font-size:12.5px;"><span style="color:var(--text-muted);">${vGbp(a)}</span> · ${eur}</td>
@@ -7461,12 +7491,12 @@ async function vintedRelierColis(pid,cartonId){
       if(!achats.length){ list.innerHTML='<div style="color:var(--text-muted);padding:10px;">Aucun achat sans colis ne correspond.</div>'; return; }
       list.innerHTML=achats.map(a=>`<div class="vrel-item" style="padding:9px 10px;margin-bottom:6px;border:1px solid var(--border);border-radius:10px;cursor:pointer;">
           <div style="font-weight:600;">${vEsc(a.titre||'(sans titre)')}${a.nb>1?` <span style="font-size:11px;color:var(--warning);"><svg class=ic aria-hidden=true><use href=#i-package></use></svg> lot de ${a.nb}</span>`:''}</div>
-          <div style="font-size:12px;color:var(--text-muted);">${vEsc(a.date_achat||'—')} · ${vEsc(a.vendeur||'—')} · #${vEsc(a.transaction_id)}${a.prix_eur!=null?' · '+Number(a.prix_eur).toFixed(2)+' €':''}</div>
+          <div style="font-size:12px;color:var(--text-muted);">${vEsc(nvDate(a.date_achat)||'—')} · ${vEsc(a.vendeur||'—')} · #${vEsc(a.transaction_id)}${a.prix_eur!=null?' · '+nvEur(a.prix_eur):''}</div>
         </div>`).join('')+(d.total>achats.length?`<div style="font-size:12px;color:var(--text-muted);padding:6px;">… ${d.total-achats.length} autre(s) — affine la recherche.</div>`:'');
       [...list.querySelectorAll('.vrel-item')].forEach((el,i)=>{
         const a=achats[i];
         el.onclick=async()=>{
-          if(!confirm(`Relier ce colis à « ${a.titre||a.transaction_id} »${a.nb>1?` (lot de ${a.nb} articles)`:''} ?`)) return;
+          if(!(await nvConfirm(`Relier ce colis à « ${a.titre||a.transaction_id} »${a.nb>1?` (lot de ${a.nb} articles)`:''} ?`, { ok: 'Relier' }))) return;
           try{
             const r=await fetch(`${BACKEND_URL}/vinted/reship/colis/${encodeURIComponent(pid)}/relier`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({transactionId:a.transaction_id})});
             const dd=await r.json().catch(()=>({}));
@@ -7525,8 +7555,8 @@ async function vintedReouvrirCarton(id){
   catch(e){ showDashToast('Erreur réseau','error'); }
 }
 async function vintedColisManuel(id){
-  const titre=prompt('Titre / description du colis non listé (obligatoire) :'); if(titre===null) return;
-  const tx=prompt('Transaction Vinted (optionnel) :')||'';
+  const titre=await nvPrompt('Titre / description du colis non listé (obligatoire) :'); if(titre===null) return;
+  const tx=(await nvPrompt('Transaction Vinted (optionnel) :'))||'';
   if(!titre.trim() && !tx.trim()){ showDashToast('Titre ou transaction requis','warn'); return; }
   try{
     const d=await (await fetch(`${BACKEND_URL}/vinted/reship/carton/${encodeURIComponent(id)}/colis-manuel`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({titre:titre.trim(),transaction_id:tx.trim(),note:''})})).json();
@@ -7586,7 +7616,7 @@ async function vintedLoadReship(){
 }
 // Supprimer une session Vinted (compte banni / abandonné) — le scan ne tentera plus ce compte.
 async function vintedSupprSession(label){
-  if(!confirm(`Supprimer la session « ${label} » ?\n\nÀ faire pour un compte BANNI ou abandonné : le scan ne le tentera plus. Ses achats passés se relient à la main (vue carton → « Relier à un achat »).`)) return;
+  if(!(await nvConfirm(`Supprimer la session « ${label} » ?\n\nÀ faire pour un compte BANNI ou abandonné : le scan ne le tentera plus. Ses achats passés se relient à la main (vue carton → « Relier à un achat »).`, { ok: 'Supprimer', danger: true }))) return;
   try{
     const r=await fetch(`${BACKEND_URL}/vinted/session/${encodeURIComponent(label)}`,{method:'DELETE'});
     const d=await r.json().catch(()=>({}));
@@ -7643,8 +7673,8 @@ function vintedRevolutFileChosen(input){
       const prev=await (await fetch(`${BACKEND_URL}/vinted/import-revolut`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({csv,commit:false})})).json();
       if(!prev.ok){ showDashToast('Erreur import : '+(prev.erreur||'?'),'error'); return; }
       const msg=`Relevé Revolut analysé :\n\n• ${prev.paiements} paiements Vinted détectés\n• ${prev.matchees} associés à un article sans prix €\n• ${prev.ambigues} ambigus (non écrits)\n• ${prev.non_matchees} sans correspondance\n\nÉcrire les ${prev.matchees} prix € dans le Sheet ?`;
-      if(!prev.matchees){ alert('Aucun prix € à remplir (0 correspondance).'); return; }
-      if(!confirm(msg)) return;
+      if(!prev.matchees){ await nvAlert('Aucun prix € à remplir (0 correspondance).'); return; }
+      if(!(await nvConfirm(msg, { ok: 'Écrire les prix' }))) return;
       // 2) commit
       const res=await (await fetch(`${BACKEND_URL}/vinted/import-revolut`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({csv,commit:true})})).json();
       if(!res.ok){ showDashToast('Erreur écriture : '+(res.erreur||'?'),'error'); return; }
@@ -7771,7 +7801,7 @@ async function pdvImportVentes(input) {
       kQte = find('Quantité', 'Quantite'), kRem = find('Remise'), kPR = find('PrixDeRevient', 'Prix De Revient'), kHT = find('TotalHT'), kTVA = find('TotalTVA'), kTTC = find('TotalTTC'), kMarge = find('Marge'), kDep = find('Deposant', 'Déposant');
     if (!kNum || !kTTC) { showDashToast('Colonnes Numéro / TotalTTC introuvables', 'error'); set('Importer ventes (Table.xlsx)', false); return; }
     const mapped = rows.map(r => ({ ticket: kNum ? r[kNum] : null, date: pdvToIso(kDate ? r[kDate] : null), code_produit: kCode ? r[kCode] : null, categorie: kArbo ? r[kArbo] : null, libelle: kLib ? r[kLib] : null, quantite: kQte ? r[kQte] : null, remise: kRem ? r[kRem] : null, prix_revient: kPR ? r[kPR] : null, total_ht: kHT ? r[kHT] : null, total_tva: kTVA ? r[kTVA] : null, total_ttc: kTTC ? r[kTTC] : null, marge: kMarge ? r[kMarge] : null, deposant: kDep ? r[kDep] : null }));
-    if (!confirm(`Importer ${mapped.length} lignes de ventes depuis « ${file.name} » ?\n\n⚠️ Remplace les ventes PDV actuelles.`)) { set('Importer ventes (Table.xlsx)', false); return; }
+    if (!(await nvConfirm(`Importer ${mapped.length} lignes de ventes depuis « ${file.name} » ?\n\n⚠️ Remplace les ventes PDV actuelles.`, { ok: 'Remplacer', danger: true }))) { set('Importer ventes (Table.xlsx)', false); return; }
     set('Import…', true);
     const res = await (await fetch(`${BACKEND_URL}/pdv/import/ventes`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rows: mapped, filename: file.name }) })).json();
     if (!res.ok) { showDashToast('Erreur : ' + (res.erreur || '?'), 'error'); set('Importer ventes (Table.xlsx)', false); return; }
@@ -7791,7 +7821,7 @@ async function pdvImportReglements(input) {
     const kDate = find('Date Règlement', 'Date Reglement'), kMode = find('Mode Règlement', 'Mode Reglement', 'Mode'), kDoc = find('Numéro Doc', 'Numero Doc'), kMont = find('Montant Règlement', 'Montant Reglement', 'Montant');
     if (!kDoc || !kMode) { showDashToast('Colonnes Numéro Doc / Mode introuvables', 'error'); set('Importer règlements', false); return; }
     const mapped = rows.map(r => ({ ticket: kDoc ? r[kDoc] : null, mode: kMode ? r[kMode] : null, montant: kMont ? r[kMont] : null, date: pdvToIso(kDate ? r[kDate] : null) }));
-    if (!confirm(`Importer ${mapped.length} règlements depuis « ${file.name} » ?\n\n⚠️ Remplace les règlements PDV actuels.`)) { set('Importer règlements', false); return; }
+    if (!(await nvConfirm(`Importer ${mapped.length} règlements depuis « ${file.name} » ?\n\n⚠️ Remplace les règlements PDV actuels.`, { ok: 'Remplacer', danger: true }))) { set('Importer règlements', false); return; }
     set('Import…', true);
     const res = await (await fetch(`${BACKEND_URL}/pdv/import/reglements`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rows: mapped, filename: file.name }) })).json();
     if (!res.ok) { showDashToast('Erreur : ' + (res.erreur || '?'), 'error'); set('Importer règlements', false); return; }
@@ -7819,7 +7849,7 @@ async function loadPdvVentes() {
     });
     if (info) { const iv = d.import_ventes, ir = d.import_reglements; info.textContent = (iv ? `Ventes : ${iv.nb_articles} lignes · ${new Date(iv.imported_at).toLocaleDateString('fr-FR')}` : 'Aucune vente importée') + (ir ? ` · Règlements : ${ir.nb_articles}` : ' · ⚠ règlements non importés'); }
     pdvvPopulateFilters(); pdvvRender();
-  } catch (e) { if (info) info.textContent = 'Erreur de chargement'; }
+  } catch (e) { if (info) info.textContent = 'Erreur de chargement'; nvLoadFailed('pdvventes'); }
 }
 function pdvvPopulateFilters() {
   const years = [...new Set(pdvVentes.map(v => v._year).filter(Boolean))].sort((a, b) => b - a);
@@ -7971,7 +8001,7 @@ async function pdvsImport(input) {
     const kCB = find('Code-barres', 'Code-barre', 'Codebarres', 'Codebarre', 'CodeBarre', 'Code Barre', 'EAN', 'EAN13', 'Gencod', 'Gencode', 'Code EAN', 'CodeEAN');
     const mapped = rows.map(r => ({ reference: kRef ? r[kRef] : null, code_barre: kCB ? r[kCB] : null, designation: kDes ? r[kDes] : null, prix_achat: kAchat ? r[kAchat] : null, prix_ttc: kTTC ? r[kTTC] : null, stock: kStock ? r[kStock] : null, nom_deposant: kDep ? r[kDep] : null, contrat: kContrat ? r[kContrat] : null }));
     if (!kCB) console.info('[PDV stock] aucune colonne code-barres détectée dans', file.name, '— entêtes:', Object.keys(rows[0] || {}).join(' | '));
-    if (!confirm(`Importer ${mapped.length} articles (contrôle stock) depuis « ${file.name} » (onglet ${sheetName}) ?\n\n⚠️ Remplace l'état stock actuel.`)) { set('Importer contrôle stock (Produits.xlsx)', false); return; }
+    if (!(await nvConfirm(`Importer ${mapped.length} articles (contrôle stock) depuis « ${file.name} » (onglet ${sheetName}) ?\n\n⚠️ Remplace l'état stock actuel.`, { ok: 'Remplacer', danger: true }))) { set('Importer contrôle stock (Produits.xlsx)', false); return; }
     set('Import…', true);
     const res = await (await fetch(`${BACKEND_URL}/pdv/import`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rows: mapped, filename: file.name }) })).json();
     if (!res.ok) { showDashToast('Erreur : ' + (res.erreur || '?'), 'error'); set('Importer contrôle stock (Produits.xlsx)', false); return; }
@@ -7987,7 +8017,7 @@ async function loadPdvStock() {
     pdvStock = (d.produits || []).map(p => { const achat = p.prix_achat != null ? Number(p.prix_achat) : null; const ttc = p.prix_vente_ttc != null ? Number(p.prix_vente_ttc) : null; return { ...p, prix_achat: achat, prix_vente_ttc: ttc, stock: p.stock != null ? Number(p.stock) : null, _marge: (achat != null && ttc != null) ? ttc - achat : null, _enstock: p.statut === 'En stock' }; });
     const di = d.dernier_import; if (info) info.textContent = di ? `Dernier import : ${di.nb_articles} art. · ${new Date(di.imported_at).toLocaleDateString('fr-FR')} · ${vEsc(di.imported_by || '?')}` : 'Aucun import — importe Produits.xlsx';
     pdvsPopulateFilters(); pdvsRender();
-  } catch (e) { if (info) info.textContent = 'Erreur de chargement'; }
+  } catch (e) { if (info) info.textContent = 'Erreur de chargement'; nvLoadFailed('pdvstock'); }
 }
 function pdvsPopulateFilters() {
   const cats = [...new Set(pdvStock.map(p => p.categorie).filter(Boolean))].sort();
@@ -8164,7 +8194,7 @@ async function veilleRenderOverview(){
     body.innerHTML=html;
     veilleRenderScanLog();
     veilleRenderDailyCompare();
-  } catch(e){ body.innerHTML=veilleErr(e); }
+  } catch(e){ body.innerHTML=veilleErr(e); nvLoadFailed('veille'); }
 }
 // Historique des scans de veille : voir d'un coup d'œil si/quand chaque boutique est passée (✓) ou a échoué (⚠ raison).
 async function veilleRenderScanLog(){
@@ -8248,7 +8278,7 @@ async function veilleRenderDetail(id){
     veilleRenderProducts(id);
     const _dc=document.createElement('div'); _dc.id='veilleDailyCompare'; _dc.style.marginTop='18px'; body.appendChild(_dc);
     veilleRenderDailyCompare(id);
-  } catch(e){ body.innerHTML=veilleErr(e); }
+  } catch(e){ body.innerHTML=veilleErr(e); nvLoadFailed('veille'); }
 }
 
 async function veilleRenderProducts(id){
@@ -9335,7 +9365,7 @@ async function loadSoldesCatalog(force) {
       const c=document.getElementById('soldesCount'); if(c) c.textContent += ' · synchronisation du catalogue…';
       _soldesPartialRetry=setTimeout(()=>loadSoldesCatalog(false), 7000);
     }
-  } catch(e){ document.getElementById('soldesTable').innerHTML='<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--accent);">Erreur de chargement</td></tr>'; }
+  } catch(e){ document.getElementById('soldesTable').innerHTML='<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--accent);">Erreur de chargement</td></tr>'; nvLoadFailed('soldes'); }
 }
 
 let _soldesSearchT=null;
@@ -9379,7 +9409,7 @@ function soldesRowHtml(p) {
   const catIcon=CAT_ICO[p.category]||'';
   const price=Number(p.price||0), sale=(p.salePrice!=null?Number(p.salePrice):null);
   const disc=(sale!=null && price>0)?Math.round((1-sale/price)*100):null;
-  const remise=(sale!=null)?`<span style="color:var(--accent);font-weight:600;">−${(price-sale).toFixed(2)}€${disc!=null?` (−${disc}%)`:''}</span>`:'—';
+  const remise=(sale!=null)?`<span style="color:var(--accent);font-weight:600;">−${nvEur((price-sale))}${disc!=null?` (−${disc}%)`:''}</span>`:'—';
   let badge='<span style="color:var(--text-muted);font-size:11px;">—</span>';
   if(p.sold) badge='<span class="badge" style="background:var(--success-dim);color:var(--success);"><svg class=ic aria-hidden=true><use href=#i-banknote></use></svg> vendu</span>';
   else if(sale!=null){
@@ -9397,8 +9427,8 @@ function soldesRowHtml(p) {
   return `<tr data-pid="${p.id}">
     <td data-label="Article" class="cell-article"><div class="stock-art">${img}<div class="meta"><div class="t">${esc(p.title||'')}</div><div class="v">${catIcon} ${esc(p.brand)||'—'}${p.barcode?(' · '+esc(p.barcode)):''}</div></div></div></td>
     <td data-label="Boutique">${channelBadge(p.boutique)}</td>
-    <td data-label="Prix actuel" style="font-weight:600;">${price.toFixed(2)}€</td>
-    <td data-label="Prix soldé">${sale!=null?Number(sale).toFixed(2)+' €':'—'}</td>
+    <td data-label="Prix actuel" style="font-weight:600;">${nvEur(price)}</td>
+    <td data-label="Prix soldé">${sale!=null?nvEur(sale):'—'}</td>
     <td data-label="Remise">${remise}</td>
     <td data-label="Statut">${badge}${etiq}</td>
     <td data-label="Fiche" style="white-space:nowrap;"><a href="${esc(p.shopifyAdminUrl)}" target="_blank" class="link-btn">Shopify ↗</a></td>
@@ -9449,7 +9479,7 @@ async function soldesRemove(id) {
 // Admin : retire le statut "introuvable" d'un article
 async function soldesAdminClearNotFound(id) {
   const p=soldesCatalog.find(x=>x.id===id); if(!p) return;
-  if(!confirm(`Retirer le statut « introuvable » de « ${p.title||'cet article'} » ?`)) return;
+  if(!(await nvConfirm(`Retirer le statut « introuvable » de « ${p.title||'cet article'} » ?`, { ok: 'Retirer le statut' }))) return;
   try {
     const res=await fetch(`${BACKEND_URL}/sales/notfound`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({productId:id, notFound:false, employee:DASH_EMPLOYEE||null})});
     if(!res.ok){ const e=await res.json().catch(()=>({})); showDashToast('Erreur : '+(e.error||res.status),'error'); return; }
@@ -9463,7 +9493,7 @@ async function soldesPrefill() {
   if(!(val>=0)||Number.isNaN(val)){ showDashToast('Entre une valeur','warn'); return; }
   const data=soldesFiltered();
   if(!data.length){ showDashToast('Aucun article affiché','warn'); return; }
-  if(!confirm(`Pré-remplir le prix soldé de ${data.length} article(s) affiché(s) ?\n\nTu pourras ensuite modifier chaque prix à la main. Rien n'est poussé sur Shopify.`)) return;
+  if(!(await nvConfirm(`Pré-remplir le prix soldé de ${data.length} article(s) affiché(s) ?\n\nTu pourras ensuite modifier chaque prix à la main. Rien n'est poussé sur Shopify.`, { ok: 'Pré-remplir' }))) return;
   const items=data.map(p=>{
     let sp;
     if(mode==='pct') sp=Math.max(0,+(p.price*(1-val/100)).toFixed(2));
@@ -9486,7 +9516,7 @@ async function soldesApply() {
   let s; try { s = await api('/sales/summary'); } catch(_) { showDashToast('Récap indisponible','error'); return; }
   if(!s.prepared){ showDashToast('Aucun prix préparé','warn'); return; }
   if(!s.pending){ showDashToast('Tout est déjà appliqué et à jour ✓','success'); return; }
-  if(!confirm(`Appliquer les soldes sur Shopify ?\n\n• ${s.pending} article(s) à pousser (nouveaux/modifiés)\n• ${s.prepared} soldés au total\n• Remise totale : ${fmt(s.totalDiscount)}\n\nLes prix passeront en soldé, l'ancien prix en prix barré, + tag « sldete ».`)) return;
+  if(!(await nvConfirm(`Appliquer les soldes sur Shopify ?\n\n• ${s.pending} article(s) à pousser (nouveaux/modifiés)\n• ${s.prepared} soldés au total\n• Remise totale : ${fmt(s.totalDiscount)}\n\nLes prix passeront en soldé, l'ancien prix en prix barré, + tag « sldete ».`, { ok: 'Appliquer' }))) return;
   showDashToast('Application en cours… (peut prendre un moment)','warn');
   try {
     const res=await fetch(`${BACKEND_URL}/sales/apply`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
@@ -9499,7 +9529,7 @@ async function soldesApply() {
 }
 
 async function soldesTerminate() {
-  if(!confirm('Terminer les soldes ?\n\nTous les prix d\'origine seront restaurés ; prix barré et tag « sldete » retirés sur Shopify.')) return;
+  if(!(await nvConfirm('Terminer les soldes ?\n\nTous les prix d\'origine seront restaurés ; prix barré et tag « sldete » retirés sur Shopify.', { ok: 'Terminer', danger: true }))) return;
   showDashToast('Restauration en cours…','warn');
   try {
     const res=await fetch(`${BACKEND_URL}/sales/terminate`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
@@ -9562,8 +9592,8 @@ function soldesEmpRender() {
         <div style="font-weight:600;font-size:14px;">${esc(x.title||'')}${tag}</div>
         <div style="font-size:12px;color:var(--text-muted);">${esc(x.brand)||'—'}${x.barcode?(' · '+esc(x.barcode)):''}</div>
         <div style="margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <span style="text-decoration:line-through;color:var(--text-muted);font-size:14px;">${x.original_price.toFixed(2)}€</span>
-          <span style="font-size:20px;font-weight:700;color:var(--accent);">${x.sale_price.toFixed(2)}€</span>
+          <span style="text-decoration:line-through;color:var(--text-muted);font-size:14px;">${nvEur(x.original_price)}</span>
+          <span style="font-size:20px;font-weight:700;color:var(--accent);">${nvEur(x.sale_price)}</span>
           <span style="font-size:11px;color:var(--accent);font-weight:600;">−${disc}%</span>
         </div>
       </div>
@@ -9583,7 +9613,7 @@ async function soldesToggleRelabel(pid) {
 async function soldesToggleNotFound(pid) {
   const x=soldesWork.find(w=>String(w.product_id)===String(pid)); if(!x) return;
   const newVal=!x.not_found;
-  if(newVal && !confirm(`Marquer « ${x.title||'cet article'} » comme INTROUVABLE ?`)) return;
+  if(newVal && !(await nvConfirm(`Marquer « ${x.title||'cet article'} » comme INTROUVABLE ?`, { ok: 'Marquer introuvable' }))) return;
   x.not_found=newVal; if(newVal){ x.relabeled=false; x.at_local=false; } soldesEmpRender();
   try {
     const res=await fetch(`${BACKEND_URL}/sales/notfound`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({productId:pid, notFound:newVal, employee:DASH_EMPLOYEE||null})});
@@ -9601,7 +9631,7 @@ async function soldesAdminAtLocal(id) {
 }
 async function soldesAdminClearAtLocal(id) {
   const p=soldesCatalog.find(x=>x.id===id); if(!p) return;
-  if(!confirm(`Retirer le statut « au local » de « ${p.title||'cet article'} » ?`)) return;
+  if(!(await nvConfirm(`Retirer le statut « au local » de « ${p.title||'cet article'} » ?`, { ok: 'Retirer le statut' }))) return;
   try {
     const res=await fetch(`${BACKEND_URL}/sales/atlocal`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({productId:id, atLocal:false, employee:DASH_EMPLOYEE||null})});
     if(!res.ok){ const e=await res.json().catch(()=>({})); showDashToast('Erreur : '+(e.error||res.status),'error'); return; }
@@ -9797,7 +9827,7 @@ window.markVintedRemoved = async function(barcode, btn) {
       const d = await fetch(`${BACKEND_URL}/auth/users`,{headers:{'X-NV-Admin-Token':token}}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
       window._equipeRows = d.rows || [];
       equipeRenderVue();
-    } catch(e){ if(listBox)listBox.innerHTML='<div style="padding:16px;color:var(--accent);">Erreur : '+e.message+'</div>'; }
+    } catch(e){ if(listBox)listBox.innerHTML='<div style="padding:16px;color:var(--accent);">Erreur : '+e.message+'</div>'; nvLoadFailed('equipe'); }
   };
   // Une seule liste à l'écran, choisie par les boutons Employés / Déposants / Comptable.
   window._equipeVueActive = window._equipeVueActive || 'equipe';
@@ -9857,7 +9887,7 @@ window.markVintedRemoved = async function(barcode, btn) {
     } catch(e){ if(out) out.innerHTML='<span style="color:var(--accent);">Erreur réseau</span>'; }
   };
   window.equipeRevokeAll = async function() {
-    if (!confirm('Déconnecter TOUS les appareils ?\n\nToutes les sessions sont révoquées : chaque personne (y compris toi) devra se reconnecter avec son code. Utile pour fermer une ancienne app restée ouverte sur un téléphone.')) return;
+    if (!(await nvConfirm('Déconnecter TOUS les appareils ?\n\nToutes les sessions sont révoquées : chaque personne (y compris toi) devra se reconnecter avec son code. Utile pour fermer une ancienne app restée ouverte sur un téléphone.', { ok: 'Tout déconnecter', danger: true }))) return;
     const out = document.getElementById('revokeResult'); if (out) out.textContent = '…';
     try {
       const r = await fetch(`${BACKEND_URL}/auth/sessions/revoke-all`, { method:'POST', headers:{'Content-Type':'application/json'} });
@@ -9913,26 +9943,26 @@ window.markVintedRemoved = async function(barcode, btn) {
   };
   // Tag dépôt d'un compte : depot-nom (vide = retire l'espace dépôt du compte).
   window.equipeEditDepotTag = async function(id, current) {
-    const v = prompt('Tag dépôt du compte (format depot-nom, ex. depot-noa) — vide pour retirer :', current || 'depot-');
+    const v = await nvPrompt('Tag dépôt du compte (format depot-nom, ex. depot-noa) — vide pour retirer :', current || 'depot-');
     if (v === null) return;
     let val = v.trim().toLowerCase();
     if (val && !val.startsWith('depot-')) val = 'depot-' + val; // préfixe oublié → on le rajoute
     if (val && !/^depot-[a-z0-9][a-z0-9-]*$/.test(val)) { showDashToast('Format invalide — attendu : depot-nom (ou vide pour retirer)', 'error'); return; }
     await equipeUpdateUser(id, { depotTag: val || null });
   };
-  window.equipeResetPin = function(id) {
-    const pin = prompt('Nouveau code (4 chiffres min) :'); if(pin===null) return;
+  window.equipeResetPin = async function(id) {
+    const pin = await nvPrompt('Nouveau code (4 chiffres min) :'); if(pin===null) return;
     if(pin.trim().length<4){ showDashToast('Code trop court','warn'); return; }
     equipeUpdateUser(id,{pin:pin.trim()}); showDashToast('Code mis à jour ✓','success');
   };
   window.equipeDeleteUser = async function(id) {
-    if(!confirm('Supprimer ce compte ? Ses sessions seront fermées.')) return;
+    if(!(await nvConfirm('Supprimer ce compte ? Ses sessions seront fermées.', { ok: 'Supprimer', danger: true }))) return;
     const token = ''; // session superadmin via le wrapper fetch
     try { await fetch(`${BACKEND_URL}/auth/users/${id}`,{method:'DELETE',headers:{'X-NV-Admin-Token':token}}); loadTeam(); }
     catch(e){ showDashToast('Erreur','error'); }
   };
   window.equipeToggleRequireLogin = async function(on) {
-    if(on && !confirm('Activer le login obligatoire ?\n\nÀ partir de maintenant, l\'ancien accès sans compte ne fonctionnera plus : chaque personne devra se connecter avec son prénom + code. Assure-toi que tout le monde a un compte et a testé sa connexion.')) return;
+    if(on && !(await nvConfirm('Activer le login obligatoire ?\n\nÀ partir de maintenant, l\'ancien accès sans compte ne fonctionnera plus : chaque personne devra se connecter avec son prénom + code. Assure-toi que tout le monde a un compte et a testé sa connexion.', { ok: 'Activer' }))) return;
     const token = ''; // session superadmin via le wrapper fetch
     try {
       const res=await fetch(`${BACKEND_URL}/auth/config`,{method:'POST',headers:{'X-NV-Admin-Token':token,'Content-Type':'application/json'},body:JSON.stringify({require_login:on})});
@@ -9982,7 +10012,7 @@ window.markVintedRemoved = async function(barcode, btn) {
       }
       h += '</tbody></table>';
       box.innerHTML = h;
-    } catch(e) { if(at) at.textContent = ''; if(box) box.innerHTML = `<div style="padding:16px;color:var(--accent);">Erreur : ${e.message}</div>`; }
+    } catch(e) { if(at) at.textContent = ''; if(box) box.innerHTML = `<div style="padding:16px;color:var(--accent);">Erreur : ${e.message}</div>`; nvLoadFailed('seo'); }
     finally { if (btn) btn.disabled = false; }
   };
 
@@ -10051,7 +10081,7 @@ window.markVintedRemoved = async function(barcode, btn) {
   window.seoCatchupPending = async function() {
     const token = getAdminToken();
     if (!token) { showDashToast('Clé admin manquante', 'error'); return; }
-    if (!confirm('Mettre à jour (SEO + URL) les fiches dont le SEO manque ou ne correspond plus ? Celles déjà à jour et celles écrites à la main sont sautées.\n\nUne URL ne change que si Shopify accepte de rediriger l\'ancienne ; sinon, l\'ancienne est gardée.')) return;
+    if (!(await nvConfirm('Mettre à jour (SEO + URL) les fiches dont le SEO manque ou ne correspond plus ? Celles déjà à jour et celles écrites à la main sont sautées.\n\nUne URL ne change que si Shopify accepte de rediriger l\'ancienne ; sinon, l\'ancienne est gardée.', { ok: 'Mettre à jour' }))) return;
     const out = document.getElementById('seoPendingResult');
     out.innerHTML = '<div style="padding:10px;background:var(--info-dim);border-radius:8px;color:var(--info);font-size:13px;"><span class="spinner-pro"></span> Recherche des fiches à mettre à jour…</div>';
     watchSeoLaunch();
@@ -10073,7 +10103,7 @@ window.markVintedRemoved = async function(barcode, btn) {
   window.seoCatchupAll = async function() {
     const token = getAdminToken();
     if (!token) { showDashToast('Clé admin manquante', 'error'); return; }
-    if (!confirm('Lancer le rattrapage complet : générer le SEO manquant ET corriger les URLs de tout le catalogue ?')) return;
+    if (!(await nvConfirm('Lancer le rattrapage complet : générer le SEO manquant ET corriger les URLs de tout le catalogue ?', { ok: 'Lancer' }))) return;
     const out = document.getElementById('seoPendingResult');
     out.innerHTML = '<div style="padding:10px;background:var(--info-dim);border-radius:8px;color:var(--info);font-size:13px;"><span class="spinner-pro"></span> Rattrapage SEO + URLs lancé…</div>';
     const hdr = { 'X-NV-Admin-Token': token, 'Content-Type': 'application/json' };
@@ -10131,7 +10161,7 @@ window.markVintedRemoved = async function(barcode, btn) {
   window.regenerateSeoAll = async function() {
     const token = getAdminToken();
     if (!token) { showDashToast('Clé admin manquante', 'error'); return; }
-    if (!confirm('Régénérer le SEO de TOUS les produits Shopify ? Cela peut prendre plusieurs minutes.')) return;
+    if (!(await nvConfirm('Régénérer le SEO de TOUS les produits Shopify ? Cela peut prendre plusieurs minutes.', { ok: 'Régénérer' }))) return;
     const out = document.getElementById('seoBulkResult');
     out.innerHTML = '<span class="spinner-pro"></span> Lancement…';
     try {
@@ -10200,7 +10230,7 @@ window.markVintedRemoved = async function(barcode, btn) {
     const token = getAdminToken();
     if (!token) { showDashToast('Clé admin manquante', 'error'); return; }
     if (!_seoPendingCount) { showDashToast('Lance d\'abord un scan', 'warn'); return; }
-    if (!confirm(`Régénérer le SEO de ${_seoPendingCount} produits non traités ? Les produits déjà marqués ne sont pas touchés.`)) return;
+    if (!(await nvConfirm(`Régénérer le SEO de ${_seoPendingCount} produits non traités ? Les produits déjà marqués ne sont pas touchés.`, { ok: 'Régénérer' }))) return;
     const out = document.getElementById('seoPendingResult');
     const btn = document.getElementById('seoPendingRegenBtn');
     btn.disabled = true;
@@ -10236,7 +10266,7 @@ window.markVintedRemoved = async function(barcode, btn) {
     const token = getAdminToken();
     if (!token) { showDashToast('Clé admin manquante', 'error'); return; }
     const scope = onlyNew ? 'des produits créés depuis ta dernière correction' : 'de TOUT le catalogue';
-    if (!confirm(`Corriger les URLs ${scope} dont le handle ne correspond pas au titre ?\n\nUne URL ne change que si Shopify accepte de rediriger l'ancienne ; sinon, l'ancienne est gardée.`)) return;
+    if (!(await nvConfirm(`Corriger les URLs ${scope} dont le handle ne correspond pas au titre ?\n\nUne URL ne change que si Shopify accepte de rediriger l'ancienne ; sinon, l'ancienne est gardée.`, { ok: 'Corriger' }))) return;
     const out = document.getElementById('seoHandlesResult');
     out.innerHTML = '<div style="padding:10px;background:var(--info-dim);border-radius:8px;color:var(--info);font-size:13px;"><span class="spinner-pro"></span> '+(onlyNew?'Analyse des nouveaux produits…':'Analyse du catalogue…')+'</div>';
     watchSeoLaunch();

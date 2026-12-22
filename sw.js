@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'nestore-2026-12-22-v349-avancement-seo'; // même valeur que APP_VERSION / DASH_VERSION / SERVER_VERSION
+const CACHE_VERSION = 'nestore-2026-12-22-v350-fiabilite-finitions'; // même valeur que APP_VERSION / DASH_VERSION / SERVER_VERSION
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -6,6 +6,7 @@ const STATIC_ASSETS = [
   '/depot.html',
   '/nestore-ui.css',
   '/nestore-scan.js',
+  '/nestore-commun.js',
   '/assets/html5-qrcode.min.js',
   '/manifest.json',
   '/icon-180.png',
