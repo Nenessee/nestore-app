@@ -351,6 +351,44 @@ a { color: inherit; text-decoration: none; }
   }
 }
 
+/* Téléphone : barre d'onglets en bas (nvTabbar) à la place de la rangée défilante.
+   --tabbar : hauteur à laisser libre pour tout ce qui est fixé en bas de l'écran. */
+.nv-tabbar { display: none; }
+@media (max-width: 760px) {
+  :root { --tabbar: calc(84px + env(safe-area-inset-bottom)); }
+  .tabs { display: none; }
+  .nv-tabbar {
+    position: fixed; z-index: 95; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom));
+    width: min(480px, calc(100% - 24px)); margin: 0 auto; padding: 5px;
+    display: flex; gap: 2px; border-radius: 999px;
+    background: var(--glass-bg); -webkit-backdrop-filter: var(--bar-blur); backdrop-filter: var(--bar-blur);
+    box-shadow: 0 0 0 1px var(--glass-edge), 0 8px 30px rgba(0,0,0,.14);
+  }
+  .nv-tabbar button {
+    flex: 1; min-width: 0; min-height: 54px; padding: 6px 2px; position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    border: none; border-radius: 999px; background: none; color: var(--text-muted);
+    font: inherit; font-size: 11px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer;
+  }
+  .nv-tabbar svg.ic { width: 23px; height: 23px; stroke-width: 1.9; }
+  .nv-tabbar button[aria-current] { color: var(--text); background: var(--fill); }
+  .nv-tabbar button[aria-current] svg.ic { stroke-width: 2.3; }
+  #dashApp .content { padding-bottom: calc(var(--tabbar) + 12px); }
+  #dashApp .back-to-top, body .back-to-top, body .toast { bottom: calc(var(--tabbar) + 4px); }
+  #dashApp #depotSiteBulkBar, #tab-vinted #vintedBulkBar { bottom: calc(var(--tabbar) + 4px) !important; }
+}
+.nv-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.nv-tabbar .nv-dot { position: absolute; top: 8px; left: calc(50% + 9px); }
+.nv-more { width: min(480px, calc(100% - 24px)); max-height: 80dvh; overflow-y: auto; margin: auto auto calc(12px + env(safe-area-inset-bottom)); padding: 8px; border: none; border-radius: 28px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); }
+.nv-more::backdrop { background: rgba(0,0,0,.4); }
+.nv-more h2 { margin: 12px 14px 4px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.nv-more button { width: 100%; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border: none; border-radius: 14px; background: none; color: var(--text); font: inherit; font-size: 16px; font-weight: 500; text-align: left; cursor: pointer; }
+.nv-more button svg.ic { width: 21px; height: 21px; color: var(--text-muted); }
+.nv-more button[aria-current] { background: var(--fill); font-weight: 600; }
+.nv-more button:active { background: var(--fill); }
+.nv-more .nv-more-close { margin-top: 8px; justify-content: center; background: var(--fill); font-weight: 600; }
+@media (max-width: 760px) and (prefers-reduced-transparency: reduce) { .nv-tabbar { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
 /* ====== CONTENT ====== */
 .content { max-width: 1400px;
   margin: 0 auto;
@@ -721,7 +759,7 @@ tr:hover td { background: var(--surface-alt); }
 }
 @media (max-width: 640px) {
   .kpi-grid { grid-template-columns: 1fr 1fr; }
-  .charts-grid { grid-template-columns: 1fr; }
+  .charts-grid { grid-template-columns: minmax(0, 1fr); }
   .chart-card[style*="grid-column:span 2"] { grid-column: 1 !important; }
   .content { padding: 16px 12px calc(20px + env(safe-area-inset-bottom)); }
   /* En-tête plus propre : titre lisible, sous-titre et recherche masqués (redondants/encombrants) */
@@ -1486,7 +1524,7 @@ tbody tr { transition: background .12s; }
   <symbol id="i-credit-card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/><path d="M6 14h2"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
   <symbol id="i-euro" viewBox="0 0 24 24"><path d="M4 10h12"/><path d="M4 14h9"/><path d="M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/></symbol>
-  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-footprints" viewBox="0 0 24 24"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0"/><path d="M16 17h4"/><path d="M4 13h4"/></symbol>
   <symbol id="i-ghost" viewBox="0 0 24 24"><path d="M15 10v1"/><path d="M7.528 20.472a1.6 1.6 0 0 1 2.277 0l1.057 1.056a1.6 1.6 0 0 0 2.276 0l1.057-1.056a1.6 1.6 0 0 1 2.277 0l1.114 1.114a1.4 1.4 0 0 0 2.414-1V10a8 8 0 0 0-16 0v10.586a1.4 1.4 0 0 0 2.414 1z"/><path d="M9 10v1"/></symbol>
   <symbol id="i-handshake" viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></symbol>
@@ -1596,6 +1634,8 @@ tbody tr { transition: background .12s; }
 <div class="tab" id="tabPdvStock" style="display:none;" onclick="switchTab('pdvstock',this)"><svg class=ic aria-hidden=true><use href=#i-boxes></use></svg>PDV Stock</div>
 </div>
 <style>#adminMenuPop .tab{width:100%;margin:0;border-radius:10px;color:var(--text);}#adminMenuPop .tab.active,#adminMenuPop .tab:hover{background:var(--fill);color:var(--text);}</style>
+<nav class="nv-tabbar" id="nvTabbar" aria-label="Onglets"></nav>
+<dialog class="nv-more" id="nvMore" aria-label="Autres onglets"></dialog>
 <div class="tabs">
   <div class="tabs-inner">
     <div class="tab active" onclick="switchTab('ventes',this)"><svg class=ic aria-hidden=true><use href=#i-chart-line></use></svg>Scan &amp; Ventes</div>
@@ -3748,7 +3788,7 @@ async function nfPdf(txId, photoDataUrl){
 
 <script>
 const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
-const DASH_VERSION = '2026-12-22-v350-fiabilite-finitions'; // version unifiée (caisse, sw.js, serveur)
+const DASH_VERSION = '2026-12-22-v351-onglets-telephone'; // version unifiée (caisse, sw.js, serveur)
 
 // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
 // (Shopify, Vinted, imports PDV, saisies clients/employés) interpolée dans du HTML.
@@ -3804,7 +3844,7 @@ function showToast(msg, type = '') {
   if (!t) {
     t = document.createElement('div');
     t.id = 'dashToast';
-    t.style.cssText = 'position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:10px;font-size:13px;font-weight:500;color:#fff;z-index:9999;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center;';
+    t.style.cssText = 'position:fixed;bottom:var(--tabbar,1.5rem);left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:10px;font-size:13px;font-weight:500;color:#fff;z-index:9999;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center;';
     document.body.appendChild(t);
   }
   t.textContent = msg;
@@ -3881,6 +3921,7 @@ let selectedProducts = new Set();
 document.addEventListener('DOMContentLoaded', () => {
   const today = new Date().toISOString().split('T')[0];
   const sevenDaysAgo = new Date(Date.now() - 6*86400000).toISOString().split('T')[0];
+  if (!document.getElementById('dateFrom')) return; // compte comptable : l'onglet Ventes n'existe pas
   document.getElementById('dateFrom').value = sevenDaysAgo;
   document.getElementById('dateTo').value = today;
 });
@@ -3930,6 +3971,51 @@ function placeAdminMenu() {
 }
 _mqSide.addEventListener('change', placeAdminMenu);
 placeAdminMenu();
+
+// Téléphone : barre d'onglets en bas. Elle recopie les vrais onglets (.tab) et clique dessus,
+// donc les droits (onglets masqués selon le compte) et les protections restent les mêmes.
+const NV_BAR = [['ventes', 'Ventes'], ['stock', 'Stock'], ['commandes', 'Web'], ['depots', 'Dépôts']];
+const nvTabsVisibles = () => [...document.querySelectorAll('.tabs .tab, #adminMenuPop .tab')].filter(t => t.id !== 'tabAdminGroup' && t.style.display !== 'none');
+const nvTabNom = t => t.textContent.trim();
+function nvBarBtn(t, nom) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.append(t.querySelector('svg').cloneNode(true), nom || nvTabNom(t));
+  if (t.classList.contains('active')) b.setAttribute('aria-current', 'page');
+  if ([...t.querySelectorAll('span')].some(x => x.style.display !== 'none')) b.insertAdjacentHTML('beforeend', '<span class="nv-dot" role="img" aria-label="À faire"></span>');
+  b.addEventListener('click', () => { document.getElementById('nvMore').close(); t.click(); window.scrollTo(0, 0); });
+  return b;
+}
+function nvTabbar() {
+  const bar = document.getElementById('nvTabbar'), tous = nvTabsVisibles();
+  let choix = NV_BAR.map(([n, nom]) => [tous.find(t => (t.getAttribute('onclick') || '').includes(`'${n}'`)), nom]).filter(x => x[0]);
+  if (tous.length <= 5) choix = tous.map(t => [t]); // comptable : tout tient, pas de « Plus »
+  bar.replaceChildren(...choix.map(([t, nom]) => nvBarBtn(t, nom)));
+  const reste = tous.filter(t => !choix.some(x => x[0] === t));
+  if (!reste.length) return;
+  const plus = document.createElement('button');
+  plus.type = 'button'; plus.setAttribute('aria-haspopup', 'dialog');
+  plus.innerHTML = nvIcon('ellipsis') + 'Plus';
+  if (reste.some(t => t.classList.contains('active'))) plus.setAttribute('aria-current', 'page');
+  if (reste.some(t => [...t.querySelectorAll('span')].some(x => x.style.display !== 'none'))) plus.insertAdjacentHTML('beforeend', '<span class="nv-dot" role="img" aria-label="À faire"></span>');
+  plus.addEventListener('click', () => nvMoreOpen(reste));
+  bar.append(plus);
+}
+function nvMoreOpen(reste) {
+  const d = document.getElementById('nvMore'), admin = reste.filter(t => t.closest('#adminMenuPop'));
+  d.replaceChildren(...reste.filter(t => !admin.includes(t)).map(t => nvBarBtn(t)));
+  if (admin.length) { const h = document.createElement('h2'); h.textContent = 'Admin'; d.append(h, ...admin.map(t => nvBarBtn(t))); }
+  const f = document.createElement('button');
+  f.type = 'button'; f.className = 'nv-more-close'; f.textContent = 'Fermer';
+  f.addEventListener('click', () => d.close());
+  d.append(f);
+  d.showModal();
+}
+document.getElementById('nvMore').addEventListener('click', e => { if (e.target.id === 'nvMore') e.target.close(); });
+// Onglet ouvert, droits ou pastille de l'Objectif : la barre suit toute seule.
+{ const o = new MutationObserver(nvTabbar);
+  document.querySelectorAll('.tabs-inner, #adminMenuPop').forEach(x => o.observe(x, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style'] })); }
+nvTabbar();
 function toggleAdminMenu(ev) {
   ev.stopPropagation();
   const pop = document.getElementById('adminMenuPop');
@@ -5015,7 +5101,7 @@ function showDashToast(msg, type='success') {
   if (!t) {
     t = document.createElement('div');
     t.id = 'dashToast';
-    t.style.cssText = 'position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:10px;font-size:13px;font-weight:500;color:#fff;z-index:9999;opacity:0;transition:opacity 0.2s;pointer-events:none;';
+    t.style.cssText = 'position:fixed;bottom:var(--tabbar,1.5rem);left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:10px;font-size:13px;font-weight:500;color:#fff;z-index:9999;opacity:0;transition:opacity 0.2s;pointer-events:none;';
     document.body.appendChild(t);
   }
   t.style.background = type === 'error' ? 'var(--accent)' : 'var(--success)';
