@@ -1240,7 +1240,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 #stockTable th:first-child, #stockTable td:first-child,
 #stockTable th:nth-child(2), #stockTable td:nth-child(2),
 #salesTable th:first-child, #salesTable td:first-child,
-#rachatsTable th:first-child, #rachatsTable td:first-child,
 #cmdTable th:first-child, #cmdTable td:first-child,
 #cleanTable th:first-child, #cleanTable td:first-child {
   position: sticky;
@@ -1249,7 +1248,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 }
 #stockTable th:first-child, #stockTable td:first-child,
 #salesTable th:first-child, #salesTable td:first-child,
-#rachatsTable th:first-child, #rachatsTable td:first-child,
 #cmdTable th:first-child, #cmdTable td:first-child,
 #cleanTable th:first-child, #cleanTable td:first-child {
   left: 0;
@@ -1294,7 +1292,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 #stockTable td:first-child,
 #stockTable td:nth-child(2),
 #salesTable td:first-child,
-#rachatsTable td:first-child,
 #cmdTable td:first-child,
 #cleanTable td:first-child {
   will-change: transform;
@@ -1310,7 +1307,7 @@ tbody tr { transition: none !important; }
    cartes pour un défilement régulier. */
 @media (max-width: 900px) {
   #stockTable td:first-child, #stockTable td:nth-child(2),
-  #salesTable td:first-child, #rachatsTable td:first-child,
+  #salesTable td:first-child,
   #cmdTable td:first-child, #cleanTable td:first-child {
     will-change: auto !important;
     contain: none !important;
@@ -1989,34 +1986,6 @@ tbody tr { transition: background .12s; }
 </div>
 
 
-<!-- TAB RACHATS -->
-<div id="tab-rachats" class="tab-panel">
-<div class="content">
-  <div class="kpi-grid" id="rachatsKpis" style="margin-bottom:24px;"><div class="loading">Chargement...</div></div>
-  <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
-    <input class="search-input" id="rachatsSearch" placeholder="Rechercher..." oninput="filterRachats()"/>
-    <select class="filter-select" id="rachatsStatusFilter" onchange="filterRachats()">
-      <option value="">Tous statuts</option>
-      <option value="pending">⏳ À mettre en ligne</option>
-      <option value="posted">🛍 Postés en ligne</option>
-      <option value="sold">✓ Vendus</option>
-    </select>
-  </div>
-  <div class="table-card">
-    <div class="table-header">
-      <span class="table-title">Tous les rachats</span>
-      <span id="rachatsCount" style="font-size:12px;color:var(--text-muted);"></span>
-    </div>
-    <div style="overflow-x:auto;">
-      <table>
-        <thead><tr><th>Article</th><th>Marque</th><th>Code-barres</th><th>Achat</th><th>Estimé</th><th>Vendu</th><th>Marge</th><th>Statut vente</th><th>Authentification</th><th>Règlement</th><th>Employé</th><th>Date</th></tr></thead>
-        <tbody id="rachatsTable"><tr><td colspan="12" style="text-align:center;padding:30px;color:var(--text-muted);">Chargement...</td></tr></tbody>
-      </table>
-    </div>
-  </div>
-</div>
-</div>
-
 <!-- TAB SOLDES -->
 <div id="tab-soldes" class="tab-panel">
 <div class="content">
@@ -2086,7 +2055,7 @@ tbody tr { transition: background .12s; }
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
       <div>
         <div style="font-weight:700;font-size:14px;">🏷️ Braderie — historique (lecture seule)</div>
-        <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Pointage : caisse → onglet Stock → Mode Braderie. La vente d'un article pointé part sur la caisse/TPE de sa boutique d'origine.</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">La vente d'un article pointé part sur la caisse/TPE de sa boutique d'origine.</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <input id="braderieSearch" class="search-input" placeholder="Rechercher (désignation, code…)" style="width:220px;" oninput="braderieDashRender()"/>
@@ -3769,7 +3738,7 @@ function switchDashBoutique(boutique, btn) {
   document.getElementById('dashSubtitle').textContent = boutique === 'admin' ? 'Toutes boutiques' : 'Dashboard ' + boutique;
   allStockData = [];
   if (typeof resetAllStockFilters === 'function') resetAllStockFilters(); // évite un filtre résiduel qui fausse les compteurs après changement de boutique
-  loadVentes(); loadRachats(); loadCleanings();
+  loadVentes(); loadCleanings();
   // Recharge aussi l'onglet actif s'il n'est pas dans la liste ci-dessus
   // (sinon il garde les données de la boutique précédente jusqu'à un re-clic).
   const active = document.querySelector('.tab.active');
@@ -3787,7 +3756,6 @@ let customDateTo = null;
 let charts = {};
 let allSalesData = [];
 let allStockData = [];
-let allRachatsData = [];
 let allCleaningsData = [];
 let selectedProducts = new Set();
 
@@ -3873,7 +3841,6 @@ function switchTab(name, el) {
     loadVintedPending();
     if (typeof loadForgottenSales === 'function') loadForgottenSales();
   }
-  if (name === 'rachats') loadRachats();
   if (name === 'depots') loadDepots();
   if (name === 'nettoyage') loadCleanings();
   if (name === 'soldes') loadSoldes();
@@ -4223,7 +4190,7 @@ async function loadStock(force) {
 // ===== Tables de données → vue en cartes sur mobile (générique) =====
 // On affecte automatiquement à chaque cellule un data-label issu de l'en-tête de colonne,
 // et on marque le .table-card en .tc-cards pour activer le rendu carte (voir CSS).
-const TC_CARD_TABLES = ['salesTable','rachatsTable','trfTable','cmdTable','depotsTable','cleanTable','actTable'];
+const TC_CARD_TABLES = ['salesTable','trfTable','cmdTable','depotsTable','cleanTable','actTable'];
 function tcAssignLabels(tbody) {
   const table = tbody.closest('table'); if (!table) return;
   const headers = [...table.querySelectorAll('thead th')].map(th => (th.textContent || '').trim());
@@ -5029,12 +4996,6 @@ function braderieDashExport(){
   const a=document.createElement('a');
   a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
   a.download='braderie.csv'; document.body.appendChild(a); a.click(); a.remove();
-}
-async function braderieDashVider(){
-  if(!confirm('Vider TOUT le registre braderie ? (à faire uniquement après l\'événement — pense à exporter le CSV avant)')) return;
-  try{ const r=await fetch(`${BACKEND_URL}/braderie/vider`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}); const d=await r.json();
-    if(d&&d.ok){ showDashToast(`Registre vidé (${d.supprimes} articles)`,'success'); braderieDashLoad(); } else showDashToast('Échec de la purge','error');
-  }catch(_){ showDashToast('Erreur réseau','error'); }
 }
 async function loadTransferts() {
   braderieDashLoad(); // le panneau braderie vit dans cet onglet
@@ -6320,147 +6281,6 @@ async function revMissSave(boutique, date) {
     if (typeof showDashToast === 'function') showDashToast('CA enregistré ✓', 'success');
     if (document.getElementById('tab-objectif') && document.getElementById('tab-objectif').classList.contains('active')) loadObjectif();
   } catch (e) { err.textContent = 'Erreur réseau'; }
-}
-
-async function loadRachats() {
-  // stats + purchases viennent de la base (obligatoires) ; le stock Shopify n'est qu'un ENRICHISSEMENT
-  // (statut « posté en ligne ») → s'il échoue (Shopify indispo), on affiche quand même les rachats.
-  const [stats, data] = await Promise.all([
-    api('/purchases/stats'),
-    api('/purchases')
-  ]);
-  let stockData = allStockData;
-  if (!stockData.length) { try { stockData = await api('/analytics/stock'); } catch (_) { stockData = []; } }
-
-  // Enrichir avec statut "posté" si barcode présent dans Shopify stock actif
-  const shopifyBarcodes = new Set((stockData||[]).map(p => p.barcode).filter(Boolean));
-  allRachatsData = data.map(r => ({
-    ...r,
-    isPosted: r.barcode && shopifyBarcodes.has(r.barcode) && r.computed_status !== 'sold'
-  }));
-
-  const t = stats.total, s = stats.sold, p = stats.pending;
-  const posted = allRachatsData.filter(r => r.isPosted).length;
-  const notPosted = allRachatsData.filter(r => r.computed_status !== 'sold' && !r.isPosted && r.barcode).length;
-
-  document.getElementById('rachatsKpis').innerHTML = `
-    <div class="kpi"><div class="kpi-label">Total rachetés</div><div class="kpi-value">${t.count}</div><div class="kpi-sub">${parseFloat(t.total_spent).toFixed(2)}€ investis</div></div>
-    <div class="kpi"><div class="kpi-label">Vendus</div><div class="kpi-value green">${s.count}</div><div class="kpi-sub">marge moy. ${parseFloat(s.avg_margin||0).toFixed(2)}€</div></div>
-    <div class="kpi"><div class="kpi-label">Marge totale</div><div class="kpi-value green">${parseFloat(s.total_margin||0).toFixed(2)}€</div><div class="kpi-sub">sur articles vendus</div></div>
-    <div class="kpi" style="cursor:pointer;" onclick="document.getElementById('rachatsStatusFilter').value='posted';filterRachats();">
-      <div class="kpi-label">Postés en ligne</div>
-      <div class="kpi-value" style="color:var(--info);">${posted}</div>
-      <div class="kpi-sub">en attente de vente</div>
-    </div>
-    <div class="kpi" style="cursor:pointer;" onclick="document.getElementById('rachatsStatusFilter').value='pending';filterRachats();">
-      <div class="kpi-label">À mettre en ligne</div>
-      <div class="kpi-value" style="color:${notPosted>0?'var(--warning)':'var(--success)'}">${notPosted}</div>
-      <div class="kpi-sub">${notPosted>0?'pas encore postés':'tout est posté ✓'}</div>
-    </div>
-  `;
-  renderRachatsTable(allRachatsData);
-}
-
-function renderRachatsTable(data) {
-  document.getElementById('rachatsCount').textContent = `${data.length} rachat${data.length>1?'s':''}`;
-  if (!data.length) { document.getElementById('rachatsTable').innerHTML='<tr><td colspan="12" style="text-align:center;padding:30px;color:var(--text-muted);">Aucun rachat</td></tr>'; return; }
-  document.getElementById('rachatsTable').innerHTML = data.map(r => {
-    const status = r.computed_status === 'sold'
-      ? '<span class="badge badge-ok">✓ Vendu</span>'
-      : r.isPosted
-        ? '<span class="badge" style="background:var(--info-dim);color:var(--info);">🛍 Posté en ligne</span>'
-        : '<span class="badge badge-warning">⏳ À mettre en ligne</span>';
-    const margin = r.margin != null ? `<span style="font-weight:600;color:${r.margin>=0?'var(--success)':'var(--accent)'}">${r.margin>=0?'+':''}${parseFloat(r.margin).toFixed(2)}€ ${r.margin_pct!=null?`(${r.margin_pct}%)`:''}</span>` : '—';
-    const soldPrice = r.sold_price ? `${parseFloat(r.sold_price).toFixed(2)}€` : '—';
-    const date = new Date(r.purchased_at).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'});
-    const barcodeHtml = r.barcode ? `<span style="font-family:monospace;font-size:11px;background:var(--surface-2);padding:2px 6px;border-radius:4px;">${esc(r.barcode)}</span>` : '—';
-
-    // Authentification
-    const auth = r.authenticated || 'pending';
-    const authColors = { pending: 'var(--text-muted)', ok: 'var(--success)', nok: 'var(--accent)' };
-    const authLabels = { pending: '— À vérifier', ok: '✓ Authentifié', nok: '✗ Douteux' };
-    const authCell = `<select onchange="updatePurchase(${r.id}, 'authenticated', this.value)"
-      style="font-size:11px;padding:3px 6px;border:0.5px solid var(--border-strong);border-radius:6px;background:var(--surface);color:${authColors[auth]};">
-      <option value="pending" ${auth==='pending'?'selected':''}>— À vérifier</option>
-      <option value="ok" ${auth==='ok'?'selected':''}>✓ Authentifié</option>
-      <option value="nok" ${auth==='nok'?'selected':''}>✗ Douteux</option>
-    </select>`;
-
-    // Règlement
-    const pay = r.payment_status || 'non_regle';
-    const method = r.payment_method || '';
-    const payColors = { non_regle: 'var(--accent)', regle: 'var(--success)' };
-    const payCell = `<div style="display:flex;flex-direction:column;gap:3px;">
-      <select onchange="updatePurchasePayment(${r.id}, this.value)"
-        style="font-size:11px;padding:3px 6px;border:0.5px solid var(--border-strong);border-radius:6px;background:var(--surface);color:${payColors[pay]};">
-        <option value="non_regle" ${pay==='non_regle'?'selected':''}>✗ Non réglé</option>
-        <option value="regle" ${pay==='regle'?'selected':''}>✓ Réglé</option>
-      </select>
-      ${pay==='regle'?`<select onchange="updatePurchase(${r.id}, 'paymentMethod', this.value)"
-        style="font-size:11px;padding:3px 6px;border:0.5px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--text);">
-        <option value="" ${!method?'selected':''}>— Moyen —</option>
-        <option value="especes" ${method==='especes'?'selected':''}>💵 Espèces</option>
-        <option value="virement" ${method==='virement'?'selected':''}>🏦 Virement</option>
-        <option value="avoir" ${method==='avoir'?'selected':''}>🎫 Avoir</option>
-      </select>`:''}
-    </div>`;
-
-    return `<tr style="${pay==='non_regle'?'background:#FFF8F8;':''}">
-      <td style="font-weight:500;">${esc(r.product_name)}</td>
-      <td style="color:var(--text-muted);font-size:12px;">${esc(r.brand)||'—'}</td>
-      <td>${barcodeHtml}</td>
-      <td style="font-weight:600;">${parseFloat(r.purchase_price).toFixed(2)}€</td>
-      <td style="color:var(--text-muted);">${r.estimated_price?parseFloat(r.estimated_price).toFixed(2)+'€':'—'}</td>
-      <td>${soldPrice}</td>
-      <td>${margin}</td>
-      <td>${status}</td>
-      <td>${authCell}</td>
-      <td>${payCell}</td>
-      <td>${esc(r.employee)}</td>
-      <td style="color:var(--text-muted);">${date}</td>
-    </tr>`;
-  }).join('');
-}
-
-async function updatePurchase(id, field, value) {
-  try {
-    const body = {};
-    if (field === 'authenticated') body.authenticated = value;
-    if (field === 'paymentMethod') body.paymentMethod = value;
-    await fetch(`${BACKEND_URL}/purchase/${id}`, {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
-    const p = allRachatsData.find(r => r.id === id);
-    if (p && field === 'authenticated') p.authenticated = value;
-    if (p && field === 'paymentMethod') p.payment_method = value;
-  } catch(e) { showToast('Erreur réseau : ' + e.message, 'error'); }
-}
-
-async function updatePurchasePayment(id, status) {
-  try {
-    await fetch(`${BACKEND_URL}/purchase/${id}`, {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ paymentStatus: status })
-    });
-    const p = allRachatsData.find(r => r.id === id);
-    if (p) { p.payment_status = status; if (status === 'non_regle') p.payment_method = null; }
-    // Rerendre juste la table pour afficher/masquer le select méthode
-    renderRachatsTable(allRachatsData);
-  } catch(e) { showToast('Erreur réseau : ' + e.message, 'error'); }
-}
-
-function filterRachats() {
-  const q = (document.getElementById('rachatsSearch')?.value||'').toLowerCase();
-  const status = document.getElementById('rachatsStatusFilter').value;
-  const filtered = allRachatsData.filter(r => {
-    if (q && !r.product_name?.toLowerCase().includes(q) && !r.brand?.toLowerCase().includes(q) && !r.barcode?.toLowerCase().includes(q)) return false;
-    if (status === 'pending' && (r.computed_status === 'sold' || r.isPosted)) return false;
-    if (status === 'posted' && !r.isPosted) return false;
-    if (status === 'sold' && r.computed_status !== 'sold') return false;
-    return true;
-  });
-  renderRachatsTable(filtered);
 }
 
 </script>
@@ -8803,7 +8623,7 @@ if (_s?.auth) {
 <!-- G-KEY HINT -->
 <div class="gkey-hint" id="gkeyHint">
   <span class="kbd">g</span> puis
-  <span class="kbd">v</span>entes · <span class="kbd">s</span>tock · <span class="kbd">r</span>achats · <span class="kbd">n</span>ettoyage · <span class="kbd">c</span>ommandes · <span class="kbd">t</span>ransferts
+  <span class="kbd">v</span>entes · <span class="kbd">s</span>tock · <span class="kbd">n</span>ettoyage · <span class="kbd">c</span>ommandes · <span class="kbd">t</span>ransferts
 </div>
 
 <script>
@@ -8812,7 +8632,6 @@ if (_s?.auth) {
   const commands = [
     { group: 'Onglets', id: 'nav-ventes',     icon: '💰', label: 'Ventes — KPIs et tableau',     run: () => clickTab('ventes') },
     { group: 'Onglets', id: 'nav-stock',      icon: '📦', label: 'Stock en ligne',              run: () => clickTab('stock') },
-    { group: 'Onglets', id: 'nav-rachats',    icon: '🛍', label: 'Rachats boutique',             run: () => clickTab('rachats') },
     { group: 'Onglets', id: 'nav-nettoyage',  icon: '👟', label: 'Nettoyage',                   run: () => clickTab('nettoyage') },
     { group: 'Onglets', id: 'nav-commandes',  icon: '🌐', label: 'Commandes web',                run: () => clickTab('commandes') },
     { group: 'Onglets', id: 'nav-transferts', icon: '↔',  label: 'Transferts inter-boutiques',  run: () => clickTab('transferts') },
@@ -9151,7 +8970,6 @@ if (_s?.auth) {
   /* ======= PERSIST FILTRES ======= */
   const FILTER_IDS = [
     'stockSearch','stockBoutiqueFilter','stockDaysFilter','stockBarcodeFilter','stockLocationFilter','stockScoreFilter','stockSortFilter',
-    'rachatsSearch','rachatsStatusFilter',
     'cmdStatusFilter','cmdBoutiqueFilter','cmdSearch',
     'cleanSearch','cleanStatusFilter','cleanBoutiqueFilter','cleanEmployeeFilter',
     'trfPeriodFilter','trfDirectionFilter','trfEmployeeFilter',
@@ -9184,8 +9002,8 @@ if (_s?.auth) {
   });
   setTimeout(restoreFilters, 700);
 
-  /* ======= G-KEY SHORTCUTS (g puis v/s/r/n/c/t/a) ======= */
-  const tabMap = { v: 'ventes', s: 'stock', r: 'rachats', n: 'nettoyage', c: 'commandes', t: 'transferts', a: 'activite' };
+  /* ======= G-KEY SHORTCUTS (g puis v/s/n/c/t/a) ======= */
+  const tabMap = { v: 'ventes', s: 'stock', n: 'nettoyage', c: 'commandes', t: 'transferts', a: 'activite' };
   let gMode = false;
   let gTimeout = null;
   document.addEventListener('keydown', (e) => {
@@ -9241,7 +9059,7 @@ if (_s?.auth) {
 
   // Patch filterStock (stock en ligne)
   if (typeof window.filterStock === 'function') {
-    console.info('[Nestore] Recherche intelligente activée (Stock, Ventes, Rachats, Commandes, Nettoyage)');
+    console.info('[Nestore] Recherche intelligente activée (Stock, Ventes, Commandes, Nettoyage)');
     const _origStock = window.filterStock;
     window.filterStock = function() {
       const searchEl = document.getElementById('stockSearch');
@@ -9303,26 +9121,6 @@ if (_s?.auth) {
         smartMatch(q, s.product_name, s.brand, s.employee, s.barcode)
       );
       if (typeof renderSalesTable === 'function') renderSalesTable(filtered);
-    };
-  }
-
-  // Patch filterRachats
-  if (typeof window.filterRachats === 'function') {
-    const _origRachats = window.filterRachats;
-    window.filterRachats = function() {
-      const q = (document.getElementById('rachatsSearch')?.value || '').trim();
-      const status = document.getElementById('rachatsStatusFilter')?.value || '';
-      if (!window.allRachatsData) return _origRachats.apply(this, arguments);
-      if (!q) return _origRachats.apply(this, arguments);
-      const filtered = window.allRachatsData.filter(r => {
-        if (!smartMatch(q, r.product_name, r.brand, r.barcode, r.employee)) return false;
-        // Aligné sur filterRachats : "postés" = isPosted, "à mettre en ligne" = ni vendu ni posté
-        if (status === 'sold' && r.computed_status !== 'sold') return false;
-        if (status === 'pending' && (r.computed_status === 'sold' || r.isPosted)) return false;
-        if (status === 'posted' && !r.isPosted) return false;
-        return true;
-      });
-      if (typeof renderRachatsTable === 'function') renderRachatsTable(filtered);
     };
   }
 
