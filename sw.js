@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'nestore-2026-12-22-v341-design-apple'; // même valeur que APP_VERSION / DASH_VERSION / SERVER_VERSION
+const CACHE_VERSION = 'nestore-2026-12-22-v342-ventes-hors-ligne'; // même valeur que APP_VERSION / DASH_VERSION / SERVER_VERSION
 const STATIC_ASSETS = [
   '/',
   '/index.html',
