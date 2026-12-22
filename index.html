@@ -1741,8 +1741,7 @@ async function nvHardReload(){
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     el.classList.add('active');
     document.getElementById(`apptab-${name}`).classList.add('active');
-    if (name === 'rachat') { try { stopVenteScan(); } catch(_){} document.getElementById('purchaseBarcodeInput').focus(); }
-    else if (name === 'commandes') { try { stopVenteScan(); } catch(_){} loadCommandes(); }
+    if (name === 'commandes') { try { stopVenteScan(); } catch(_){} loadCommandes(); }
     else if (name === 'inventaire') { try { stopVenteScan(); } catch(_){} initInventaireTab(); }
     else { stopInventaireScan(); document.getElementById('barcodeInput').focus(); }
   }
@@ -1829,7 +1828,6 @@ async function nvHardReload(){
   }
   async function handleInvScan(barcode) {
     if (!barcode) return;
-    if (braderieMode) { await braderieHandleScan(barcode); const i=document.getElementById('invScanInput'); if(i) i.focus(); return; }
     const status = document.getElementById('invScanStatus');
     if (invScanned.has(barcode)) {
       scanFeedback(false);
@@ -1841,170 +1839,6 @@ async function nvHardReload(){
     status.style.color = 'var(--text-muted)';
     await cochreArticle(barcode); // émet lui-même le feedback (OK / alerte)
     document.getElementById('invScanInput').focus();
-  }
-
-  // ===== BRADERIE : pointage à l'arrivée, aiguillage caisse/TPE à la vente =====
-  let braderieMode = false;
-  function _braderieStatus(){ return document.getElementById('invScanStatus') || document.getElementById('invStatus'); }
-  function toggleBraderie(){
-    braderieMode = !braderieMode;
-    const bar=document.getElementById('braderieBar'), st=document.getElementById('braderieState'), btn=document.getElementById('braderieToggleBtn');
-    if(braderieMode){
-      bar.style.border='2px solid var(--warning)'; bar.style.background='#FFF9F0';
-      st.textContent='— ACTIF : chaque scan pointe pour la braderie'; st.style.color='var(--warning)';
-      btn.textContent='Désactiver'; btn.style.background='var(--warning)'; btn.style.color='#fff';
-      document.getElementById('braderiePhaseRow').style.display='flex';
-      braderieRefresh();
-    } else {
-      bar.style.border=''; bar.style.background='';
-      st.textContent='— désactivé'; st.style.color='var(--text-muted)';
-      btn.textContent='Activer'; btn.style.background='var(--surface-2)'; btn.style.color='var(--text)';
-      document.getElementById('braderieManuelBox').style.display='none';
-      document.getElementById('braderiePhaseRow').style.display='none';
-      document.getElementById('braderieManquants').style.display='none';
-    }
-  }
-  async function braderieRefresh(){
-    try{
-      const d=await fetch(`${BACKEND_URL}/braderie/liste`).then(r=>r.json());
-      const items=(d&&d.items)||[];
-      const dk=items.filter(i=>i.origine==='DK').length, hl=items.filter(i=>i.hors_ligne).length, vd=items.filter(i=>i.vendu).length;
-      const dkItems=items.filter(i=>i.origine==='DK');
-      const attendus=dkItems.filter(i=>!i.vendu);                    // DK à recharger (pointés, non vendus)
-      const retours=attendus.filter(i=>i.retour_at);
-      const manquants=attendus.filter(i=>!i.retour_at);
-      document.getElementById('braderieCounts').textContent = braderiePhase==='retour'
-        ? `Retour DK : ${retours.length}/${attendus.length} pointé(s) — ${manquants.length} MANQUANT(S)`
-        : `${items.length} pointé(s) — ${dk} DK · ${items.length-dk} Lille · ${hl} hors ligne · ${vd} vendu(s)`;
-      const mbox=document.getElementById('braderieManquants');
-      if(braderiePhase==='retour'){
-        mbox.style.display='block';
-        mbox.innerHTML = manquants.length
-          ? `<div style="font-weight:700;font-size:12.5px;color:var(--accent);margin-bottom:4px;">Manquants (${manquants.length}) — ni vendus, ni pointés retour :</div>`+
-            manquants.map(i=>`
-            <div style="display:flex;align-items:center;gap:8px;padding:5px 8px;border-bottom:0.5px solid #eee;font-size:12.5px;">
-              <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(i.designation||i.barcode||'?')}${i.hors_ligne?' <span style="color:var(--warning);">· hors ligne</span>':''}</span>
-              ${i.barcode?`<span style="font-family:monospace;font-size:11px;color:var(--text-muted);">${esc(i.barcode)}</span>`:`<button onclick="braderieRetourManuel(${parseInt(i.id,10)})" style="padding:4px 10px;background:#7c5cd6;color:#fff;border:none;border-radius:8px;font-size:11.5px;font-weight:700;cursor:pointer;">✓ Retour à la main</button>`}
-            </div>`).join('')
-          : `<div style="font-weight:700;font-size:13px;color:var(--success);padding:8px;">✅ Tout est pointé — rien ne manque !</div>`;
-      }
-      document.getElementById('braderieList').innerHTML=items.slice(0,12).map(i=>`
-        <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:0.5px solid #eee;font-size:12.5px;">
-          <span style="padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;color:#fff;background:${i.origine==='DK'?'var(--warning)':'var(--info)'};">${esc(i.origine)}</span>
-          <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(i.designation||i.barcode||'?')}${i.hors_ligne?' <span style="color:var(--warning);">· hors ligne</span>':''}${i.vendu?' <span style="color:var(--success);font-weight:700;">· vendu ✓</span>':''}</span>
-          <button onclick="braderieSupprimer(${parseInt(i.id,10)})" title="Annuler ce pointage" style="border:none;background:none;cursor:pointer;opacity:.5;">🗑</button>
-        </div>`).join('');
-    }catch(_){}
-  }
-  let braderiePhase='arrivee'; // 'arrivee' (pointage à l'arrivée) | 'retour' (inventaire de fin d'événement, DK uniquement)
-  function setBraderiePhase(p){
-    braderiePhase=p;
-    const a=document.getElementById('braderiePhaseArrivee'), r=document.getElementById('braderiePhaseRetour');
-    const on=(b,col)=>{ b.style.background=col; b.style.borderColor=col; b.style.color='#fff'; };
-    const off=(b)=>{ b.style.background='var(--surface-2)'; b.style.borderColor='var(--border)'; b.style.color='var(--text)'; };
-    if(p==='retour'){ off(a); on(r,'#7c5cd6'); document.getElementById('braderieManuelBox').style.display='none'; }
-    else { on(a,'var(--warning)'); off(r); document.getElementById('braderieManquants').style.display='none'; }
-    braderieRefresh();
-  }
-  // Inventaire retour : scanner un article = le pointer « rechargé ». La liste des MANQUANTS
-  // (DK, ni vendus ni pointés retour) se met à jour en direct — c'est elle qu'on vide.
-  async function braderieHandleRetour(barcode){
-    const status=_braderieStatus();
-    try{
-      const r=await fetch(`${BACKEND_URL}/braderie/retour`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({barcode})});
-      const d=await r.json().catch(()=>null);
-      if(!r.ok||!d||!d.ok){ scanFeedback(false); if(status){status.textContent='Erreur inventaire retour';status.style.color='var(--accent)';} return; }
-      const nom=d.item&&(d.item.designation||d.item.barcode)||barcode;
-      if(d.inconnu){ scanFeedback(false); if(status){status.textContent=`❓ ${barcode} : pas au registre braderie`;status.style.color='var(--warning)';} }
-      else if(d.lille){ scanFeedback(false); if(status){status.textContent=`ℹ️ ${nom} : origine LILLE — il reste ici, ne pas charger`;status.style.color='var(--info)';} }
-      else if(d.vendu){ scanFeedback(false); if(status){status.textContent=`⚠️ ${nom} : VENDU pendant la braderie — ne devrait pas être dans le carton !`;status.style.color='var(--accent)';} showToast('Article déjà vendu !','error'); }
-      else if(d.doublon){ scanFeedback(false); if(status){status.textContent=`⚠️ Déjà pointé retour : ${nom}`;status.style.color='var(--warning)';} }
-      else { scanFeedback(true); if(status){status.textContent=`✓ Retour pointé : ${nom}`;status.style.color='var(--success)';} }
-      braderieRefresh();
-    }catch(_){ scanFeedback(false); showToast('Erreur réseau (retour)','error'); }
-  }
-  async function braderieRetourManuel(id){
-    try{ const r=await fetch(`${BACKEND_URL}/braderie/retour-id/${id}`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
-      const d=await r.json().catch(()=>null);
-      if(d&&d.ok) braderieRefresh(); else showToast('Échec pointage retour','error');
-    }catch(_){ showToast('Erreur réseau','error'); }
-  }
-  async function braderieHandleScan(barcode){
-    if(braderiePhase==='retour'){ await braderieHandleRetour(barcode); return; }
-    const status=_braderieStatus();
-    try{
-      let prod=null;
-      try{
-        const r=await fetch(`${BACKEND_URL}/product/${encodeURIComponent(barcode)}`);
-        const d=await r.json();
-        if(r.ok && d && !d.error){
-          if(d.multiple && Array.isArray(d.matches) && d.matches.length>1){
-            // Code-barres partagé (ex: un article Lille + un article DK) : on NE choisit PAS
-            // automatiquement — l'équipe désigne l'article qu'elle a en main.
-            scanFeedback(false);
-            window._braderieMatches={ barcode, matches:d.matches };
-            const box=document.getElementById('braderieChoixBox');
-            document.getElementById('braderieChoixList').innerHTML=d.matches.map((m,i)=>`
-              <button onclick="braderieChoisir(${i})" style="display:flex;align-items:center;gap:10px;padding:10px;background:#fff;border:1px solid var(--border);border-radius:10px;cursor:pointer;text-align:left;">
-                <span style="padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:800;color:#fff;background:${m.boutique==='DK'?'var(--warning)':'var(--info)'};flex-shrink:0;">${esc(m.boutique||'?')}</span>
-                <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:13px;">${esc(m.name||m.title||'?')}</span>
-                <span style="color:var(--text-muted);font-size:12px;white-space:nowrap;">${m.price?parseFloat(m.price).toFixed(0)+' €':''}</span>
-              </button>`).join('');
-            box.style.display='block';
-            const st=_braderieStatus(); if(st){ st.textContent=`⚠️ ${barcode} : ${d.matches.length} articles possibles — choisis lequel pointer`; st.style.color='#7c5cd6'; }
-            return;
-          }
-          prod=(d.multiple&&Array.isArray(d.matches))?d.matches[0]:d;
-        }
-      }catch(_){}
-      if(!prod || !(prod.name||prod.title)){
-        scanFeedback(false);
-        const box=document.getElementById('braderieManuelBox');
-        box.style.display='block';
-        document.getElementById('braderieManBarcode').value=barcode;
-        document.getElementById('braderieManDesignation').value='';
-        document.getElementById('braderieManDesignation').focus();
-        if(status){ status.textContent=`❓ Inconnu du site : ${barcode} — remplis la mini-fiche ci-dessus`; status.style.color='var(--warning)'; }
-        return;
-      }
-      await braderieAjouterProduit(barcode, prod);
-    }catch(e){ scanFeedback(false); showToast('Erreur réseau (braderie)','error'); }
-  }
-  // Pointe UN article précis (choisi ou unique) au registre braderie.
-  async function braderieAjouterProduit(barcode, prod){
-    const status=_braderieStatus();
-    const origine=prod.boutique==='DK'?'DK':'Lille';
-    const r2=await fetch(`${BACKEND_URL}/braderie/ajout`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({barcode,designation:prod.name||prod.title||'',origine,prix:prod.price||null,hors_ligne:false})});
-    const d2=await r2.json().catch(()=>null);
-    if(!r2.ok||!d2||!d2.ok){ scanFeedback(false); if(status){ status.textContent='Erreur registre braderie'; status.style.color='var(--accent)'; } return; }
-    if(d2.doublon){ scanFeedback(false); if(status){ status.textContent=`⚠️ Déjà pointé : ${prod.name||barcode}`; status.style.color='var(--warning)'; } }
-    else { scanFeedback(true); if(status){ status.textContent=`✓ ${prod.name||barcode} — ${origine} → colle l'étiquette 🏷️`; status.style.color='var(--success)'; } }
-    braderieRefresh();
-  }
-  async function braderieChoisir(i){
-    const c=window._braderieMatches; if(!c||!c.matches||!c.matches[i]) return;
-    document.getElementById('braderieChoixBox').style.display='none';
-    try{ await braderieAjouterProduit(c.barcode, c.matches[i]); }catch(_){ showToast('Erreur réseau (braderie)','error'); }
-  }
-  async function braderieSaveManuel(){
-    const barcode=document.getElementById('braderieManBarcode').value.trim();
-    const designation=document.getElementById('braderieManDesignation').value.trim();
-    const prix=document.getElementById('braderieManPrix').value.trim();
-    const origine=document.getElementById('braderieManOrigine').value;
-    if(!designation){ showToast('Désignation requise','warn'); return; }
-    try{
-      const r=await fetch(`${BACKEND_URL}/braderie/ajout`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({barcode:barcode||null,designation,prix:prix||null,origine,hors_ligne:true})});
-      const d=await r.json().catch(()=>null);
-      if(!r.ok||!d||!d.ok){ showToast('Erreur ajout braderie','error'); return; }
-      showToast(`Ajouté (${origine}) → colle l'étiquette 🏷️`,'success');
-      document.getElementById('braderieManuelBox').style.display='none';
-      document.getElementById('braderieManPrix').value='';
-      braderieRefresh();
-      const st=_braderieStatus(); if(st){ st.textContent=`✓ ${designation} — ${origine} (hors ligne)`; st.style.color='var(--success)'; }
-    }catch(_){ showToast('Erreur réseau','error'); }
-  }
-  async function braderieSupprimer(id){
-    try{ await fetch(`${BACKEND_URL}/braderie/item/${id}`,{method:'DELETE'}); braderieRefresh(); }catch(_){}
   }
 
   async function toggleInventaireScan() {
@@ -2845,84 +2679,6 @@ async function nvHardReload(){
   }
 
 
-  function updateDepotMargin() {
-    const due = parseFloat(document.getElementById('depositorDue').value) || 0;
-    const sale = parseFloat(document.getElementById('depotSalePrice').value) || 0;
-    const info = document.getElementById('depotMarginInfo');
-    if (!info) return;
-    if (due > 0 && sale > 0) {
-      const marge = sale - due;
-      const pct = Math.round((marge / sale) * 100);
-      info.textContent = `Marge boutique : ${marge.toFixed(2)}€ (${pct}%)`;
-      info.style.color = marge >= 0 ? 'var(--success)' : 'var(--accent)';
-    } else { info.textContent = ''; }
-  }
-  let purchaseMode = 'rachat';
-  function setPurchaseMode(m) {
-    purchaseMode = m;
-    const isDepot = m === 'depot';
-    document.getElementById('depotFields').style.display = isDepot ? 'block' : 'none';
-    document.getElementById('rachatRow').style.display = isDepot ? 'none' : '';
-    const btn = document.getElementById('purchaseBtn');
-    if (btn && !btn.disabled) btn.textContent = isDepot ? 'Enregistrer le dépôt-vente' : 'Enregistrer le rachat';
-    const rb = document.getElementById('modeRachatBtn'), db = document.getElementById('modeDepotBtn');
-    const base = 'flex:1;padding:10px;border-radius:10px;border:1px solid var(--border);font-weight:600;cursor:pointer;';
-    const on = 'background:var(--text);color:#fff;', off = 'background:var(--surface-2);color:var(--text);';
-    if (rb) rb.style.cssText = base + (isDepot ? off : on);
-    if (db) db.style.cssText = base + (isDepot ? on : off);
-  }
-  async function savePurchase() {
-    const isDepot = purchaseMode === 'depot';
-    const barcode = document.getElementById('purchaseBarcodeInput').value.trim();
-    const productName = document.getElementById('purchaseName').value.trim();
-    const brand = document.getElementById('purchaseBrand').value.trim();
-    const purchasePrice = document.getElementById('purchasePriceIn').value;
-    // En dépôt, le "prix de vente" sert de prix estimé (pour le calcul de marge).
-    const estimatedPrice = isDepot ? document.getElementById('depotSalePrice').value : document.getElementById('purchasePriceOut').value;
-    // L'employé = la personne connectée sur la caisse (plus de sélection manuelle).
-    let employee = (currentEmployee && currentEmployee !== 'admin') ? currentEmployee : '';
-    if (!employee) { try { const u = JSON.parse(localStorage.getItem('nv_user') || '{}'); if (u && u.name) employee = u.name; } catch(_) {} }
-    const depositorName = document.getElementById('depositorName').value.trim();
-    const depositorPhone = document.getElementById('depositorPhone').value.trim();
-    const depositorDue = document.getElementById('depositorDue').value;
-    // Date limite de dépôt : automatiquement à 2 mois.
-    let depositDeadline = '';
-    if (isDepot) { const _dl = new Date(); _dl.setMonth(_dl.getMonth() + 2); depositDeadline = _dl.toISOString().slice(0, 10); }
-    const defaultLabel = isDepot ? 'Enregistrer le dépôt-vente' : 'Enregistrer le rachat';
-
-    if (!productName) { showToast('Nom de l\'article requis', 'error'); return; }
-    if (isDepot) {
-      if (!depositorName) { showToast('Nom du déposant requis', 'error'); return; }
-      if (!depositorDue) { showToast('Prix du dépôt requis', 'error'); return; }
-    } else if (!purchasePrice) { showToast('Prix d\'achat requis', 'error'); return; }
-
-    const btn = document.getElementById('purchaseBtn');
-    btn.disabled = true; btn.textContent = 'Enregistrement...';
-
-    try {
-      const boutique = currentBoutique === 'admin' ? document.getElementById('boutiqueSelect').value : currentBoutique;
-      const body = isDepot
-        ? { type: 'depot', barcode, productName, brand, estimatedPrice, employee, boutique, depositorName, depositorPhone, depositorDue, depositDeadline }
-        : { barcode, productName, brand, purchasePrice, estimatedPrice, employee, boutique };
-      const res = await fetch(`${BACKEND_URL}/purchase`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-      });
-      const result = await res.json().catch(() => ({}));
-
-      if (res.status === 409) { showToast('Ce code-barres a déjà été enregistré', 'error'); btn.disabled=false; btn.textContent=defaultLabel; return; }
-      if (!res.ok || !result.success) { showToast(result.error || 'Erreur, réessaie', 'error'); btn.disabled=false; btn.textContent=defaultLabel; return; }
-
-      showToast(isDepot ? 'Dépôt-vente enregistré ✓' : 'Rachat enregistré ✓', 'success');
-      if (!isDepot) addToPurchaseHistory({ barcode, productName, brand, purchasePrice, estimatedPrice, employee });
-
-      ['purchaseBarcodeInput','purchaseName','purchaseBrand','purchasePriceIn','purchasePriceOut','depositorName','depositorPhone','depositorDue','depotSalePrice'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-      updateDepotMargin();
-      document.getElementById('purchaseBarcodeInput').focus();
-
-    } catch(err) { showToast('Erreur réseau', 'error'); }
-    btn.disabled = false; btn.textContent = defaultLabel;
-  }
-
   async function markPurchaseAsSold(purchaseId, productName, brand, price, barcode) {
     const employee = resolveSaleEmployee(); // plus de sélection manuelle, même en admin
 
@@ -2972,29 +2728,6 @@ async function nvHardReload(){
     }
   }
 
-  function addToPurchaseHistory({ barcode, productName, brand, purchasePrice, estimatedPrice, employee }) {
-    const list = document.getElementById('purchaseList');
-    const empty = list.querySelector('.history-empty');
-    if (empty) empty.remove();
-    const now = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
-    const margin = estimatedPrice ? ` → ${parseFloat(estimatedPrice).toFixed(0)}€` : '';
-    const item = document.createElement('div');
-    item.className = 'history-item';
-    item.innerHTML = `
-      <div style="width:36px;height:36px;border-radius:8px;background:var(--success-dim);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🛍</div>
-      <div style="flex:1;min-width:0;">
-        <div class="h-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(productName)}</div>
-        <div class="h-code">${esc(brand||'')}${barcode?' · '+esc(barcode):''}</div>
-      </div>
-      <div class="h-meta">
-        <div style="font-weight:600;color:var(--success);">${parseFloat(purchasePrice).toFixed(2)}€${margin}</div>
-        <div>${esc(employee)} · ${now}</div>
-      </div>`;
-    list.insertBefore(item, list.firstChild);
-    const count = list.querySelectorAll('.history-item').length;
-    document.getElementById('purchaseCount').textContent = `${count} rachat${count>1?'s':''}`;
-  }
-
   // Cache map barcode→onVinted pour fallback si le backend /product/:barcode ne retourne pas onVinted
   window._vintedMap = {};
   async function loadVintedMap() {
@@ -3017,18 +2750,6 @@ async function nvHardReload(){
       if (!Array.isArray(sales) || sales.length === 0) return;
       for (const s of [...sales].reverse()) {
         addToHistory({ name: s.product_name, barcode: s.barcode, sku: s.sku, price: s.price, boutique: s.boutique, image: s.image_url }, s.employee, s.boutique, s.sold_at);
-      }
-    } catch(e) {}
-  }
-
-  async function loadRecentPurchases() {
-    try {
-      const bParam = currentBoutique && currentBoutique !== 'admin' ? `boutique=${currentBoutique}&` : '';
-      const res = await fetch(`${BACKEND_URL}/purchases?${bParam}today=1`);
-      const purchases = await res.json();
-      if (!Array.isArray(purchases) || purchases.length === 0) return;
-      for (const p of [...purchases].reverse()) {
-        addToPurchaseHistory({ barcode: p.barcode, productName: p.product_name, brand: p.brand, purchasePrice: p.purchase_price, estimatedPrice: p.estimated_price, employee: p.employee });
       }
     } catch(e) {}
   }
@@ -3244,12 +2965,12 @@ async function nvHardReload(){
     currentEmployee = employee;
     if (!employee || employee === 'admin') return;
     // Nettoie d'éventuels résidus d'une session admin précédente
-    ['employeeSelect','purchaseEmployee','cleanEmployee','boutiqueSelect','cleanBoutique'].forEach(id => {
+    ['employeeSelect','cleanEmployee','boutiqueSelect','cleanBoutique'].forEach(id => {
       const sel = document.getElementById(id);
       if (sel) sel.classList.remove('admin-visible');
     });
     // Peupler les selects cachés silencieusement
-    ['employeeSelect', 'purchaseEmployee', 'cleanEmployee'].forEach(id => {
+    ['employeeSelect', 'cleanEmployee'].forEach(id => {
       const sel = document.getElementById(id);
       if (!sel) return;
       if (![...sel.options].find(o => o.value === employee)) {
@@ -3351,7 +3072,6 @@ async function nvHardReload(){
     if (boutique === 'admin') applyAdminBadge();
     else applyEmployee(employee);
     loadTodaySales();
-    loadRecentPurchases();
     loadActiveCleanings();
     loadVintedMap();
     syncPushBoutique();
@@ -3366,7 +3086,6 @@ async function nvHardReload(){
     if (_s.boutique === 'admin') applyAdminBadge();
     else applyEmployee(_s.employee);
     loadTodaySales();
-    loadRecentPurchases();
     loadActiveCleanings();
     loadVintedMap();
     syncPushBoutique();
