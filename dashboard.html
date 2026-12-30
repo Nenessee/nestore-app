@@ -3781,7 +3781,7 @@ async function nfPdf(txId, photoDataUrl){
       </div>
     </div>
     <div style="display:flex;gap:10px;margin-top:22px;border-top:1px solid var(--border);padding-top:16px;">
-      <button class="btn btn-green" id="vfEncaisseBtn" style="flex:1;font-weight:700;" onclick="vintedSave(true)">✓ Mettre en caisse <span style="opacity:.7;font-weight:500;">(Entrée)</span></button>
+      <button class="btn btn-green" id="vfEncaisseBtn" style="flex:1;font-weight:700;" onclick="vintedSave(true)">✓ Mettre en caisse</button>
       <button class="btn" id="vfDecaisseBtn" style="display:none;flex:1;" onclick="vintedDecaisseRow(vintedCurrentUid)"><svg class=ic aria-hidden=true><use href=#i-undo-2></use></svg> Annuler la mise en caisse</button>
       <button class="btn" onclick="vintedSave(false)">Enregistrer</button>
     </div>
@@ -3791,7 +3791,7 @@ async function nfPdf(txId, photoDataUrl){
 
 <script>
 const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
-const DASH_VERSION = '2026-12-22-v353-fiches-auto'; // version unifiée (caisse, sw.js, serveur)
+const DASH_VERSION = '2026-12-30-v354-vinted-localisation'; // version unifiée (caisse, sw.js, serveur)
 
 // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
 // (Shopify, Vinted, imports PDV, saisies clients/employés) interpolée dans du HTML.
@@ -4559,7 +4559,7 @@ async function openBoutiqueCoherence() {
       <div style="font-size:18px;font-weight:700;"><svg class=ic aria-hidden=true><use href=#i-compass></use></svg> Contrôle Boutique ↔ stock Shopify</div>
       <button onclick="document.getElementById('btqCoherOverlay').remove()" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--text-muted);">×</button>
     </div>
-    <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Compare le champ Boutique de chaque fiche avec l'emplacement Shopify qui porte le stock (celui que le paiement propose au retrait).</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Compare le champ Boutique de chaque fiche avec son tag dk et avec l'emplacement Shopify qui porte le stock (celui que le paiement propose au retrait).</div>
     <div id="btqPhantomBody" style="font-size:13px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);"><svg class=ic aria-hidden=true><use href=#i-clock></use></svg> Ventes caisse encore en ligne : vérification…</div>
     <div id="btqCoherBody" style="font-size:13px;"><svg class=ic aria-hidden=true><use href=#i-clock></use></svg> Vérification de tout le stock actif sur Shopify… (1 à 2 min, laisse la fenêtre ouverte)</div>
   </div>`;
@@ -4590,7 +4590,7 @@ function renderBoutiqueCoherence(d) {
         <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
           <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;">${_invEsc(a.title)}</span>
           <span style="display:flex;gap:6px;white-space:nowrap;align-items:center;">
-            ${a.issues.some(x => /stock/i.test(x)) ? `<button class="btn" style="font-size:11px;padding:4px 8px;" onclick="btqRepair(${i})" title="Replace le stock sur l'emplacement du champ Boutique (quantité sur sa boutique, 0 sur l'autre)"><svg class=ic aria-hidden=true><use href=#i-wrench></use></svg> Réparer le stock</button>` : ''}
+            ${(a.stock.lille + a.stock.dk) > 0 ? `<button class="btn" style="font-size:11px;padding:4px 8px;" onclick="btqRepair(${i})" title="Remet d'accord le tag dk, le champ Boutique et le stock : la pièce va dans la boutique indiquée en dernier (tag ou champ), 0 dans l'autre"><svg class=ic aria-hidden=true><use href=#i-wrench></use></svg> Réparer</button>` : ''}
             <a href="${esc(a.shopifyAdminUrl)}" target="_blank" class="link-btn" style="font-size:11px;">Shopify ↗</a>
           </span>
         </div>
@@ -4656,8 +4656,8 @@ async function btqRepair(i) {
     });
     const d = await res.json().catch(() => ({}));
     if (!res.ok || !d.ok) throw new Error(d.error || `HTTP ${res.status}`);
-    if (row) row.innerHTML = `<div style="padding:4px 0;color:var(--success);font-size:13px;">✓ « ${_invEsc(a.title)} » — stock replacé sur ${_invEsc(a.metafield)}</div>`;
-    showDashToast('Stock réaligné ✓', 'success');
+    if (row) row.innerHTML = `<div style="padding:4px 0;color:var(--success);font-size:13px;">✓ « ${_invEsc(a.title)} » — rangé à ${d.boutique === 'DK' ? 'Dunkerque' : 'Lille'} (tag, champ Boutique et stock)</div>`;
+    showDashToast('Pièce réparée ✓', 'success');
   } catch (e) {
     showDashToast('Réparation impossible : ' + e.message, 'error');
     if (btn) { btn.disabled = false; btn.textContent = 'Réparer le stock'; }
@@ -4712,15 +4712,14 @@ function stockRowHtml(p) {
   const vintedCell = p.barcode
     ? `<input type="checkbox" class="cb-vinted" ${p.onVinted?'checked':''} onchange="onCheckVinted('${esc(escJs(p.barcode))}', this.checked, ${p.id})" style="width:18px;height:18px;cursor:pointer;accent-color:#09B1BA;"/>`
     : `<span style="color:var(--text-muted);font-size:11px;">—</span>`;
-  const locCell = p.barcode
-    ? `<select onchange="updateStockLocation('${esc(escJs(p.barcode))}', ${inBoutique}, this.value, ${p.id})" style="font-size:11px;padding:4px 6px;border:1px solid var(--border);border-radius:8px;color:${LOC_COLORS[loc]||'var(--text-muted)'};max-width:130px;">
+  // Sans code-barres aussi : la localisation est alors enregistrée par produit.
+  const locCell = `<select aria-label="Localisation" onchange="onSelectLocation(${p.id}, this)" style="font-size:11px;padding:4px 6px;border:1px solid var(--border);border-radius:8px;color:${LOC_COLORS[loc]||'var(--text-muted)'};max-width:130px;">
         <option value="" ${!loc?'selected':''}>— Choisir —</option>
         <option value="en_magasin" ${loc==='en_magasin'?'selected':''}>En magasin</option>
         <option value="reserve" ${loc==='reserve'?'selected':''}>Réserve</option>
         <option value="local" ${loc==='local'?'selected':''}>Local</option>
         <option value="pressing" ${loc==='pressing'?'selected':''}>Pressing</option>
-      </select>`
-    : `<span style="color:var(--text-muted);font-size:11px;">—</span>`;
+      </select>`;
   const etatVal = p.etat || '';
   const hasDisc = !!(p.disclosures && p.disclosures.trim());
   // Boîte d'origine : SNEAKERS uniquement (même critère catégorie que le reste de l'app).
@@ -4828,9 +4827,9 @@ function filterStock(keepPage) {
     if(barcode==='missing'&&p.barcode) return false;
     if(barcode==='present'&&!p.barcode) return false;
     if(locF==='misplaced'&&!p.misplaced) return false;
-    if(locF==='present'&&!p.inBoutique) return false;
-    if(locF==='absent'&&p.inBoutique) return false;
-    if(['en_magasin','reserve','local','pressing'].includes(locF) && (p.location !== locF || !p.inBoutique)) return false;
+    if(locF==='present'&&!stockLocalise(p)) return false;
+    if(locF==='absent'&&stockLocalise(p)) return false;
+    if(['en_magasin','reserve','local','pressing'].includes(locF) && (p.location !== locF || !stockLocalise(p))) return false;
     if(scoreF==='high'&&(p.score||0)<70) return false;
     if(scoreF==='mid'&&((p.score||0)<40||(p.score||0)>=70)) return false;
     if(scoreF==='low'&&(p.score||0)>=40) return false;
@@ -5641,6 +5640,23 @@ async function saveBarcode(variantId, input) {
   } catch(e) { showToast('Erreur réseau : ' + e.message, 'error'); input.disabled=false; }
 }
 
+// « Localisé » : case « En boutique » cochée ou, sans code-barres (pas de case), localisation choisie.
+function stockLocalise(p) { return p.barcode ? p.inBoutique === true : !!p.location; }
+
+// Menu « Localisation ». L'état de la case est lu au moment du choix : la ligne n'est pas redessinée
+// quand on coche, une valeur figée dans la page décochait l'article.
+async function onSelectLocation(productId, sel) {
+  const p = allStockData.find(x => x.id === productId);
+  if (!p) return;
+  const ok = await updateStockLocation(p.barcode || '', p.inBoutique === true, sel.value, p.id);
+  if (!ok) { sel.value = p.location === 'en_boutique' ? 'en_magasin' : (p.location || ''); return; }
+  showToast('Localisation enregistrée ✓');
+  if (document.getElementById('stockLocationFilter')?.value) {
+    const se = document.scrollingElement || document.documentElement, y = se.scrollTop;
+    filterStock(true); se.scrollTop = y;
+  }
+}
+
 function onCheckLocation(barcode, checked, currentLoc, productId) {
   const newLoc = checked ? 'en_magasin' : '';
   updateStockLocation(barcode, checked, newLoc, productId);
@@ -5715,14 +5731,15 @@ async function updateStockLocation(barcode, inBoutique, location, productId) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ barcode, inBoutique, location, updatedBy: DASH_EMPLOYEE || DASH_BOUTIQUE || null, scannedBoutique, productId: productId || null })
     });
-    if (!res.ok) { const err = await res.json().catch(()=>({})); showToast('Erreur : ' + (err.error || res.status), 'error'); return; }
+    if (!res.ok) { const err = await res.json().catch(()=>({})); showToast('Erreur : ' + (err.error || res.status), 'error'); return false; }
     const p = (productId!=null ? allStockData.find(p => p.id === productId) : null) || allStockData.find(p => p.barcode === barcode);
     if (p) {
       p.inBoutique = inBoutique; p.location = location;
       p.scannedBoutique = inBoutique ? scannedBoutique : null;
       p.misplaced = inBoutique && !!p.scannedBoutique && p.scannedBoutique !== p.boutique;
     }
-  } catch(e) { showToast('Erreur réseau : ' + e.message, 'error'); }
+    return true;
+  } catch(e) { showToast('Erreur réseau : ' + e.message, 'error'); return false; }
 }
 
 // Corrige un article mal rangé : le transfère vers la boutique où il a été physiquement scanné.
@@ -7089,9 +7106,10 @@ async function vintedDecaisseRow(uid){
   a.en_caisse=''; a.en_caisse_at=null;
   vintedRenderKpis(); setTimeout(vintedRenderCurrent,0);
   if(vintedCurrentUid===uid) vintedCloseFiche();
+  vintedMajCarton(uid,{ est_en_caisse:false });
   fetch(`${BACKEND_URL}/vinted/article/${encodeURIComponent(uid)}/save`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decaisse:true})})
-    .then(r=>r.json()).then(d=>{ if(!d||!d.ok){ a.en_caisse=prevEc; a.en_caisse_at=prevAt; showDashToast('Échec annulation','error'); loadVinted(); } else showDashToast('Mise en caisse annulée — repassé à traiter','success'); })
-    .catch(()=>{ a.en_caisse=prevEc; a.en_caisse_at=prevAt; showDashToast('Erreur réseau (Sheet)','error'); loadVinted(); });
+    .then(r=>r.json()).then(d=>{ if(!d||!d.ok){ a.en_caisse=prevEc; a.en_caisse_at=prevAt; vintedMajCarton(uid,{ est_en_caisse:true }); showDashToast('Échec annulation','error'); loadVinted(); } else showDashToast('Mise en caisse annulée — repassé à traiter','success'); })
+    .catch(()=>{ a.en_caisse=prevEc; a.en_caisse_at=prevAt; vintedMajCarton(uid,{ est_en_caisse:true }); showDashToast('Erreur réseau (Sheet)','error'); loadVinted(); });
 }
 function vintedRenderCaisse(){
   const list=vintedCaisseOrdered();
@@ -7164,6 +7182,7 @@ function openVintedFiche(uid){
   document.getElementById('vfAuth').value=a.authenticite||'';
   document.getElementById('vfLoc').value=vLocOf(a);
   document.getElementById('vfNote').value=a.note||'';
+  vintedFicheInit=vintedFicheSaisie();
   const encBtn=document.getElementById('vfEncaisseBtn'); encBtn.style.display = (enc||vIsFake(a)||vIsRefunded(a))?'none':'';
   document.getElementById('vfDecaisseBtn').style.display = enc ? '' : 'none';
   document.getElementById('vintedFiche').classList.add('active');
@@ -7172,28 +7191,44 @@ function openVintedFiche(uid){
 function vintedCloseFiche(){ document.getElementById('vintedFiche').classList.remove('active'); vintedCurrentUid=null; }
 function vintedCopy(btn,val){ try{ navigator.clipboard&&navigator.clipboard.writeText(val); }catch(_){}; const t=btn.textContent; btn.textContent='copié ✓'; setTimeout(()=>btn.textContent=t,1200); }
 
-async function vintedSave(encaisse){
+function vintedFicheSaisie(){ return { categorie:document.getElementById('vfCat').value, authenticite:document.getElementById('vfAuth').value, note:document.getElementById('vfNote').value, emplacement_2:document.getElementById('vfLoc').value }; }
+let vintedFicheInit={}; // valeurs des champs à l'ouverture de la fiche
+// Le carton ouvert (réception) garde sa propre copie des articles : on y reporte ce qui change dans la fiche.
+function vintedMajCarton(uid, champs){
+  const c=_vCarton && (_vCarton.arts||[]).find(x=>String(x.uid)===String(uid)); if(!c) return;
+  Object.assign(c, champs);
+  if(document.querySelector('#vintedReshipModal.active')) vintedRenderCarton();
+}
+// Bouton : met en caisse et ferme la fiche. Touche Entrée (enchainer) : passe à l'article suivant.
+async function vintedSave(encaisse, enchainer){
   const uid=vintedCurrentUid; const a=vintedAll.find(x=>x.uid===uid);
   if(!a){ showDashToast('Article introuvable dans la liste — clique sur « Actualiser » puis rouvre la fiche','error'); return; }
-  const fields={ categorie:document.getElementById('vfCat').value, authenticite:document.getElementById('vfAuth').value, note:document.getElementById('vfNote').value, emplacement_2:document.getElementById('vfLoc').value };
+  const saisie=vintedFicheSaisie();
+  // Seuls les champs modifiés partent au Sheet : la mise en caisse simple n'écrit que sa colonne,
+  // et une valeur que les menus ne connaissent pas (ex. ancien emplacement) n'est plus effacée.
+  const fields={}; for(const k in saisie) if(saisie[k]!==vintedFicheInit[k]) fields[k]=saisie[k];
   // Un article fake ou remboursé ne peut pas être mis en caisse → on enregistre les champs sans encaisser.
-  if(encaisse && (fields.authenticite==='FAKE' || vIsRefunded(a))){ showDashToast('Article fake/remboursé : enregistré sans mise en caisse','warn'); encaisse=false; }
+  if(encaisse && (saisie.authenticite==='FAKE' || vIsRefunded(a))){ showDashToast('Article fake/remboursé : enregistré sans mise en caisse','warn'); encaisse=false; }
   // Bundle sans prix € : on avertit (sans bloquer — Louis reste maître).
   if(encaisse && vIsBundle(a) && a.prix_eur==null){ if(!(await nvConfirm('Prix € à renseigner — article issu d\'un bundle, le prix doit être réparti à la main entre les lignes du lot.\n\nMettre en caisse quand même ?', { ok: 'Mettre en caisse' }))) encaisse=false; }
   // article suivant à traiter (avant d'appliquer, dans l'ordre courant) pour enchaîner
   let nextUid=null;
-  if(encaisse && vintedView==='caisse'){ const list=vintedCaisseOrdered(); const i=list.findIndex(x=>x.uid===uid); nextUid = i>=0 ? (list[i+1]&&list[i+1].uid) : null; }
+  if(encaisse && enchainer && vintedView==='caisse' && !document.querySelector('#vintedReshipModal.active')){ const list=vintedCaisseOrdered(); const i=list.findIndex(x=>x.uid===uid); nextUid = i>=0 ? (list[i+1]&&list[i+1].uid) : null; }
   // UI optimiste
-  a.categorie=fields.categorie; a.authenticite=fields.authenticite; a.note=fields.note; a.emplacement_2=fields.emplacement_2;
+  if(!encaisse && !Object.keys(fields).length){ showDashToast('Aucune modification à enregistrer','warn'); vintedCloseFiche(); return; }
+  const avant={ est_en_caisse:vIsEnCaisse(a) }; for(const k in fields) avant[k]=a[k];
+  Object.assign(a, fields);
   if(encaisse){ a.en_caisse='Oui'; a.en_caisse_at=new Date().toISOString(); }
   vintedRenderKpis(); vintedRenderCurrent();
+  vintedMajCarton(uid, encaisse ? {...fields, est_en_caisse:true} : fields);
+  const echec=msg=>{ showDashToast(msg,'error'); vintedMajCarton(uid, avant); loadVinted(); };
   // écriture Sheet + base en fond — un échec est TOUJOURS signalé avec sa raison (statut HTTP compris)
   fetch(`${BACKEND_URL}/vinted/article/${encodeURIComponent(uid)}/save`,{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ fields, encaisse }) })
-    .then(async r=>{ const d=await r.json().catch(()=>null); if(!r.ok||!d||!d.ok){ showDashToast('Échec écriture Sheet : '+((d&&d.erreur)||('HTTP '+r.status)),'error'); loadVinted(); } })
-    .catch(()=>{ showDashToast('Erreur réseau (Sheet) — modification NON enregistrée, réessaie','error'); loadVinted(); });
+    .then(async r=>{ const d=await r.json().catch(()=>null); if(!r.ok||!d||!d.ok){ echec('Échec écriture Sheet : '+((d&&d.erreur)||('HTTP '+r.status))); } })
+    .catch(()=>echec('Erreur réseau (Sheet) — modification NON enregistrée, réessaie'));
   if(encaisse){
-    if(nextUid){ openVintedFiche(nextUid); }
-    else { vintedCloseFiche(); showDashToast('Mis en caisse ✓ — plus rien à traiter ici','success'); }
+    if(nextUid) openVintedFiche(nextUid); else vintedCloseFiche();
+    showDashToast('Mis en caisse ✓'+(nextUid?' — article suivant affiché':''),'success');
   } else { showDashToast('Enregistré ✓','success'); vintedCloseFiche(); }
 }
 
@@ -8189,7 +8224,7 @@ document.addEventListener('keydown', (e)=>{
   if(e.key==='Escape'){ e.preventDefault(); vintedCloseFiche(); }
   else if(e.key==='Enter' && (e.target.tagName!=='SELECT')){
     const encBtn=document.getElementById('vfEncaisseBtn');
-    if(encBtn && encBtn.style.display!=='none'){ e.preventDefault(); vintedSave(true); }
+    if(encBtn && encBtn.style.display!=='none'){ e.preventDefault(); vintedSave(true, true); }
   }
 });
 
@@ -9320,9 +9355,9 @@ if (_s?.auth) {
         if (barcode === 'missing' && p.barcode) return false;
         if (barcode === 'present' && !p.barcode) return false;
         if (locF === 'misplaced' && !p.misplaced) return false;
-        if (locF === 'present' && !p.inBoutique) return false;
-        if (locF === 'absent' && p.inBoutique) return false;
-        if (['en_magasin','reserve','local','pressing'].includes(locF) && (p.location !== locF || !p.inBoutique)) return false;
+        if (locF === 'present' && !stockLocalise(p)) return false;
+        if (locF === 'absent' && stockLocalise(p)) return false;
+        if (['en_magasin','reserve','local','pressing'].includes(locF) && (p.location !== locF || !stockLocalise(p))) return false;
         if (scoreF === 'high' && (p.score||0) < 70) return false;
         if (scoreF === 'mid' && ((p.score||0) < 40 || (p.score||0) >= 70)) return false;
         if (scoreF === 'low' && (p.score||0) >= 40) return false;
