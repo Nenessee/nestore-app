@@ -1958,7 +1958,7 @@ tbody tr { transition: background .12s; }
       <div class="section-title" style="margin:0;">Stock en ligne actuellement</div>
       <div class="stock-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn js-admin-only" onclick="openInventaireReport()" style="font-size:13px;background:var(--info-dim);border-color:var(--info);color:var(--info);" title="Bilan de l'inventaire : couverture, manquants, mal rangés, codes-barres en double"><svg class=ic aria-hidden=true><use href=#i-clipboard-list></use></svg> Rapport inventaire</button>
-        <button class="btn js-admin-only" onclick="openBoutiqueCoherence()" style="font-size:13px;background:var(--success-dim);border-color:var(--success);color:var(--success);" title="Vérifie que le champ Boutique de chaque fiche concorde avec l'emplacement Shopify qui porte le stock — sinon le paiement propose le retrait dans la mauvaise boutique"><svg class=ic aria-hidden=true><use href=#i-compass></use></svg> Contrôle boutiques</button>
+        <button class="btn js-admin-only" onclick="openBoutiqueCoherence()" style="font-size:13px;background:var(--success-dim);border-color:var(--success);color:var(--success);" title="Vérifie que le champ Boutique de chaque fiche concorde avec son tag dk et avec l'emplacement Shopify qui porte le stock — sinon le paiement propose le retrait dans la mauvaise boutique"><svg class=ic aria-hidden=true><use href=#i-compass></use></svg> Contrôle boutiques</button>
         <button class="btn js-admin-only" onclick="resetInventaireBoutique()" style="font-size:13px;background:var(--warning-dim);border-color:var(--warning);color:var(--warning);" title="Décoche toutes les cases « en boutique » pour refaire l'inventaire (confirmation demandée)"><svg class=ic aria-hidden=true><use href=#i-triangle-alert></use></svg> Reset inventaire</button>
       </div>
     </div>
@@ -4660,7 +4660,7 @@ async function btqRepair(i) {
     showDashToast('Pièce réparée ✓', 'success');
   } catch (e) {
     showDashToast('Réparation impossible : ' + e.message, 'error');
-    if (btn) { btn.disabled = false; btn.textContent = 'Réparer le stock'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'Réparer'; }
   }
 }
 
