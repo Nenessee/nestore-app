@@ -1834,6 +1834,11 @@ tbody tr { transition: background .12s; }
 [data-theme="dark"] #stockTable tr.row-unlocated { background:var(--row-alert); }
 [data-theme="dark"] #stockTable tr.row-unlocated td { background:transparent; }
 [data-theme="dark"] #stockTable select { background:var(--surface-2); border-color:var(--border-strong); }
+/* Dépôts (tag « depot ») : fond violet, sauf si la ligne est déjà en alerte « non localisé » ; le trait et l'étiquette restent. */
+#stockTable tr.row-depot:not(.row-unlocated), #stockTable tr.row-depot:not(.row-unlocated) td { background:var(--violet-dim) !important; }
+#stockTable tr.row-depot td:first-child { box-shadow:inset 4px 0 0 var(--violet); }
+.badge-depot { background:var(--violet); color:var(--on-tint); vertical-align:middle; white-space:nowrap; }
+.badge-nocb { background:var(--surface); color:var(--text-muted); }
 #stockTable td { vertical-align:middle; }
 .bc-cam { margin-top:8px; width:300px; text-align:center; }
 .bc-cam-view { border-radius:10px; overflow:hidden; }
@@ -1896,6 +1901,8 @@ tbody tr { transition: background .12s; }
     box-shadow:var(--shadow-sm);
   }
   #stockTable tr.row-unlocated { background:var(--row-alert) !important; }
+  #stockTable tr.row-depot { box-shadow:inset 4px 0 0 var(--violet), var(--shadow-sm); }
+  #stockTable tr.row-depot:not(.row-unlocated) td { background:transparent !important; }
   #stockTable td {
     display:flex; justify-content:space-between; align-items:center; gap:14px;
     padding:9px 0; border:none; border-top:1px solid var(--border); text-align:right; min-height:0;
@@ -2015,7 +2022,7 @@ tbody tr { transition: background .12s; }
       </select>
       <!-- Filtre doublons code-barres (piloté par la carte KPI admin, masqué) -->
       <select id="stockDupFilter" onchange="filterStock()" style="display:none;"><option value=""></option><option value="yes">Doublons</option></select>
-      <select id="stockDepotFilter" onchange="filterStock()" style="display:none;"><option value=""></option><option value="yes">Dépôts</option><option value="no">Hors dépôts</option></select>
+      <select class="filter-select" id="stockDepotFilter" onchange="filterStock()" title="Articles confiés par des clients (tag depot)"><option value="">Dépôts : tous</option><option value="yes">Dépôts seulement</option><option value="no">Hors dépôts</option></select>
       <select class="filter-select" id="stockBoiteFilter" onchange="filterStock()" title="Boîte d'origine (sneakers uniquement)">
         <option value="">Boîte : toutes</option>
         <option value="missing">Boîte non renseignée</option>
@@ -3773,7 +3780,7 @@ async function nfPdf(txId, photoDataUrl){
         <div style="margin-bottom:12px;"><label style="display:block;font-size:11px;color:var(--text-muted);margin-bottom:6px;font-weight:600;">Catégorie</label>
           <select id="vfCat" class="filter-select" style="width:100%;"><option value="">— choisir —</option><option>Vêtements</option><option>Sneakers</option><option>Accessoires</option></select></div>
         <div style="margin-bottom:12px;"><label style="display:block;font-size:11px;color:var(--text-muted);margin-bottom:6px;font-weight:600;">Authenticité</label>
-          <select id="vfAuth" class="filter-select" style="width:100%;"><option value="">— choisir —</option><option>OK</option><option>FAKE</option><option>À vérifier</option></select></div>
+          <select id="vfAuth" class="filter-select" style="width:100%;" onchange="if(this.value==='FAKE') vintedSave(false)"><option value="">— choisir —</option><option>OK</option><option>FAKE</option><option>À vérifier</option></select></div>
         <div style="margin-bottom:12px;"><label style="display:block;font-size:11px;color:var(--text-muted);margin-bottom:6px;font-weight:600;">Localisation (avant caisse)</label>
           <select id="vfLoc" class="filter-select" style="width:100%;"><option value="">— aucune —</option><option value="local">Local</option><option value="boutique">Boutique</option></select></div>
         <div><label style="display:block;font-size:11px;color:var(--text-muted);margin-bottom:6px;font-weight:600;">Note</label>
@@ -3785,13 +3792,13 @@ async function nfPdf(txId, photoDataUrl){
       <button class="btn" id="vfDecaisseBtn" style="display:none;flex:1;" onclick="vintedDecaisseRow(vintedCurrentUid)"><svg class=ic aria-hidden=true><use href=#i-undo-2></use></svg> Annuler la mise en caisse</button>
       <button class="btn" onclick="vintedSave(false)">Enregistrer</button>
     </div>
-    <div style="font-size:12px;color:var(--text-muted);margin-top:12px;">Écrit dans le Google Sheet (colonnes G→P). Données d'achat (A→F) jamais modifiées. <b>Entrée</b> = mettre en caisse + article suivant · <b>Échap</b> = fermer.</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:12px;">Écrit dans le Google Sheet (colonnes G→P). Données d'achat (A→F) jamais modifiées. Choisir <b>FAKE</b> enregistre tout de suite et retire l'article des articles à traiter. <b>Entrée</b> = mettre en caisse + article suivant · <b>Échap</b> = fermer.</div>
   </div>
 </div>
 
 <script>
 const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
-const DASH_VERSION = '2026-12-30-v354-vinted-localisation'; // version unifiée (caisse, sw.js, serveur)
+const DASH_VERSION = '2026-12-30-v355-depots-stock'; // version unifiée (caisse, sw.js, serveur)
 
 // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
 // (Shopify, Vinted, imports PDV, saisies clients/employés) interpolée dans du HTML.
@@ -4343,6 +4350,8 @@ async function loadStock(force) {
   const alert30 = allStockData.filter(p=>p.daysOnline>=30&&p.daysOnline<60).length;
   const alert60 = allStockData.filter(p=>p.daysOnline>=60).length;
   const missingBarcode = allStockData.filter(p=>!p.barcode).length;
+  const depotCount = allStockData.filter(p=>p.isDepot).length;
+  const depotSansCb = allStockData.filter(p=>p.isDepot&&!p.barcode).length;
   const boiteManquante = allStockData.filter(p=>p.category==='Sneakers'&&p.boite==null).length;
   const localized = allStockData.filter(p=>p.barcode&&p.inBoutique).length;
   const notLocalized = allStockData.filter(p=>p.barcode&&!p.inBoutique).length;
@@ -4405,7 +4414,8 @@ async function loadStock(force) {
       ${qf('localises','Localisés ✓', localized, `sur ${total}`, 'var(--success)', false)}
       ${qf('nonlocalises','Non localisés', notLocalized, notLocalized>0?'à vérifier':'tout localisé ✓', notLocalized>0?'var(--accent)':'var(--success)', notLocalized>0)}
       ${qf('j60','+60 jours', alert60, 'à brader', 'var(--accent)', false)}
-      ${qf('nocb','Sans code-barres', missingBarcode, missingBarcode>0?'à scanner':'tout OK', missingBarcode>0?'var(--accent)':'var(--success)', missingBarcode>0)}
+      ${qf('nocb','Sans code-barres', missingBarcode, missingBarcode>0?(depotSansCb?`dont ${depotSansCb} en dépôt`:'à scanner'):'tout OK', missingBarcode>0?'var(--accent)':'var(--success)', missingBarcode>0)}
+      ${qf('depots','Dépôts', depotCount, 'confiés par des clients', 'var(--violet)', false)}
       ${qf('boite','Boîte non renseignée', boiteManquante, boiteManquante>0?'sneakers à compléter':'tout renseigné ✓', boiteManquante>0?'var(--warning)':'var(--success)', false)}
       ${qf('vinted','Sur Vinted', onVintedCount, 'annonces en ligne', 'var(--info)', false)}
       ${_isAdmin ? qf('doublons','Codes-barres en double', dupCount, dupCount>0?'à corriger':'aucun ✓', dupCount>0?'var(--accent)':'var(--success)', dupCount>0) : ''}
@@ -4700,7 +4710,7 @@ function stockRowHtml(p) {
   const scoreFill = score>=70?'var(--success)':score>=40?'#EF9F27':'var(--accent)';
   const barcodeHtml = p.barcode
     ? `<span style="font-family:monospace;font-size:11px;background:var(--surface-2);padding:2px 6px;border-radius:8px;">${esc(p.barcode)}</span><button onclick="openBarcodeInput(${p.variantId}, this, '${esc(escJs(p.barcode))}')" title="Modifier le code-barres" style="border:none;background:none;cursor:pointer;font-size:11px;opacity:.55;padding:2px 4px;vertical-align:middle;"><svg class=ic aria-hidden=true><use href=#i-pencil></use></svg></button>`
-    : `<span onclick="openBarcodeInput(${p.variantId}, this)" style="cursor:pointer;" title="Cliquer pour ajouter un code-barres"><span class="badge badge-danger">Manquant — scanner</span></span>`;
+    : `<span onclick="openBarcodeInput(${p.variantId}, this)" style="cursor:pointer;" title="Cliquer pour ajouter un code-barres">${p.isDepot ? '<span class="badge badge-nocb">Sans code-barres</span>' : '<span class="badge badge-danger">Manquant — scanner</span>'}</span>`;
   const isSelected = selectedProducts.has(p.id);
   const comparePrice = p.compareAtPrice ? `<span style="text-decoration:line-through;color:var(--text-muted);font-size:11px;margin-right:4px;">${nvEur(p.compareAtPrice)}</span>` : '';
   const inBoutique = p.inBoutique === true;
@@ -4735,10 +4745,10 @@ function stockRowHtml(p) {
   const etatCell = etatVal
     ? `<button class="etat-btn" onclick="openEtatModal(${p.id})" title="Modifier l'état${hasDisc?' — détails renseignés':''}" style="border:1px solid ${ETAT_COLORS[etatVal]||'var(--border)'};color:${ETAT_COLORS[etatVal]||'var(--text-muted)'};background:#fff;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;">✓ ${esc(etatVal)}${hasDisc?' 📝':''} <span style="opacity:.6;"><svg class=ic aria-hidden=true><use href=#i-pencil></use></svg></span></button>`
     : `<button class="etat-btn" onclick="openEtatModal(${p.id})" title="Définir l'état" style="border:1px dashed var(--border);color:var(--text-muted);background:#fff;border-radius:8px;padding:3px 8px;font-size:11px;cursor:pointer;white-space:nowrap;">+ État</button>`;
-  const rowCls = (!inBoutique && p.barcode) ? 'stock-row row-unlocated' : 'stock-row';
+  const rowCls = 'stock-row' + (!inBoutique && p.barcode ? ' row-unlocated' : '') + (p.isDepot ? ' row-depot' : '');
   return `<tr class="${rowCls}" data-pid="${p.id}" data-barcode="${esc(p.barcode||'')}">
     <td class="cell-select"><input type="checkbox" class="cb product-cb" data-id="${p.id}" data-varid="${p.variantId}" ${isSelected?'checked':''} onchange="toggleProduct(this)"/></td>
-    <td class="cell-article"><div class="stock-art">${img}<div class="meta"><div class="t">${esc(p.title)}${(window._braderieMap&&p.barcode&&window._braderieMap[p.barcode])?` <span title="Article pointé braderie — origine ${esc(window._braderieMap[p.barcode])}" style="display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:${window._braderieMap[p.barcode]==='DK'?'var(--warning)':'var(--info)'};vertical-align:middle;"><svg class=ic aria-hidden=true><use href=#i-tag></use></svg> BRADERIE ${esc(window._braderieMap[p.barcode])}</span>`:''}</div><div class="v">${catIcon} ${esc(p.vendor)||'—'}</div></div></div></td>
+    <td class="cell-article"><div class="stock-art">${img}<div class="meta"><div class="t">${esc(p.title)}${p.isDepot?' <span class="badge badge-depot" title="Article confié par un client (tag depot)">Dépôt</span>':''}${(window._braderieMap&&p.barcode&&window._braderieMap[p.barcode])?` <span title="Article pointé braderie — origine ${esc(window._braderieMap[p.barcode])}" style="display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:${window._braderieMap[p.barcode]==='DK'?'var(--warning)':'var(--info)'};vertical-align:middle;"><svg class=ic aria-hidden=true><use href=#i-tag></use></svg> BRADERIE ${esc(window._braderieMap[p.barcode])}</span>`:''}</div><div class="v">${catIcon} ${esc(p.vendor)||'—'}</div></div></div></td>
     <td data-label="Code-barres">${barcodeHtml}</td>
     <td data-label="Prix">${comparePrice}<span style="font-weight:600;">${nvEur(p.price)}</span></td>
     <td data-label="Boutique"><span class="badge ${badge}">${esc(p.boutique)}</span>${p.misplaced?` <span class="badge badge-danger" title="Scanné à ${esc(p.scannedBoutique)}, mais rangé en ${esc(p.boutique)} sur Shopify"><svg class=ic aria-hidden=true><use href=#i-triangle-alert></use></svg> vu à ${esc(p.scannedBoutique)}</span> <button class="btn" style="font-size:11px;padding:3px 7px;background:var(--info-dim);border-color:var(--info);color:var(--info);" title="Corriger : transférer vers ${esc(p.scannedBoutique)}" onclick="correctBoutique('${esc(escJs(p.barcode))}')">→ ${esc(p.scannedBoutique)}</button>`:''}</td>
@@ -7157,7 +7167,7 @@ function openVintedFiche(uid){
   document.getElementById('vfTitre').textContent=a.titre||'(sans titre)';
   document.getElementById('vfVendeur').textContent=a.vendeur||'—';
   const enc=vIsEnCaisse(a);
-  const stEl=document.getElementById('vfStatut'); stEl.textContent=enc?'En caisse':'À mettre en caisse'; stEl.className='vtag '+(enc?'encaisse':'acaisse');
+  const stEl=document.getElementById('vfStatut'); const [stTxt,stCls]=vIsFake(a)?['FAKE','fake']:vIsRefunded(a)?['Remboursé','rembourse']:enc?['En caisse','encaisse']:['À mettre en caisse','acaisse']; stEl.textContent=stTxt; stEl.className='vtag '+stCls;
   const lst=vintedListeOf(a); const lEl=document.getElementById('vfListe'); lEl.textContent=lst+' liste'; lEl.className='vlist vlist-'+lst;
   document.getElementById('vfBundle').innerHTML = vBundlePill(a); // badge bundle (+ clic = voir le lot)
   document.getElementById('vfDate').textContent=nvDate(a.date_achat)||'—';
@@ -7229,7 +7239,11 @@ async function vintedSave(encaisse, enchainer){
   if(encaisse){
     if(nextUid) openVintedFiche(nextUid); else vintedCloseFiche();
     showDashToast('Mis en caisse ✓'+(nextUid?' — article suivant affiché':''),'success');
-  } else { showDashToast('Enregistré ✓','success'); vintedCloseFiche(); }
+  } else {
+    // Marqué fake : l'article quitte « à traiter » (il reste dans l'historique, filtre « Fake »).
+    showDashToast(fields.authenticite==='FAKE' ? 'Marqué fake ✓ — retiré des articles à traiter' : 'Enregistré ✓','success');
+    vintedCloseFiche();
+  }
 }
 
 // 🩺 Lien Reship : le serveur vérifie chaque maillon (sessions Vinted → scan tracking →
@@ -9344,8 +9358,11 @@ if (_s?.auth) {
       const locF = document.getElementById('stockLocationFilter')?.value || '';
       const vintedF = document.getElementById('stockVintedFilter')?.value || '';
       const dupF = document.getElementById('stockDupFilter')?.value || '';
+      const depotF = document.getElementById('stockDepotFilter')?.value || '';
       let filtered = window.allStockData.filter(p => {
         if (dupF === 'yes' && !p.dupBarcode) return false;
+        if (depotF === 'yes' && !p.isDepot) return false;
+        if (depotF === 'no' && p.isDepot) return false;
         if (!smartMatch(q, p.title, p.vendor, p.barcode, p.sku)) return false;
         if (boutique && p.boutique !== boutique) return false;
         if (category && p.category !== category) return false;
