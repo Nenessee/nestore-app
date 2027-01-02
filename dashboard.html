@@ -3659,7 +3659,7 @@ async function nfPdf(txId, photoDataUrl){
     <!-- Filet de secours manuel, discret et replié par défaut : l'extension Chrome poste le cookie en auto. -->
     <details style="margin-top:18px;border-top:1px solid var(--border);padding-top:12px;">
       <summary style="cursor:pointer;font-size:11px;color:var(--text-muted);font-weight:700;">Filet de secours — recoller un cookie à la main</summary>
-      <div style="font-size:11.5px;color:var(--text-muted);margin:8px 0 10px;">À n'utiliser que pour un compte sans extension. En temps normal l'extension Chrome envoie le cookie automatiquement toutes les 30 min (voir l'historique ci-dessous).</div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin:8px 0 10px;">À n'utiliser que pour un compte sans extension. En temps normal l'extension Chrome envoie le cookie automatiquement toutes les 30 min (voir l'historique ci-dessus).</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;">
         <input id="vintedSessLabel" class="search-input" placeholder="Pseudo du compte Vinted (ex: vancrluis)" style="width:220px;"/>
         <textarea id="vintedSessCookie" class="search-input" placeholder="Header Cookie complet (collé depuis le navigateur)" style="flex:1;min-width:220px;height:64px;resize:vertical;"></textarea>
@@ -3798,7 +3798,7 @@ async function nfPdf(txId, photoDataUrl){
 
 <script>
 const BACKEND_URL = 'https://nestore-stock-server-production.up.railway.app';
-const DASH_VERSION = '2026-12-30-v355-depots-stock'; // version unifiée (caisse, sw.js, serveur)
+const DASH_VERSION = '2027-01-02-v356-liaison-vinted'; // version unifiée (caisse, sw.js, serveur)
 
 // Échappement HTML canonique (anti-XSS) : à appliquer à TOUTE valeur d'origine externe
 // (Shopify, Vinted, imports PDV, saisies clients/employés) interpolée dans du HTML.
@@ -6813,7 +6813,7 @@ function vintedRenderStatusLine(){
   // Scan tracking à l'arrêt : toutes les sessions Vinted sont mortes → rien ne se capture,
   // les articles ne se relient plus aux colis. Alerte + où recharger les cookies.
   if(s && Number(s.sessionsTotal)>0 && Number(s.sessionsMortes)>=Number(s.sessionsTotal)){
-    warn+=`<span style="flex-basis:100%;color:var(--accent);"><svg class=ic aria-hidden=true><use href=#i-octagon-alert></use></svg> <b>Scan tracking à l'arrêt</b> : les ${Number(s.sessionsTotal)} sessions Vinted sont expirées (l'extension Chrome n'envoie plus les cookies). Recharger les cookies dans Suivi colis → Supervision → « recoller un cookie à la main », puis ▶ Relancer le scan.</span>`;
+    warn+=`<span style="flex-basis:100%;color:var(--accent);"><svg class=ic aria-hidden=true><use href=#i-octagon-alert></use></svg> <b>Scan tracking à l'arrêt</b> : les ${Number(s.sessionsTotal)} sessions Vinted sont refusées par Vinted. Sur le PC de l'extension, ouvre vinted.co.uk avec chaque compte et reconnecte ceux qui sont déconnectés, puis clique « Envoyer maintenant » dans l'extension. Le scan repart tout seul au premier cookie valide.</span>`;
   }
   if(s && Number(s.perdusEnCaisse)>0){
     warn+=`<span style="flex-basis:100%;color:var(--accent);"><svg class=ic aria-hidden=true><use href=#i-triangle-alert></use></svg> <b>${Number(s.perdusEnCaisse)} mise(s) en caisse</b> enregistrée(s) dans l'app mais plus marquée(s) dans le Sheet — les articles sont revenus « à traiter » à tort. <button class="btn" style="font-size:11.5px;padding:2px 10px;margin-left:6px;" id="vintedRepareBtn" onclick="vintedRepareEncaisse()"><svg class=ic aria-hidden=true><use href=#i-wrench></use></svg> Réparer</button></span>`;
@@ -7722,20 +7722,22 @@ async function vintedLoadReship(){
     const agoTxt=(m)=>{ if(m==null) return 'jamais'; if(m<1) return "à l'instant"; if(m<60) return 'il y a '+m+' min'; const h=Math.floor(m/60),r=m%60; return 'il y a '+h+' h'+(r?(' '+r+' min'):''); };
     // État des comptes : pseudo + badge actif/expiré + dernier cookie reçu (updated_at). >35 min ⇒ extension muette.
     const sess=(d.sessions||[]).map(s=>{
-      const m=agoMin(s.updated_at), active=s.status==='active', stale=m!=null&&m>35;
+      const m=agoMin(s.updated_at), active=s.status==='active', stale=m!=null&&m>35, perime=s.jeton==='perime';
+      const alerte=stale?' — extension muette ? Vérifie que Chrome est ouvert sur le PC':(perime?' — reçu mais périmé : ouvre vinted.co.uk sur le PC et vérifie que le compte est connecté':'');
       return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);">
         <div style="min-width:0;"><div style="font-weight:600;font-size:13.5px;">${vEsc(s.account_label)}</div>
-          <div style="font-size:11.5px;color:${stale?'var(--warning)':'var(--text-muted)'};margin-top:2px;"><svg class=ic aria-hidden=true><use href=#i-cookie></use></svg> dernier cookie ${agoTxt(m)}${stale?' ⚠️ extension muette ?':''}</div></div>
+          <div style="font-size:11.5px;color:${alerte?'var(--warning)':'var(--text-muted)'};margin-top:2px;"><svg class=ic aria-hidden=true><use href=#i-cookie></use></svg> dernier cookie ${agoTxt(m)}${alerte}</div></div>
         <span style="display:flex;align-items:center;gap:8px;"><span class="vtag ${active?'encaisse':'fake'}">${active?'actif':'expiré'}</span>
         <button class="btn" style="font-size:11px;padding:3px 8px;" title="Supprimer cette session (compte banni / abandonné)" onclick="vintedSupprSession('${vEsc(escJs(s.account_label))}')"><svg class=ic aria-hidden=true><use href=#i-trash-2></use></svg></button></span>
       </div>`; }).join('') || '<div style="color:var(--text-muted);font-size:13px;">Aucune session enregistrée.</div>';
     // Timeline : cookie reçu / fin de scan, du plus récent au plus ancien.
     const evFmt=(iso)=>{ const dt=new Date(iso); if(isNaN(dt)) return '—'; const hhmm=dt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); const today=new Date().toDateString()===dt.toDateString(); return today?hhmm:(dt.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' '+hhmm); };
     const evRow=(e)=>{ const t=evFmt(e.cree_at);
-      if(e.type==='cookie') return `<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;"><span><svg class=ic aria-hidden=true><use href=#i-cookie></use></svg></span><span><b>${vEsc(e.label||'?')}</b> — cookie reçu à ${t}</span></div>`;
+      if(e.type==='cookie') return `<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;"><span><svg class=ic aria-hidden=true><use href=#i-cookie></use></svg></span><span><b>${vEsc(e.label||'?')}</b> — cookie ${(e.detail||{}).perime?'périmé ':''}reçu à ${t}</span></div>`;
       if(e.type==='scan'){ const x=e.detail||{}; return `<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;"><span><svg class=ic aria-hidden=true><use href=#i-search></use></svg></span><span>Scan à ${t} → <b>${x.trouves||0}</b> suivi(s) récupéré(s), ${x.en_attente||0} en attente</span></div>`; }
       if(e.type==='scan_debut') return `<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;"><span>▶️</span><span>Scan démarré à ${t}</span></div>`;
       if(e.type==='scan_saut') return `<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;color:var(--warning);"><span>⏭</span><span>Scan NON lancé à ${t} (un passage était encore marqué en cours)</span></div>`;
+      if(e.type==='scan_arret') return `<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;color:var(--accent);"><span><svg class=ic aria-hidden=true><use href=#i-ban></use></svg></span><span>Scan arrêté à ${t} : aucun compte Vinted utilisable. Il repart au prochain cookie valide.</span></div>`;
       if(e.type==='scan_bloque') return `<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;color:var(--accent);"><span><svg class=ic aria-hidden=true><use href=#i-ban></use></svg></span><span>Scan bloqué depuis ${(e.detail||{}).depuis_min||'?'} min — verrou libéré à ${t}</span></div>`;
       return ''; };
     const timeline=(ev&&ev.events&&ev.events.length) ? ev.events.map(evRow).join('') : '<div style="color:var(--text-muted);font-size:12.5px;">Aucun événement pour l\'instant.</div>';
@@ -7795,6 +7797,7 @@ async function vintedSaveSession(){
     const r=await (await fetch(`${BACKEND_URL}/vinted/session`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account_label:label,cookie,csrf_token:csrf})})).json();
     if(!r.ok){ showDashToast('Erreur : '+(r.erreur||'?'),'error'); return; }
     document.getElementById('vintedSessCookie').value=''; document.getElementById('vintedSessLabel').value=''; if(csrfEl) csrfEl.value='';
+    if(r.jeton_perime){ showDashToast(`Cookie de « ${label} » reçu mais périmé : recharge vinted.co.uk puis recopie-le`,'warn'); vintedLoadReship(); return; }
     showDashToast(`Session « ${label} » enregistrée ✓ (anon-id ${r.anon_id_detecte?'ok':'absent'}${r.csrf_detecte?', csrf ok':''})`,'success');
     vintedLoadReship();
   }catch(e){ showDashToast('Erreur réseau','error'); }
